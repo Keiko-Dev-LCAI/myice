@@ -3155,17 +3155,9 @@ function renderAiChatMessages() {
   }
   box.innerHTML = _aiChatHistory.map(m => {
     const isUser = m.role === 'user';
-    // Convert [CALL:name:number] tokens into tap-to-call buttons
-    let display = esc(m.text).replace(
-      /\[CALL:([^\]:]+):([^\]]+)\]/g,
-      (_, name, number) =>
-        `<a href="tel:${number.replace(/[^0-9+]/g,'')}" style="
-          display:inline-flex;align-items:center;gap:8px;
-          background:var(--emergency);color:#fff;
-          border-radius:8px;padding:8px 14px;margin:4px 0;
-          text-decoration:none;font-size:20px;font-weight:700;
-        ">📞 Call ${name} &nbsp; ${number}</a>`
-    );
+    // Convert [CALL:name] tokens into tap-to-call buttons. The number comes from
+    // the care team / emergency contacts on this device, never from the AI.
+    let display = isUser ? esc(m.text) : renderCallTokens(m.text);
     return `<div style="display:flex;flex-direction:column;align-items:${isUser?'flex-end':'flex-start'};gap:4px">
       <div style="
         max-width:88%;padding:12px 16px;border-radius:${isUser?'16px 16px 4px 16px':'16px 16px 16px 4px'};
@@ -3178,6 +3170,32 @@ function renderAiChatMessages() {
   }).join('');
   // scroll to bottom
   box.scrollTop = box.scrollHeight;
+}
+
+// Look up a phone number by name from data already on this device.
+function _lookupContactPhone(name) {
+  const want = String(name || '').trim().toLowerCase();
+  if (!want) return null;
+  const pools = [gd('care_team', []), gd('emergency_contacts', [])];
+  for (const pool of pools) {
+    for (const p of (pool || [])) {
+      if (p && p.name && String(p.name).trim().toLowerCase() === want && p.phone) {
+        return { name: String(p.name).trim(), phone: String(p.phone) };
+      }
+    }
+  }
+  return null;
+}
+function renderCallTokens(text) {
+  // Escape first, then swap name-only tokens. Old name:number tokens are
+  // treated as name-only (the AI's number is ignored).
+  return esc(text).replace(/\[CALL:([^\]:]+)(?::[^\]]*)?\]/g, (_, rawName) => {
+    const hit = _lookupContactPhone(rawName);
+    if (!hit) return rawName;
+    const tel = hit.phone.replace(/[^0-9+]/g, '');
+    if (!tel) return rawName;
+    return `<a href="tel:${tel}" style="display:inline-flex;align-items:center;gap:8px;background:var(--emergency);color:#fff;border-radius:8px;padding:8px 14px;margin:4px 0;text-decoration:none;font-size:20px;font-weight:700;">📞 Call ${esc(hit.name)} &nbsp; ${esc(hit.phone)}</a>`;
+  });
 }
 
 function addAiChatMessage(role, text) {
@@ -3226,11 +3244,57 @@ async function sendAiChat() {
   };
 
   try {
-    const r = await myiceAiPost('/api/chat', { message: text, context, session_id: _aiSessionId });
-    const d = await r.json();
-    removeAiChatThinking();
-    if(!r.ok) throw new Error(d.error || 'Server error');
-    addAiChatMessage('ai', d.response);
+    const r = await myiceAiPost('/api/chat?stream=1', { message: text, context, session_id: _aiSessionId });
+    const ctype = (r.headers.get('Content-Type') || '').toLowerCase();
+    if (!r.ok || !ctype.includes('text/event-stream') || !r.body || !r.body.getReader) {
+      const d = await r.json();
+      removeAiChatThinking();
+      if(!r.ok) throw new Error(d.error || 'Server error');
+      addAiChatMessage('ai', d.response);
+    } else {
+      // Stream relay chunks into one growing bubble, then swap in the final cleaned answer.
+      let msg = null, streamed = '', finalText = null, errText = null;
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      const handle = (evt, data) => {
+        let obj = {};
+        try { obj = JSON.parse(data); } catch (_) { return; }
+        if (evt === 'chunk' && typeof obj.t === 'string') {
+          streamed += obj.t;
+          if (!msg) { removeAiChatThinking(); msg = { role: 'ai', text: '', ts: Date.now() }; _aiChatHistory.push(msg); }
+          msg.text = streamed;
+          renderAiChatMessages();
+        } else if (evt === 'done') {
+          finalText = obj.response || streamed;
+        } else if (evt === 'error') {
+          errText = obj.error || 'AI unavailable right now. Please try again shortly.';
+        }
+      };
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) >= 0) {
+          const block = buf.slice(0, idx); buf = buf.slice(idx + 2);
+          let evt = 'message', data = '';
+          for (const line of block.split('\n')) {
+            if (line.startsWith('event:')) evt = line.slice(6).trim();
+            else if (line.startsWith('data:')) data += line.slice(5).trim();
+          }
+          if (data) handle(evt, data);
+        }
+      }
+      removeAiChatThinking();
+      if (errText && finalText === null) {
+        if (msg) { _aiChatHistory.splice(_aiChatHistory.indexOf(msg), 1); }
+        throw new Error(errText);
+      }
+      const text2 = finalText !== null ? finalText : streamed;
+      if (!text2) throw new Error('AI unavailable right now. Please try again shortly.');
+      if (msg) { msg.text = text2; renderAiChatMessages(); } else { addAiChatMessage('ai', text2); }
+    }
     auditLog('chat', 'AI Assistant', text.slice(0, 80) + (text.length > 80 ? '…' : ''));
   } catch(e) {
     removeAiChatThinking();

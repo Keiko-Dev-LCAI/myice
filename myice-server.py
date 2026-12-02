@@ -13,7 +13,7 @@ import json
 import threading
 import time
 import urllib.request
-from flask import Flask, request, jsonify, send_from_directory
+from flask import Flask, request, jsonify, send_from_directory, Response
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -42,16 +42,20 @@ def _vacation_gate():
 
 _sessions = {}
 
-def get_conversation_context(session_id, max_messages=12):
+def get_conversation_context(session_id, max_messages=4):
+    """Short history so prompt + answer fit the small models' 2048-token cap."""
     if not session_id or session_id not in _sessions:
         return ""
     history = _sessions[session_id][-max_messages:]
     if not history:
         return ""
+    def _clip(t, n):
+        t = (t or "").strip()
+        return t if len(t) <= n else t[:n].rstrip() + "…"
     lines = ["[PRIOR CONVERSATION]"]
     for msg in history:
-        lines.append(f"User: {msg['user']}")
-        lines.append(f"Assistant: {msg['assistant']}")
+        lines.append(f"User: {_clip(msg['user'], 300)}")
+        lines.append(f"Assistant: {_clip(msg['assistant'], 400)}")
     return "\n".join(lines)
 
 def save_to_session(session_id, user_msg, ai_response):
@@ -472,9 +476,9 @@ class AIVMClient:
         if not private_key:
             raise RuntimeError("AIVM is not configured")
 
-    def run_inference(self, prompt: str, timeout_secs: int = 360) -> str:
+    def run_inference(self, prompt: str, timeout_secs: int = 360, on_chunk=None) -> str:
         import aivm_client as _aivm_sortition
-        return _aivm_sortition.infer(prompt, timeout=timeout_secs)
+        return _aivm_sortition.infer(prompt, timeout=timeout_secs, on_chunk=on_chunk)
 
 
 _aivm_client = None
@@ -494,19 +498,25 @@ def get_aivm_client():
     return _aivm_client
 
 
-def aivm_call(prompt: str, timeout: int = 360) -> str:
+def aivm_call(prompt: str, timeout: int = 360, on_chunk=None) -> str:
     if TEST_MODE:
         print("  [TEST MODE] returning mock response — no LCAI spent")
-        time.sleep(1)  # simulate a small delay
-        return (
+        mock = (
             "TEST MODE RESPONSE — This is a simulated AI response for testing purposes. "
             "No AIVM call was made and no LCAI was spent.\n\n"
             "When MYICE_TEST_MODE is removed from Railway env vars, real AIVM responses will appear here."
         )
+        if on_chunk:
+            for part in mock.split(" "):
+                on_chunk(part + " ")
+                time.sleep(0.02)
+        else:
+            time.sleep(1)  # simulate a small delay
+        return mock
     client = get_aivm_client()
     if not client:
         raise RuntimeError("AIVM unavailable — LIGHTCHAIN_PRIVATE_KEY not set")
-    return client.run_inference(prompt, timeout_secs=timeout)
+    return client.run_inference(prompt, timeout_secs=timeout, on_chunk=on_chunk)
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -669,7 +679,7 @@ def analyze_document():
     prompt = (
         "You are a helpful medical AI assistant reading a patient's medical document.\n\n"
         f"Document name: {doc_name}\n"
-        f"Document contents:\n{doc_text[:3000]}\n\n"
+        f"Document contents:\n{doc_text[:2000]}\n\n"
         "Please:\n"
         "1. Identify what type of document this is (lab result, doctor's note, discharge summary, prescription, imaging report, etc.).\n"
         "2. Suggest which section of a health app this should be filed under "
@@ -715,20 +725,14 @@ def chat():
         entries = []
         for p in context["careTeam"]:
             if p.get("name"):
-                entry = f"{p.get('name')} ({p.get('role','Doctor')})"
-                if p.get("phone"):
-                    entry += f" phone: {p['phone']}"
-                entries.append(entry)
+                entries.append(f"{p.get('name')} ({p.get('role','Doctor')})")
         if entries:
             context_parts.append(f"Care team: {'; '.join(entries)}.")
     if context.get("emergencyContacts"):
         entries = []
         for c in context["emergencyContacts"]:
             if c.get("name"):
-                entry = f"{c.get('name')} ({c.get('relationship','Contact')})"
-                if c.get("phone"):
-                    entry += f" phone: {c['phone']}"
-                entries.append(entry)
+                entries.append(f"{c.get('name')} ({c.get('relationship','Contact')})")
         if entries:
             context_parts.append(f"Emergency contacts: {'; '.join(entries)}.")
 
@@ -743,10 +747,9 @@ def chat():
         "You help patients understand general health information and prepare better questions for their doctor visits. "
         "You do NOT diagnose, prescribe, or give personalized medical advice — ever. "
         "You provide general background information only, always directing the patient to their healthcare provider for anything specific.\n\n"
-        "IMPORTANT — Phone number formatting: If the patient asks for a phone number and it is available in their health context, "
-        "respond with the name and number clearly, formatted like this: [CALL:name:number] — for example: [CALL:Dr. Jones:555-1234]. "
-        "The app will convert this into a tap-to-call button automatically. "
-        "If the number is not in their records, tell them politely and suggest they add it in the Care Team or Emergency Contacts section."
+        "Calling someone: if the patient wants to call or reach a person listed in their care team or emergency contacts, "
+        "write [CALL:Name] using the name exactly as listed, for example [CALL:Dr. Jones]. The app adds the number and a call button. "
+        "Never write a phone number yourself. If the person is not listed, suggest adding them in Care Team or Emergency Contacts."
         + context_block
         + prior_block
         + f"\n\nPatient question: {message}\n\n"
@@ -754,6 +757,9 @@ def chat():
         "acknowledge the question warmly, provide relevant general information, and clearly direct them to their doctor or pharmacist. "
         "Keep responses concise, friendly, and practical."
     )
+
+    if request.args.get("stream") == "1":
+        return _stream_chat(prompt, session_id, message)
 
     try:
         ai_text = aivm_call(prompt)
@@ -763,6 +769,46 @@ def chat():
     except Exception as e:
         print(f"  [chat] AIVM error: {e}")
         return jsonify({"error": "AI assistant unavailable right now. Please try again shortly.", "disclaimer": MEDICAL_DISCLAIMER}), 503
+
+
+def _stream_chat(prompt, session_id, message):
+    """Server-sent events: relay chunks as they arrive, then one final cleaned
+    answer. An answer read from the chain arrives as one paragraph."""
+    import queue as _queue
+    q = _queue.Queue()
+
+    def _work():
+        try:
+            text = aivm_call(prompt, on_chunk=lambda t: q.put(("chunk", t)))
+            q.put(("done", text))
+        except Exception as e:
+            print(f"  [chat] AIVM error: {e}")
+            q.put(("error", "AI assistant unavailable right now. Please try again shortly."))
+
+    threading.Thread(target=_work, daemon=True).start()
+
+    def _gen():
+        while True:
+            try:
+                kind, val = q.get(timeout=15)
+            except _queue.Empty:
+                yield ": keepalive\n\n"
+                continue
+            if kind == "chunk":
+                yield "event: chunk\ndata: " + json.dumps({"t": val}) + "\n\n"
+            elif kind == "done":
+                if session_id:
+                    save_to_session(session_id, message, val)
+                yield "event: done\ndata: " + json.dumps({
+                    "success": True, "response": val,
+                    "disclaimer": MEDICAL_DISCLAIMER, "session_id": session_id}) + "\n\n"
+                return
+            else:
+                yield "event: error\ndata: " + json.dumps({"error": val}) + "\n\n"
+                return
+
+    return Response(_gen(), mimetype="text/event-stream", headers={
+        "Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
 
 @app.route("/api/analyze-symptoms", methods=["POST"])
@@ -776,7 +822,7 @@ def analyze_symptoms():
         return jsonify({"error": "No symptoms provided"}), 400
 
     symptom_lines = []
-    for s in symptoms[-30:]:  # last 30 entries
+    for s in symptoms[-15:]:  # last 15 entries (fits the 2048-token cap)
         date     = s.get("date", "")
         symptom  = s.get("symptom", "")
         severity = s.get("severity", "")
@@ -785,7 +831,7 @@ def analyze_symptoms():
         if severity:
             line += f" (severity: {severity}/10)"
         if note:
-            line += f" — {note}"
+            line += f" — {note[:120]}"
         symptom_lines.append(line)
 
     cond_list = [c.get("name", "") for c in conditions if c.get("name")]
@@ -794,7 +840,7 @@ def analyze_symptoms():
     prompt = (
         f"{AI_FRAMING_RULE}\n\n"
         "You are a helpful health information assistant helping a patient review their symptom journal.\n\n"
-        "Symptom entries (most recent 30):\n"
+        "Symptom entries (most recent 15):\n"
         + "\n".join(symptom_lines)
         + "\n\n"
         + (f"Known conditions: {', '.join(cond_list)}\n" if cond_list else "")

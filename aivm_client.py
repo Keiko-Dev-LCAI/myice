@@ -31,9 +31,15 @@ AIVM_JOB_REG = "0xfB15F90298e4CcD7106E76fFB5e520315cC42B0b"
 AIVM_JOB_FEE = 20_000_000_000_000_000       # 0.02 LCAI — one job
 AIVM_PREPAY = 400_000_000_000_000_000       # 0.4 LCAI prepaid — ~20 jobs, not a drain
 AIVM_GAS_RESERVE = 50_000_000_000_000_000   # 0.05 LCAI left in the wallet
+# Top up before prepaid drops below a few jobs, so overlapping jobs do not
+# race for the last fee.
+AIVM_PREPAID_FLOOR = 3 * AIVM_JOB_FEE
 AIVM_CHAIN_ID = 9200
 AIVM_DRAW_TIMEOUT = 90                       # sortition draw waits on live workers
 AIVM_MODEL = os.environ.get("AIVM_MODEL_PRIMARY", "llama3-8b").strip() or "llama3-8b"
+# Second small model, same 0.02 LCAI fee. Used once, only when the primary draw
+# ends with no job (no worker answered). Never after a job id exists.
+AIVM_MODEL_FALLBACK = os.environ.get("AIVM_MODEL_FALLBACK", "gemma4:e2b").strip()
 
 AIVM_ABI = [
     {
@@ -212,7 +218,9 @@ def _parse_jwt_exp(expires_at):
     return dt.timestamp()
 
 
-# Serialize on-chain AIVM txs so concurrent jobs don't collide on nonce
+# Serialize on-chain AIVM txs so concurrent jobs don't collide on nonce.
+# Held ONLY around the prepaid top-up (the one tx this wallet sends). The draw,
+# upload and answer wait run outside it, so many people can be served at once.
 _aivm_tx_lock = threading.Lock()
 
 
@@ -238,8 +246,17 @@ class AIVMClient:
         self._jwt = None
         self._jwt_exp = 0
         self._local_nonce = None
-        self.last_worker = None  # worker address that served the last inference
+        self._tl = threading.local()  # per-request state (overlapping jobs)
         print(f"  [AIVM] wallet: {self._account.address}")
+
+    @property
+    def last_worker(self):
+        """Worker that served the last inference on THIS thread."""
+        return getattr(self._tl, "worker", None)
+
+    @last_worker.setter
+    def last_worker(self, value):
+        self._tl.worker = value
 
     def _next_nonce(self):
         pending = self._w3.eth.get_transaction_count(self._account.address, "pending")
@@ -352,9 +369,22 @@ class AIVMClient:
         except Exception:
             return {}
 
+    def _prepaid_ok(self):
+        bal = self._api_json("GET", "/api/balance", timeout=15)
+        prepaid = int(bal.get("balance") or 0)
+        return bal.get("delegateAuthorized") is True and prepaid >= AIVM_PREPAID_FLOOR
+
     def _ensure_prepaid(self):
+        """Fast path with no lock. Only a needed top-up takes the tx lock."""
+        if self._prepaid_ok():
+            return
+        with _aivm_tx_lock:
+            self._ensure_prepaid_locked()
+
+    def _ensure_prepaid_locked(self):
         """Sortition jobs are paid from JobRegistry prepaid by an authorised
-        delegate. Top up modestly if needed; never drain the service wallet."""
+        delegate. Top up modestly if needed; never drain the service wallet.
+        Caller holds _aivm_tx_lock."""
         from web3 import Web3
 
         bal = self._api_json("GET", "/api/balance", timeout=15)
@@ -367,15 +397,15 @@ class AIVMClient:
             f"delegate={delegate[:10] + '…' if delegate else 'none'}",
             flush=True,
         )
-        if authorized and prepaid >= AIVM_JOB_FEE:
-            return
+        if authorized and prepaid >= AIVM_PREPAID_FLOOR:
+            return  # another request topped up while we waited for the lock
 
         if not delegate or not delegate.startswith("0x") or len(delegate) != 42:
             raise RuntimeError("AIVM /api/balance did not return a delegate address")
 
         native = int(self._w3.eth.get_balance(self._account.address))
         want = AIVM_PREPAY
-        if prepaid > 0 and prepaid < AIVM_JOB_FEE:
+        if 0 < prepaid < AIVM_PREPAID_FLOOR:
             want = max(AIVM_PREPAY - prepaid, AIVM_JOB_FEE)
         affordable = native - AIVM_GAS_RESERVE
         if affordable < AIVM_JOB_FEE:
@@ -510,35 +540,19 @@ class AIVMClient:
             return None
         return int.from_bytes(data[64:96], "big")
 
-    def run_inference(self, prompt, timeout_secs=360):
-        with _aivm_tx_lock:
-            self._local_nonce = None
-            self.last_worker = None
-            return self._run_inference_locked(prompt, timeout_secs)
+    def run_inference(self, prompt, timeout_secs=360, on_chunk=None):
+        """One sortition job. No global lock: overlapping requests each run
+        their own draw and wait. on_chunk(text) receives relay chunks live."""
+        self.last_worker = None
+        return self._run_inference_job(prompt, timeout_secs, on_chunk)
 
-    def _run_inference_locked(self, prompt, timeout_secs=360):
-        import websocket as _ws
-
-        req = self._req
-        print(f"  [AIVM] starting sortition inference ({len(prompt)} chars)", flush=True)
-
-        r = req.get(f"{AIVM_GATEWAY}/api/models", timeout=15)
-        r.raise_for_status()
-        models = r.json().get("models", [])
-        model = next((m for m in models if m.get("name") == AIVM_MODEL),
-                     models[0] if models else None)
-        if not model:
-            raise RuntimeError("No models available from AIVM gateway")
-        model_id = model["id"]
-        print(f"  [AIVM] model: {model.get('name')} id={str(model_id)[:12]}…", flush=True)
-
-        self._ensure_prepaid()
-
-        # Draw a live worker. Slow on purpose (20–45s typical).
+    def _draw(self, model):
+        """Draw a live worker for one model. Slow on purpose (20-45s typical).
+        A failure here means no job exists, so nothing has been charged."""
         try:
             draw = self._api_json(
                 "POST", "/api/sessions/sortition/request",
-                json_body={"modelId": model_id},
+                json_body={"modelId": model["id"]},
                 timeout=AIVM_DRAW_TIMEOUT + 15,
             )
         except Exception as e:
@@ -550,6 +564,42 @@ class AIVMClient:
         req_id = draw.get("reqId") or draw.get("requestId")
         if not req_id:
             raise RuntimeError("sortition draw returned no request id")
+        return draw, req_id
+
+    def _run_inference_job(self, prompt, timeout_secs=360, on_chunk=None):
+        import websocket as _ws
+
+        req = self._req
+        print(f"  [AIVM] starting sortition inference ({len(prompt)} chars)", flush=True)
+
+        r = req.get(f"{AIVM_GATEWAY}/api/models", timeout=15)
+        r.raise_for_status()
+        models = r.json().get("models", [])
+        by_name = {m.get("name"): m for m in models}
+        candidates = []
+        for name in (AIVM_MODEL, AIVM_MODEL_FALLBACK):
+            if name and name in by_name and by_name[name] not in candidates:
+                candidates.append(by_name[name])
+        if not candidates:
+            raise RuntimeError("Neither MyICE model is listed by the AIVM gateway")
+
+        self._ensure_prepaid()
+
+        draw = req_id = model = None
+        last_err = None
+        for i, cand in enumerate(candidates):
+            try:
+                draw, req_id = self._draw(cand)
+                model = cand
+                break
+            except Exception as e:
+                last_err = e
+                if i + 1 < len(candidates):
+                    print(f"  [AIVM] {cand.get('name')} draw ended with no job ({e}); "
+                          f"trying {candidates[i + 1].get('name')} once", flush=True)
+        if draw is None:
+            raise last_err
+        print(f"  [AIVM] model: {model.get('name')} id={str(model['id'])[:12]}…", flush=True)
         self.last_worker = (draw.get("worker") or "").lower() or None
         print(f"  [AIVM] worker: {self.last_worker} reqId={str(req_id)[:12]}…", flush=True)
 
@@ -623,6 +673,11 @@ class AIVMClient:
                         return
                     chunks.append(text)
                     seen_seq.add(seq)
+                    if on_chunk:
+                        try:
+                            on_chunk(text)
+                        except Exception:
+                            pass
                 except Exception:
                     pass
             if ftype == "complete":
@@ -754,8 +809,8 @@ def _ensure_client():
     return _client
 
 
-def infer(prompt, timeout=360):
-    return _ensure_client().run_inference(prompt, timeout_secs=timeout)
+def infer(prompt, timeout=360, on_chunk=None):
+    return _ensure_client().run_inference(prompt, timeout_secs=timeout, on_chunk=on_chunk)
 
 
 def infer_juror(prompt, timeout=360):
@@ -763,7 +818,7 @@ def infer_juror(prompt, timeout=360):
 
     Returns (text, worker_address). The worker address lets the jury draw 5
     DISTINCT jurors (dedupe by worker, redraw duplicates). Calls are serialized
-    by the module-level AIVM tx lock, so jurors run one after another.
+    one at a time by the caller. last_worker is per thread.
     """
     client = _ensure_client()
     text = client.run_inference(prompt, timeout_secs=timeout)
