@@ -559,7 +559,7 @@ def analyze_labs():
         f"{AI_FRAMING_RULE}\n\n"
         f"You are a helpful health information assistant helping a patient understand their lab results in plain English.{context_block}\n\n"
         f"Lab report name: {test_name}\n"
-        f"Lab report text:\n{lab_text}\n\n"
+        f"Lab report text:\n{lab_text[:2000]}\n\n"
         "Please provide:\n"
         "1. A plain-English explanation of what this test measures — background context only.\n"
         "2. For any values flagged HIGH or LOW: explain what that value generally measures in the body. "
