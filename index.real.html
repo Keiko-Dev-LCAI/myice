@@ -3149,6 +3149,7 @@ function renderAiChatMessages() {
     box.innerHTML = `<div id="ai-chat-welcome" style="text-align:center;padding:24px 0;color:var(--text-muted);font-size:20px">
       <div style="font-size:48px;margin-bottom:8px">🎙️</div>
       <div>Tap the mic and speak, or type a question below.</div>
+      ${freeAiWindowOpen() ? '<div style="margin-top:10px;font-size:18px;color:var(--accent);font-weight:700">🎁 Premium AI is free for testers until Dec 16</div>' : ''}
       <div style="margin-top:8px;font-size:18px">Examples: "What is aspirin used for?" &nbsp;·&nbsp; "Do my medications interact?"</div>
     </div>`;
     return;
@@ -3223,7 +3224,7 @@ function removeAiChatThinking() {
 }
 
 async function sendAiChat() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const input = document.getElementById('ai-chat-input');
   if(!input) return;
   const text = input.value.trim();
@@ -3313,7 +3314,7 @@ function clearAiChat() {
 // ── VOICE INPUT (Web Speech API) ──────────────────────────────────────────────
 
 function toggleVoiceInput() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   if(_voiceActive) {
     stopVoiceInput();
   } else {
@@ -3522,6 +3523,14 @@ function fmt(date) {
   catch(e) { return date; }
 }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+// Free Premium AI for testers until this moment (UTC). Ends on its own.
+// The server enforces the same date; rate limits and the daily cap still apply.
+const FREE_AI_UNTIL = Date.parse('2026-12-16T23:59:59Z');
+function freeAiWindowOpen() { return Date.now() < FREE_AI_UNTIL; }
+// AI features: paid Premium OR the tester window. Other Premium-only
+// behaviour (PIN rules, subscription screens) still uses isPremium().
+function hasAiAccess() { return isPremium() || freeAiWindowOpen(); }
+
 function isPremium() {
   const s = getSettings();
   if (s.isPremium === true) return true; // permanent (owner mode)
@@ -3655,12 +3664,12 @@ function showSection(name) {
   if(name==='profile') loadProfileForm();
   if(name==='alerts') renderAlerts();
   if(name==='conditions') renderConditions();
-  if(name==='medications') { renderMedications(); showAIBanner(!isPremium(),'med-upgrade-banner'); }
+  if(name==='medications') { renderMedications(); showAIBanner(!hasAiAccess(),'med-upgrade-banner'); }
   if(name==='allergies') renderAllergies();
-  if(name==='lab-results') { renderLabResults(); showAIBanner(!isPremium(),'lab-upgrade-banner'); }
-  if(name==='documents') { renderDocuments(); showAIBanner(!isPremium(),'doc-upgrade-banner'); }
+  if(name==='lab-results') { renderLabResults(); showAIBanner(!hasAiAccess(),'lab-upgrade-banner'); }
+  if(name==='documents') { renderDocuments(); showAIBanner(!hasAiAccess(),'doc-upgrade-banner'); }
   if(name==='appointments') { renderAppointments(); populateApptSelect(); }
-  if(name==='questions') { renderQuestions(); populateApptSelect(); showAIBanner(!isPremium(),'q-upgrade-banner'); }
+  if(name==='questions') { renderQuestions(); populateApptSelect(); showAIBanner(!hasAiAccess(),'q-upgrade-banner'); }
   if(name==='care-team') renderCareTeam();
   if(name==='emergency-contacts') renderEmergencyContacts();
   if(name==='billing') { loadInsuranceForm(); renderBills(); }
@@ -3668,7 +3677,7 @@ function showSection(name) {
   if(name==='vaccinations') renderVaccinations();
   if(name==='vision-dental') loadVisionDentalForm();
   if(name==='devices') renderDevices();
-  if(name==='symptom-journal') { setSymptomDatetime(); renderSymptoms(); showAIBanner(!isPremium(),'sj-upgrade-banner'); }
+  if(name==='symptom-journal') { setSymptomDatetime(); renderSymptoms(); showAIBanner(!hasAiAccess(),'sj-upgrade-banner'); }
   if(name==='health-goals') renderGoals();
   if(name==='family') renderFamilyProfiles();
   if(name==='settings') loadSettingsPage();
@@ -3677,7 +3686,7 @@ function showSection(name) {
     const gate = document.getElementById('ai-chat-premium-gate');
     const chat = document.getElementById('ai-chat-messages');
     const inp  = document.querySelector('#section-ai-chat textarea');
-    const locked = !isPremium();
+    const locked = !hasAiAccess();
     if(gate) gate.style.display = locked ? 'block' : 'none';
     if(chat) chat.style.display = locked ? 'none' : 'flex';
     if(inp)  inp.style.display  = locked ? 'none' : '';
@@ -4041,7 +4050,7 @@ function renderMedications() {
   let html='';
   items.forEach(m=>{
     const vis=m.emergencyVisible!==false;
-    const locked=!isPremium();
+    const locked=!hasAiAccess();
     html+=`<div class="list-item" style="flex-direction:column;align-items:stretch">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
         <div style="font-size:24px;flex-shrink:0">💊</div>
@@ -4076,7 +4085,7 @@ function toggleMedVis(id,btn) {
   btn.textContent=m.emergencyVisible!==false?'🔓':'🔒';
 }
 async function checkInteractions() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const meds=gd('medications',[]); if(!meds.length) { showInfo('interaction-result','No medications to check.'); return; }
   const conds=gd('conditions',[]);
   showInfo('interaction-result','<div style="display:flex;align-items:center;gap:8px">⏳ Checking interactions — this may take up to 2 minutes...</div>');
@@ -4091,7 +4100,7 @@ async function checkInteractions() {
 }
 async function explainMed(id) {
   const meds=gd('medications',[]); const m=meds.find(x=>x.id===id); if(!m) return;
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const conds=gd('conditions',[]);
   const modal=document.createElement('div');
   modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
@@ -4170,7 +4179,7 @@ function addLabResult() {
   auditLog('add','Lab Results','Added: '+name);
 }
 async function analyzeLab() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const notes=val('lab-notes').trim(); if(!notes) { alert('Enter lab values in the notes field first.'); return; }
   const testName=val('lab-name')||'Lab Result';
   const conds=gd('conditions',[]); const meds=gd('medications',[]);
@@ -4303,7 +4312,7 @@ function addDocument() {
   sd('documents',items); clearFields(['doc-name','doc-notes']); renderDocuments();
 }
 async function analyzeDocument() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const docName=val('doc-name')||'Medical Document';
   const docNotes=val('doc-notes').trim();
   if(!docNotes) { alert('Enter document text or paste the document contents in the Notes field first.'); return; }
@@ -4369,7 +4378,7 @@ function handleImportFile(input) {
   input.value='';
 }
 async function processImportFile(file) {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const maxMB = 5;
   if(file.size > maxMB * 1024 * 1024) { alert(`File too large. Please keep imports under ${maxMB}MB.`); return; }
   showInfo('import-ai-result','<div style="display:flex;align-items:center;gap:10px;padding:16px;background:var(--accent-dim);border-radius:8px">⏳ Reading your file and running AI analysis — this may take up to 2 minutes...</div>');
@@ -4486,7 +4495,7 @@ function toggleQuestionAsked(id) {
   if(q) q.asked=!q.asked; sd('questions',items); renderQuestions();
 }
 async function suggestQuestions() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const conds=gd('conditions',[]); const meds=gd('medications',[]);
   const apptId=val('q-appt'); const appts=gd('appointments',[]);
   const appt=appts.find(a=>a.id===apptId)||{};
@@ -4730,7 +4739,7 @@ function addSymptom() {
   auditLog('add','Symptom Journal','Logged: '+text.slice(0,60)+(text.length>60?'…':''));
 }
 async function analyzeSymptoms() {
-  if(!isPremium()) { showUpgradeToast(); return; }
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
   const items=gd('symptoms',[]); if(!items.length) { alert('Log some symptoms first.'); return; }
   const conds=gd('conditions',[]); const meds=gd('medications',[]);
   showInfo('sj-ai-result','⏳ Analyzing your symptom patterns — up to 2 minutes...');

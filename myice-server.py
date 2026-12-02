@@ -79,6 +79,9 @@ _CHAT_RATE_PER_DAY = int(os.environ.get("CHAT_RATE_PER_DAY", "30"))
 _STORE_RATE_PER_5MIN = int(os.environ.get("STORE_RATE_PER_5MIN", "1"))
 _IP_RATE_PER_MIN = int(os.environ.get("IP_RATE_PER_MIN", "30"))
 _DAILY_LCAI_CAP = float(os.environ.get("DAILY_LCAI_CAP", "50"))
+# Free Premium AI for testers until this UTC time (ends on its own). Override with
+# FREE_AI_UNTIL=<unix seconds> or 0 to end early.
+_FREE_AI_UNTIL = float(os.environ.get("FREE_AI_UNTIL", "1797465599"))  # 2026-12-16T23:59:59Z
 _LCAI_PER_AI_JOB = float(os.environ.get("LCAI_PER_JOB", "0.02"))
 _MAX_CONCURRENT_AI = int(os.environ.get("MAX_CONCURRENT_JOBS", "8"))
 # Public receive address already shown on myice.win. PAYMENT_WALLET overrides it.
@@ -353,6 +356,9 @@ def _ai_authorized(data):
     if got != address:
         return False, "Signature does not match this wallet.", 401, ""
     if address in _PREMIUM_WHITELIST:
+        return True, "", 200, address
+    if time.time() < _FREE_AI_UNTIL:
+        # Tester window: signed wallet still required; rate limits + daily cap still apply.
         return True, "", 200, address
     ok, err, code = _subscription_ok(address, data.get("payment_tx") or "")
     if not ok:
