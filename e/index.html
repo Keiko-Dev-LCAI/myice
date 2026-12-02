@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>MyICE Emergency</title>
+<script>
+// Emergency QR/NFC links are https://myice.win/e#a=<addr>&k=<key>.
+// GitHub Pages has no /e route, so forward to the app root with the same
+// #fragment. The fragment stays in the browser and is never sent to a server.
+(function () {
+  var h = location.hash || '';
+  if (/[#&]a=/.test(h) && /[&#]k=/.test(h)) {
+    location.replace('/' + h);
+  } else {
+    document.addEventListener('DOMContentLoaded', function () {
+      document.getElementById('msg').style.display = 'block';
+    });
+  }
+})();
+</script>
+<style>
+body{margin:0;background:#0b0f1a;color:#fff;font:20px/1.5 system-ui,sans-serif;padding:24px}
+#msg{display:none;color:#ff5a5a}
+a{color:#7ec8e3}
+</style>
+</head>
+<body>
+<noscript><p>Please enable JavaScript to open this emergency card.</p></noscript>
+<div id="msg"><strong>Emergency code incomplete.</strong> The decrypt key is missing from the link. Ask for a full QR/NFC code.<br><br>In an emergency, call 911.<br><br><a href="/">Open MyICE</a></div>
+</body>
+</html>

@@ -1097,7 +1097,7 @@ body.ob-open{overflow:hidden}
         <li>Document AI — reads and summarizes uploaded medical documents</li>
       </ul>
       <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
-        To upgrade, go to <strong style="color:var(--accent)">Settings → Subscription</strong>. Payment is made in LCAI — a cryptocurrency available on most major exchanges.
+        To upgrade, go to <strong style="color:var(--accent)">Settings → Subscription</strong>. Payment is made in LCAI — the Lightchain AI token, available on Uniswap and through the Lightchain bridge.
       </p>
     </div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
@@ -2387,7 +2387,7 @@ body.ob-open{overflow:hidden}
       <br>
       <p>To subscribe, go to <strong>Settings</strong> and tap <strong>Upgrade to Premium</strong>. You will be prompted to send the current monthly amount in LCAI to activate your subscription.</p>
       <br>
-      <p>LCAI can be purchased on major crypto exchanges and DEXes. You can also bridge LCAI to Lightchain mainnet at <a href="https://bridge.lightchain.ai" target="_blank" style="color:var(--accent)">bridge.lightchain.ai</a>.</p>
+      <p>LCAI can be bought on <a href="https://app.uniswap.org/explore/tokens/ethereum/0x9ca8530ca349c966fe9ef903df17a75b8a778927" target="_blank" style="color:var(--accent)">Uniswap</a> (Ethereum). Then bridge it to Lightchain mainnet at <a href="https://bridge.lightchain.ai" target="_blank" style="color:var(--accent)">bridge.lightchain.ai</a>.</p>
     </div>
   </div>
 
@@ -2498,7 +2498,7 @@ body.ob-open{overflow:hidden}
       <p><strong>When data leaves your device:</strong></p>
       <ul style="margin:8px 0 12px 18px;line-height:1.55">
         <li><strong>Premium AI</strong> — questions and related health details (for example meds, conditions, lab text) are sent to our app server and the Lightchain AI network to generate a response. Do not use AI for anything you are unwilling to transmit.</li>
-        <li><strong>Blockchain backup (Premium)</strong> — emergency data is encrypted on-chain; first responders decrypt with your physical QR/NFC code (key never uploaded). Other private vault data is encrypted with your password before upload. Blockchain storage is permanent — regenerating your emergency code invalidates old cards but does not erase prior ciphertext from history.</li>
+        <li><strong>Blockchain backup</strong> (manual emergency backup is free; automatic full sync is Premium) — emergency data is encrypted on-chain; first responders decrypt with your physical QR/NFC code (key never uploaded). Other private vault data is encrypted with your password before upload. Blockchain storage is permanent — regenerating your emergency code invalidates old cards but does not erase prior ciphertext from history.</li>
         <li><strong>Account / sync</strong> — if you use login and cloud sync, backup data moves as described in the app for those features.</li>
       </ul>
       <p>We do not sell your personal health information or show third-party ads. You are responsible for your device, PINs, and password. We cannot recover lost local data or reset PINs for you.</p>
@@ -2510,7 +2510,7 @@ body.ob-open{overflow:hidden}
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
       <p><strong>MyICE is not a HIPAA-covered entity.</strong> The Health Insurance Portability and Accountability Act (HIPAA) applies to healthcare providers, health insurance plans, and healthcare clearinghouses — and the vendors that process data on their behalf. MyICE is a personal health organizer built for individual use. It is not affiliated with any healthcare provider or insurance company, and it does not receive, transmit, or process health information on behalf of any covered entity.</p>
       <br>
-      <p><strong>Your data is yours.</strong> Free use keeps the vault on your device. Premium blockchain backup and AI involve network services as described in “Your Data &amp; Privacy.” MyICE does not sell your health data. We are not a HIPAA-covered hospital system; this is a consumer self-service tool. Always call 911 in a real emergency and follow your clinician’s advice.</p>
+      <p><strong>Your data is yours.</strong> Free use keeps the vault on your device. Blockchain backup and Premium AI involve network services as described in “Your Data &amp; Privacy.” MyICE does not sell your health data. We are not a HIPAA-covered hospital system; this is a consumer self-service tool. Always call 911 in a real emergency and follow your clinician’s advice.</p>
       <br>
       <p><strong>FTC Health Breach Notification.</strong> Although HIPAA does not apply, MyICE is committed to complying with the Federal Trade Commission's Health Breach Notification Rule. In the unlikely event that your health data stored through MyICE were ever exposed due to a security breach, we would notify affected users promptly in accordance with that rule.</p>
       <br>
@@ -5091,7 +5091,7 @@ function obFinish() {
 
 // Register service worker for reliable cache updates
 if('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('/myice/sw.js').catch(()=>{});
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
@@ -6377,7 +6377,7 @@ function showToast(msg, duration) {
 </script>
 <!-- X HANDLE -->
 <div style="text-align:center;padding:6px 16px 12px;font-size:13px;opacity:0.65;"><a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener" style="color:#9b7fe8;text-decoration:none;font-weight:600;">𝕏 @KeikoDevLCAI</a></div>
-<div style="text-align:center;padding:4px 16px 12px;font-size:13px;opacity:0.75;"><a href="https://lightdex.app/" target="_blank" rel="noopener" style="color:#7ec8e3;text-decoration:none;font-weight:600;">Get LCAI · LCAI Swap ↗</a></div>
+<div style="text-align:center;padding:4px 16px 12px;font-size:13px;opacity:0.75;"><a href="https://app.uniswap.org/explore/tokens/ethereum/0x9ca8530ca349c966fe9ef903df17a75b8a778927" target="_blank" rel="noopener" style="color:#7ec8e3;text-decoration:none;font-weight:600;">Get LCAI on Uniswap ↗</a> · <a href="https://bridge.lightchain.ai" target="_blank" rel="noopener" style="color:#7ec8e3;text-decoration:none;font-weight:600;">Lightchain Bridge ↗</a></div>
 <!-- dev contact footer -->
 <div style="text-align:center;padding:8px 16px 16px;font-size:13px;opacity:0.5;">Questions or ideas? <a href="#" onclick="(function(){navigator.clipboard.writeText('0xA3a653a8cBA0710ff57Ac34E2278C603B4259FD3').catch(function(){});window.open('https://orcamail.ai','_blank');var t=document.getElementById('_dctoast');if(t){t.style.display='block';setTimeout(function(){t.style.display='none'},3000);}})();return false;" style="color:#6c47ff;font-weight:600;text-decoration:none;">Contact Developer via OrcaMail &#x1F42C;</a></div>
 <div id="_dctoast" style="display:none;position:fixed;bottom:24px;right:24px;background:#6c47ff;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 2px 16px rgba(0,0,0,.4);">Wallet copied! Opening OrcaMail&#x2026;</div>
