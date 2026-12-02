@@ -23,7 +23,7 @@ _CORS_ORIGINS = [o.strip() for o in os.environ.get(
     "https://myice.win,http://localhost:5000,http://127.0.0.1:5000"
 ).split(",") if o.strip()]
 CORS(app, origins=_CORS_ORIGINS, allow_headers=[
-    "Content-Type", "X-MyICE-Message", "X-MyICE-Signature", "X-MyICE-Proof",
+    "Content-Type", "X-MyICE-Message", "X-MyICE-Signature",
 ])
 
 # Vacation hard-gate. Restore: unset MAINTENANCE and redeploy.
@@ -364,25 +364,17 @@ def _header_or_body(header, field):
     return got.strip() if isinstance(got, str) else ""
 
 def _record_authorized(hash_addr, payload_text):
-    """Prove the caller knows the password seed for this hash address. The seed is not stored."""
+    """Prove the caller controls this record address by signature only.
+    The record address is the Ethereum address of the user's password seed, so the
+    signer recovered from the message must equal it. No secret is sent or accepted.
+    (2026-12-02: replaced the old X-MyICE-Proof seed check.)"""
     message = _header_or_body("X-MyICE-Message", "auth_message")
     signature = _header_or_body("X-MyICE-Signature", "signature")
-    proof = _header_or_body("X-MyICE-Proof", "proof")
     hash_addr = (hash_addr or "").strip().lower()
-    if not message or not signature or not proof:
+    if not message or not signature:
         return False, "A wallet signature is required."
     if not (hash_addr.startswith("0x") and len(hash_addr) == 42):
         return False, "A wallet signature is required."
-    raw = proof[2:] if proof.startswith("0x") else proof
-    if len(raw) != 64:
-        return False, "A wallet signature is required."
-    try:
-        seed = bytes.fromhex(raw)
-    except ValueError:
-        return False, "A wallet signature is required."
-    derived = "0x" + hashlib.sha256(seed).digest()[:20].hex()
-    if derived != hash_addr:
-        return False, "Signature does not match this record."
     parts = message.split("|")
     if len(parts) != 5 or parts[0] != "MyICE" or parts[1] != "record" or parts[2] != hash_addr:
         return False, "A wallet signature is required."
@@ -395,15 +387,11 @@ def _record_authorized(hash_addr, payload_text):
     if parts[4] != hashlib.sha256(payload_text.encode("utf-8")).hexdigest():
         return False, "Signature does not match this request."
     try:
-        from eth_account import Account
-        signer = Account.from_key(seed).address.lower()
         got = _recover(message, signature)
     except Exception:
         return False, "A wallet signature is required."
-    finally:
-        seed = b""
-    if got != signer:
-        return False, "Signature does not match this record."
+    if got != hash_addr:
+        return False, "Signature does not match this record. Log in with your password again."
     if not _consume_sig(signature):
         return False, "Signature already used. Sign again."
     return True, ""

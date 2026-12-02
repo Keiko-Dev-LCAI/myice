@@ -2647,8 +2647,7 @@ async function myiceRecordHeaders(payloadText) {
   return {
     'Content-Type': 'application/json',
     'X-MyICE-Message': auth_message,
-    'X-MyICE-Signature': signature,
-    'X-MyICE-Proof': _sessionSeedHex
+    'X-MyICE-Signature': signature
   };
 }
 
@@ -5188,15 +5187,38 @@ function bytesToHex(bytes) {
   return Array.from(bytes).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-// Compute Ethereum address from 32-byte seed (keccak256 of uncompressed public key)
-// We use a simplified derivation: sha256(seed) → use as address for on-chain lookup
-// (full secp256k1 requires a library; this deterministic hash serves the same purpose)
+// On-chain record address = the real Ethereum address of the password seed.
+// The server checks ownership by recovering the signer of each request, so the
+// seed itself never leaves this device (2026-12-02; was sha256(seed)[:20] + seed sent as proof).
 async function deriveOnChainAddress(password, username) {
   const seedBytes = await deriveAddressBytes(password, username);
-  // Hash the seed to produce a stable 20-byte "address"
-  const hash = await crypto.subtle.digest('SHA-256', seedBytes);
-  const hex  = bytesToHex(new Uint8Array(hash));
-  return '0x' + hex.slice(0, 40); // use first 20 bytes as address
+  return new ethers.Wallet('0x' + bytesToHex(seedBytes)).address.toLowerCase();
+}
+
+// Slow, salted password verifier stored on this device (2026-12-02).
+// v1 was a single SHA-256; accounts upgrade to v2 on their next password login.
+const PASS_VERIFIER_VERSION = 2;
+async function passVerifierV2(password, username) {
+  const keyMat = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits(
+    { name:'PBKDF2', salt: new TextEncoder().encode('myice_verify_v2_' + username.toLowerCase()), iterations:310000, hash:'SHA-256' },
+    keyMat, 256
+  );
+  return bytesToHex(new Uint8Array(bits));
+}
+async function passVerifierV1(password, username) {
+  return bytesToHex(new Uint8Array(
+    await crypto.subtle.digest('SHA-256', new TextEncoder().encode('myice_verify_' + password + username))
+  ));
+}
+// Keep a saved fingerprint-unlock record pointed at the current on-chain address.
+function _bioAddrSync(address) {
+  try {
+    const raw = localStorage.getItem(BIO_PRF_KEY);
+    if (!raw) return;
+    const b = JSON.parse(raw);
+    if (b && b.address !== address) { b.address = address; localStorage.setItem(BIO_PRF_KEY, JSON.stringify(b)); }
+  } catch (_) {}
 }
 
 // ── Encryption ────────────────────────────────────────────────────────────────
@@ -5663,12 +5685,10 @@ async function doCreateAccount() {
     const address = await deriveOnChainAddress(password, username);
     _sessionSeedHex = bytesToHex(await deriveAddressBytes(password, username));
 
-    // Hash the password for local verification (never store the password itself)
-    const passHash = bytesToHex(new Uint8Array(
-      await crypto.subtle.digest('SHA-256', new TextEncoder().encode('myice_verify_' + password + username))
-    ));
+    // Slow salted verifier for local password checks (never store the password itself)
+    const passHash = await passVerifierV2(password, username);
 
-    saveAccount({ username, address, passHash, hasBiometric: false, createdAt: Date.now() });
+    saveAccount({ username, address, passHash, passV: PASS_VERIFIER_VERSION, hasBiometric: false, createdAt: Date.now() });
     _sessionKey = aesKey;
     _sessionAddr = address;
     _sessionLoggedIn = true;
@@ -5723,10 +5743,8 @@ async function doLogin() {
       const aesKey  = await deriveAESKey(password, username);
       const address = await deriveOnChainAddress(password, username);
       _sessionSeedHex = bytesToHex(await deriveAddressBytes(password, username));
-      const pH = bytesToHex(new Uint8Array(
-        await crypto.subtle.digest('SHA-256', new TextEncoder().encode('myice_verify_' + password + username))
-      ));
-      saveAccount({ username, address, passHash: pH, hasBiometric: false, createdAt: Date.now() });
+      const pH = await passVerifierV2(password, username);
+      saveAccount({ username, address, passHash: pH, passV: PASS_VERIFIER_VERSION, hasBiometric: false, createdAt: Date.now() });
       _sessionKey  = aesKey;
       _sessionAddr = address;
       _sessionLoggedIn = true;
@@ -5754,15 +5772,22 @@ async function doLogin() {
   }
 
   // ── Existing local account ────────────────────────────────────────────────────
-  // Verify password via hash
-  const passHash = bytesToHex(new Uint8Array(
-    await crypto.subtle.digest('SHA-256', new TextEncoder().encode('myice_verify_' + password + acct.username))
-  ));
+  // Verify password (v2 slow verifier; v1 accounts upgrade after a correct login)
+  const isV2 = acct.passV === PASS_VERIFIER_VERSION;
+  const passHash = isV2 ? await passVerifierV2(password, acct.username) : await passVerifierV1(password, acct.username);
   if(passHash !== acct.passHash) { errEl.textContent = 'Incorrect password.'; return; }
 
   try {
     _sessionKey = await deriveAESKey(password, acct.username);
     _sessionSeedHex = bytesToHex(await deriveAddressBytes(password, acct.username));
+    const curAddr = await deriveOnChainAddress(password, acct.username);
+    if (!isV2 || acct.address !== curAddr) {
+      acct.passHash = isV2 ? acct.passHash : await passVerifierV2(password, acct.username);
+      acct.passV = PASS_VERIFIER_VERSION;
+      acct.address = curAddr;
+      saveAccount(acct);
+      _bioAddrSync(curAddr);
+    }
     _sessionAddr = acct.address;
     _sessionLoggedIn = true;
     // Power follows identity PIN — least privilege until identified
