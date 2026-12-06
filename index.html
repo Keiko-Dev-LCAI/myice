@@ -2609,6 +2609,9 @@ async function sha256HexText(text) {
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
 }
 async function myiceAiPost(path, payload) {
+  if (!getSettings().premiumTxHash) {
+    try { await restorePremiumFromWallet(); } catch (e) {}
+  }
   const settings = getSettings();
   const paymentTx = settings.premiumTxHash || '';
   const eth = window.ethereum;
@@ -4961,6 +4964,30 @@ async function openPaymentModal() {
   }
 }
 
+async function restorePremiumFromWallet() {
+  if (isPremium()) return false;
+  const eth = window.ethereum;
+  if (!eth || !eth.request) return false;
+  const accounts = await eth.request({ method: 'eth_accounts' });
+  const address = String((accounts && accounts[0]) || '').toLowerCase();
+  if (!/^0x[a-f0-9]{40}$/.test(address)) return false;
+  const resp = await fetch(BACKEND + '/api/premium/restore', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ address: address })
+  });
+  const data = await resp.json().catch(() => ({}));
+  const tx = String(data.payment_tx || '');
+  if (!resp.ok || !data.ok || !/^0x[a-fA-F0-9]{64}$/.test(tx)) return false;
+  if (!(Number(data.until) > Date.now() / 1000)) return false;
+  const s = getSettings();
+  s.premiumUntil = Number(data.until) * 1000;
+  s.premiumTxHash = tx;
+  saveSettings(s);
+  if (document.getElementById('sub-status-display')) loadSettingsPage();
+  return true;
+}
+
 async function submitMyICEPayment() {
   const txHash = document.getElementById('myice-pay-txhash').value.trim();
   const statusEl = document.getElementById('myice-pay-status');
@@ -5184,6 +5211,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // Try to restore session from sessionStorage first (survives page refresh)
   const restored = await restoreSessionFromStorage();
   init();
+  restorePremiumFromWallet().catch(() => {});
   initAccount();
   checkOnboarding();
   if(restored) {

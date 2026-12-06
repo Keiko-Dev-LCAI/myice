@@ -452,6 +452,58 @@ def _ai_authorized(data):
         return False, err, code, ""
     return True, "", 200, address
 
+def _myice_recent_payments(address):
+    """Transfers this wallet sent to the MyICE receive wallet. Newest first, at most eight."""
+    from datetime import datetime
+    url = (
+        "https://mainnet.lightscan.app/api/v2/addresses/"
+        + address
+        + "/transactions?filter=from"
+    )
+    req = urllib.request.Request(
+        url,
+        headers={
+            "Accept": "application/json",
+            "User-Agent": (
+                "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+                "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+            ),
+        },
+    )
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        body = json.loads(resp.read().decode())
+    found = []
+    now = time.time()
+    receive = _payment_wallet()
+    tx_re = __import__("re")
+    for tx in body.get("items") or []:
+        if not isinstance(tx, dict):
+            continue
+        frm = str(((tx.get("from") or {}) or {}).get("hash") or "")
+        to = str(((tx.get("to") or {}) or {}).get("hash") or "")
+        if frm.lower() != address.lower():
+            continue
+        if to.lower() != receive:
+            continue
+        if str(tx.get("status") or "").lower() not in ("ok", "success"):
+            continue
+        stamp = tx.get("timestamp")
+        try:
+            if isinstance(stamp, (int, float)):
+                when = float(stamp)
+            else:
+                when = datetime.fromisoformat(str(stamp).replace("Z", "+00:00")).timestamp()
+        except (TypeError, ValueError):
+            continue
+        if when > now + 300 or now - when > PREMIUM_SECONDS:
+            continue
+        tx_hash = str(tx.get("hash") or "")
+        if tx_re.fullmatch(r"0x[0-9a-fA-F]{64}", tx_hash):
+            found.append(tx_hash)
+        if len(found) >= 8:
+            break
+    return found
+
 def _header_or_body(header, field):
     value = (request.headers.get(header) or "").strip()
     if value:
@@ -630,6 +682,35 @@ def premium_confirm():
         return jsonify({"error": err}), code
     ts = _premium_known(address, tx_hash) or 0
     return jsonify({"ok": True, "until": int(ts) + PREMIUM_SECONDS})
+
+@app.route("/api/premium/restore", methods=["POST"])
+def premium_restore():
+    """A new browser has no saved tx hash. Look up this wallet's own recent payments."""
+    data = request.get_json(silent=True) or {}
+    address = (data.get("address") or "").strip().lower()
+    if not __import__("re").fullmatch(r"0x[0-9a-fA-F]{40}", address):
+        return jsonify({"error": "Connect the wallet that paid for Premium."}), 401
+    if not _rate_ok(_ip_hits, "restore|" + _client_ip(), 8, 60):
+        return jsonify({"error": "Too many lookups. Try again in a minute."}), 429
+    try:
+        hashes = _myice_recent_payments(address)
+    except Exception:
+        return jsonify({"error": "Could not look up recent payments. Try again."}), 503
+    saw_unavailable = False
+    for tx_hash in hashes:
+        ok, _err, code = _subscription_ok(address, tx_hash)
+        if ok:
+            ts = _premium_known(address, tx_hash) or 0
+            return jsonify({
+                "ok": True,
+                "payment_tx": tx_hash,
+                "until": int(ts) + PREMIUM_SECONDS,
+            })
+        if code == 503:
+            saw_unavailable = True
+    if saw_unavailable:
+        return jsonify({"error": "Could not verify the payment. Try again."}), 503
+    return jsonify({"error": "No Premium payment from this wallet in the last 31 days."}), 402
 
 @app.route("/api/health", methods=["GET"])
 def health():
