@@ -2399,7 +2399,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">How do I pay for Premium?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>Premium is billed monthly in LCAI — the native token of the Lightchain AI network. Payment is made directly from your crypto wallet (Trust Wallet or any WalletConnect-compatible wallet).</p>
+      <p>Premium is billed monthly in LCAI — the native token of the Lightchain AI network. Payment is made from the crypto wallet you connect, such as Trust Wallet.</p>
       <br>
       <p>To subscribe, go to <strong>Settings</strong> and tap <strong>Upgrade to Premium</strong>. You will be prompted to send the current monthly amount in LCAI to activate your subscription.</p>
       <br>
@@ -2613,7 +2613,9 @@ async function myiceAiPost(path, payload) {
   const paymentTx = settings.premiumTxHash || '';
   const eth = window.ethereum;
   if (!eth || !eth.request) {
-    throw new Error('Open MyICE in Trust Wallet and sign with the wallet that paid for Premium.');
+    throw new Error(freeAiWindowOpen()
+      ? 'Open MyICE in Trust Wallet and sign with the wallet you are using.'
+      : 'Open MyICE in Trust Wallet and sign with the wallet that paid for Premium.');
   }
   const accounts = await eth.request({ method: 'eth_requestAccounts' });
   const address = String((accounts && accounts[0]) || '').toLowerCase();
