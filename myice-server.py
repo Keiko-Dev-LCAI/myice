@@ -114,6 +114,8 @@ _active_ai = 0
 _used_sigs = {}
 _price_cache = {"usd": 0.0, "ts": 0.0}
 _sub_cache = {}
+_premium_lock = threading.Lock()
+_premium_records = {}
 
 def _payment_wallet():
     configured = os.environ.get("PAYMENT_WALLET", "").strip().lower()
@@ -252,12 +254,96 @@ def _lcai_usd():
         _price_cache["ts"] = now
     return price
 
+def _premium_store_path():
+    explicit = (os.environ.get("MYICE_PREMIUM_STORE") or "").strip()
+    if explicit:
+        return explicit
+    return "/data/myice-premium.json"
+
+def _premium_store_ready():
+    explicit = (os.environ.get("MYICE_PREMIUM_STORE") or "").strip()
+    if explicit:
+        parent = os.path.dirname(explicit) or "."
+        try:
+            os.makedirs(parent, exist_ok=True)
+        except Exception:
+            return False
+        return os.path.isdir(parent) and os.access(parent, os.W_OK)
+    return os.path.isdir("/data") and os.access("/data", os.W_OK)
+
+def _premium_key(address, tx_hash):
+    return address.lower() + "|" + tx_hash.lower()
+
+def _load_premium():
+    global _premium_records
+    try:
+        with open(_premium_store_path(), "r", encoding="utf-8") as fh:
+            data = json.load(fh)
+    except FileNotFoundError:
+        _premium_records = {}
+        return
+    except Exception as exc:
+        print(f"[premium] store was not readable ({type(exc).__name__})")
+        _premium_records = {}
+        return
+    if not isinstance(data, dict):
+        _premium_records = {}
+        return
+    now = time.time()
+    clean = {}
+    for key, rec in data.items():
+        if not isinstance(key, str) or not isinstance(rec, dict):
+            continue
+        try:
+            ts = int(rec.get("ts") or 0)
+        except (TypeError, ValueError):
+            continue
+        if ts > 0 and now - ts <= PREMIUM_SECONDS:
+            clean[key] = {"ts": ts}
+    _premium_records = clean
+
+def _save_premium_locked():
+    if not _premium_store_ready():
+        raise OSError("premium store is not writable")
+    path = _premium_store_path()
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(_premium_records, fh, separators=(",", ":"))
+        fh.flush()
+        os.fsync(fh.fileno())
+    os.replace(tmp, path)
+
+def _premium_known(address, tx_hash):
+    key = _premium_key(address, tx_hash)
+    now = time.time()
+    with _premium_lock:
+        rec = _premium_records.get(key)
+        if not rec:
+            return None
+        ts = int(rec.get("ts") or 0)
+        if now - ts > PREMIUM_SECONDS:
+            _premium_records.pop(key, None)
+            return None
+        return ts
+
+def _premium_remember(address, tx_hash, ts):
+    key = _premium_key(address, tx_hash)
+    with _premium_lock:
+        _premium_records[key] = {"ts": int(ts)}
+        try:
+            _save_premium_locked()
+        except Exception as exc:
+            print(f"[premium] could not save ({type(exc).__name__})")
+
 def _subscription_ok(address, tx_hash):
     """Native LCAI transfer from the signer to the MyICE receive wallet. Fail closed."""
     address = (address or "").lower()
     tx_hash = (tx_hash or "").strip()
     if not _WALLET_TX.fullmatch(tx_hash):
         return False, "An active Premium payment is required.", 402
+    known = _premium_known(address, tx_hash)
+    if known is not None:
+        return True, "", 200
     key = (address, tx_hash.lower())
     now = time.time()
     hit = _sub_cache.get(key)
@@ -295,6 +381,7 @@ def _subscription_ok(address, tx_hash):
     required = int((PREMIUM_USD / price) * 10 ** 18)
     if value < (required * 95) // 100:
         return False, "The payment amount is below the Premium price.", 402
+    _premium_remember(address, tx_hash, ts)
     _sub_cache[key] = (True, now)
     if len(_sub_cache) > 2000:
         oldest = sorted(_sub_cache.items(), key=lambda item: item[1][1])[:500]
@@ -528,6 +615,21 @@ def aivm_call(prompt: str, timeout: int = 360, on_chunk=None) -> str:
 # ════════════════════════════════════════════════════════════════════════
 # ENDPOINTS
 # ════════════════════════════════════════════════════════════════════════
+
+_load_premium()
+
+@app.route("/api/premium/confirm", methods=["POST"])
+def premium_confirm():
+    data = request.get_json(silent=True) or {}
+    address = (data.get("address") or "").strip().lower()
+    tx_hash = (data.get("payment_tx") or "").strip()
+    if not __import__("re").fullmatch(r"0x[0-9a-fA-F]{40}", address):
+        return jsonify({"error": "Connect the wallet that sent this payment."}), 401
+    ok, err, code = _subscription_ok(address, tx_hash)
+    if not ok:
+        return jsonify({"error": err}), code
+    ts = _premium_known(address, tx_hash) or 0
+    return jsonify({"ok": True, "until": int(ts) + PREMIUM_SECONDS})
 
 @app.route("/api/health", methods=["GET"])
 def health():
