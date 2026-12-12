@@ -11,6 +11,7 @@ import os
 import queue
 import threading
 import time
+from collections import defaultdict
 
 from flask import Response, jsonify, request
 
@@ -72,8 +73,8 @@ _demo_day = ""
 _demo_jobs = 0
 _cache = {}
 _inflight = {}
-_ip_minute = {}
-_ip_day = {}
+_ip_minute = defaultdict(list)
+_ip_day = defaultdict(list)
 
 
 def _client_ip_fallback():
