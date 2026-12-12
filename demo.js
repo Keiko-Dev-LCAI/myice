@@ -238,14 +238,34 @@
     return lines.join('\n').trim();
   }
 
+  const REASON_START = /^(?:Need to|We need|The user|Let's)\b/;
+  const NOTES_ONLY = 'The model returned only its working notes. The receipt below is still valid.';
+
+  function startsReason(text) {
+    const line = String(text || '').trim().split('\n')[0].trim();
+    return REASON_START.test(line);
+  }
+
   function dropReasonAndDupes(raw) {
     let text = String(raw || '').trim();
-    const lines = text.split('\n');
-    if (lines.length && /^(?:Need to|We need|The user|Let's)\b/.test(lines[0].trim())) {
+    if (!text) return '';
+    if (startsReason(text)) {
+      const lines = text.split('\n');
       let i = 0;
       while (i < lines.length && lines[i].trim() !== '') i += 1;
       while (i < lines.length && lines[i].trim() === '') i += 1;
-      text = lines.slice(i).join('\n').trim();
+      const rest = lines.slice(i).join('\n').trim();
+      if (rest) {
+        text = rest;
+      } else {
+        const paras = text.split(/\n\s*\n/).map(function (part) { return part.trim(); }).filter(Boolean);
+        const lastPara = paras.length ? paras[paras.length - 1] : '';
+        const nonEmpty = text.split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
+        const lastLine = nonEmpty.length ? nonEmpty[nonEmpty.length - 1] : '';
+        if (lastPara && !startsReason(lastPara)) text = lastPara;
+        else if (lastLine && !startsReason(lastLine)) text = lastLine;
+        else return NOTES_ONLY;
+      }
     }
     const seen = [];
     text.split(/\n\s*\n/).forEach(function (part) {
@@ -301,7 +321,7 @@
     const raw = (data && data.answer) || '';
     const shown = feature === 'brief' ? raw : cleanAnswer(raw, feature);
     const pair = opts.pair
-      ? '<div class="demo-receipt">' + (namesKnownPair(raw) ? '✓ named the known pair' : '✗ did not name the known pair') + '</div>'
+      ? '<div class="demo-receipt">' + (namesKnownPair(shown) ? '✓ named the known pair' : '✗ did not name the known pair') + '</div>'
       : '';
     return '<div class="card demo-answer"><strong>' + esc(title) + '</strong>' +
       '<div class="demo-answer-text">' + esc(shown) + '</div>' +

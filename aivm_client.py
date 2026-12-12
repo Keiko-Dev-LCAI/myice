@@ -626,23 +626,34 @@ class AIVMClient:
 
     def _draw(self, model):
         """Draw a live worker for one model. Slow on purpose (20-45s typical).
-        A failure here means no job exists, so nothing has been charged."""
-        try:
-            draw = self._api_json(
-                "POST", "/api/sessions/sortition/request",
-                json_body={"modelId": model["id"]},
-                timeout=AIVM_DRAW_TIMEOUT + 15,
-            )
-        except Exception as e:
-            msg = str(e).lower()
-            if "timed out" in msg or "timeout" in msg or "no answer" in msg:
-                raise RuntimeError(
-                    f"no worker is running {model.get('name')} at the moment") from e
-            raise
-        req_id = draw.get("reqId") or draw.get("requestId")
-        if not req_id:
-            raise RuntimeError("sortition draw returned no request id")
-        return draw, req_id
+        A failure here means no job exists, so nothing has been charged.
+        A gateway HTTP 500 on this call is retried once for that reason."""
+        last = None
+        for attempt in range(2):
+            try:
+                draw = self._api_json(
+                    "POST", "/api/sessions/sortition/request",
+                    json_body={"modelId": model["id"]},
+                    timeout=AIVM_DRAW_TIMEOUT + 15,
+                )
+            except Exception as e:
+                msg = str(e).lower()
+                if "timed out" in msg or "timeout" in msg or "no answer" in msg:
+                    raise RuntimeError(
+                        f"no worker is running {model.get('name')} at the moment") from e
+                if attempt == 0 and ("http 500" in msg or "internal_error" in msg):
+                    print(
+                        f"  [AIVM] draw HTTP 500, retrying once ({model.get('name')})",
+                        flush=True,
+                    )
+                    last = e
+                    continue
+                raise
+            req_id = draw.get("reqId") or draw.get("requestId")
+            if not req_id:
+                raise RuntimeError("sortition draw returned no request id")
+            return draw, req_id
+        raise last
 
     def _run_inference_job(self, prompt, timeout_secs=360, on_chunk=None, model_name=None, on_event=None):
         import websocket as _ws
