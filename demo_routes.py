@@ -514,6 +514,50 @@ def _doctor_blurb():
     return "\n".join(lines)
 
 
+def _drop_code_status(text):
+    """Remove a line or sentence that starts with 'Code status'. Other lines stay."""
+    if not isinstance(text, str) or not text:
+        return text
+    kept = []
+    for line in text.splitlines():
+        if re.match(r"\s*code status\b", line, re.IGNORECASE):
+            continue
+        cleaned = re.sub(
+            r"(?:^|(?<=[.!?])\s+)Code status\b[^.!?\n]*[.!?]?",
+            "",
+            line,
+            flags=re.IGNORECASE,
+        )
+        cleaned = re.sub(r" {2,}", " ", cleaned).rstrip()
+        kept.append(cleaned)
+    return "\n".join(kept).strip()
+
+
+def _lock_glossary(text, lang):
+    """Swap each English glossary source for its published term. Longest first.
+    Whole-word and case-insensitive, so warfarina is left alone. A phrase that
+    already starts with its source, such as Hypertension essentielle, is not doubled."""
+    row = GLOSSARY.get(lang or "")
+    if not isinstance(text, str) or not row:
+        return text
+    items = sorted(row.items(), key=lambda pair: len(pair[0]), reverse=True)
+    for source, term in items:
+        if not source or not term:
+            continue
+        pattern = r"(?<!\w)" + re.escape(source) + r"(?!\w)"
+        prefix = re.match(r"^" + re.escape(source), term, re.IGNORECASE)
+        if prefix and prefix.end() < len(term):
+            pattern += r"(?!" + re.escape(term[prefix.end():]) + r")"
+        text = re.compile(pattern, re.IGNORECASE).sub(lambda _match, term=term: term, text)
+    return text
+
+
+def _finish_answer(feature, lang, answer):
+    if feature not in ("translate", "doctor") or not isinstance(answer, str):
+        return answer
+    return _lock_glossary(_drop_code_status(answer), lang)
+
+
 def _prompt_for(feature, lang, question_id, doc_id):
     language = LANGS.get(lang, "")
     if feature == "ask":
@@ -525,12 +569,11 @@ def _prompt_for(feature, lang, question_id, doc_id):
         if not language:
             return None
         return _with_rules(
-            _patient_blurb()
+            _drop_code_status(_patient_blurb())
             + f"\nTranslate the emergency card above into {language}. "
             "Keep every medication in the form Brand (generic): the original brand, then the glossary generic inside the parentheses. "
             "Do not replace the brand with the generic. Keep doses and numbers unchanged. "
             "Write every frequency word in full. "
-            "Leave this line in English exactly: Code status: Full code. "
             "Translation only.",
             lang,
             "translate",
@@ -574,7 +617,7 @@ def _prompt_for(feature, lang, question_id, doc_id):
             return None
         brands = ", ".join(item["name"] for item in SAMPLE["medications"])
         return _with_rules(
-            _doctor_blurb()
+            _drop_code_status(_doctor_blurb())
             + "\nReply in two parts.\n"
             + "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient. "
             + f"Brand names in this record: {brands}.\n"
@@ -583,8 +626,7 @@ def _prompt_for(feature, lang, question_id, doc_id):
             + "Write each medication as the original brand, the glossary generic in parentheses, then the dose. "
             + "Shape: Brand (glossary generic) 5 mg. "
             + "Do not add a heading that lists the brands. Keep doses and numbers unchanged. "
-            + "Write every frequency word in full. "
-            + "Leave this line in English exactly: Code status: Full code.\n"
+            + "Write every frequency word in full.\n"
             + "End with this sentence in that language: AI translation: verify doses and names with the original.",
             lang,
             "doctor",
@@ -810,6 +852,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             if not receipt.get("jobId") and not str(answer).startswith("TEST MODE"):
                 _release()
                 return jsonify({"error": "No worker took that job.", "receipt": receipt}), 503
+            answer = _finish_answer(feature, lang, answer)
             body = _remember(key, answer, receipt, _glossary_payload(feature, lang))
             _release()
             return jsonify(body)
@@ -849,6 +892,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
                 if not receipt.get("jobId") and not str(answer).startswith("TEST MODE"):
                     events.put(("error", {"error": "No worker took that job.", "receipt": receipt}))
                 else:
+                    answer = _finish_answer(feature, lang, answer)
                     body = _remember(key, answer, receipt, _glossary_payload(feature, lang))
                     events.put(("result", body))
             except Exception as exc:
