@@ -61,6 +61,22 @@ AIVM_ABI = [
         "outputs": [],
     },
     {
+        "name": "setDelegateAllowance", "type": "function", "stateMutability": "nonpayable",
+        "inputs": [
+            {"name": "delegate", "type": "address"},
+            {"name": "allowance", "type": "uint256"},
+        ],
+        "outputs": [],
+    },
+    {
+        "name": "delegateAllowance", "type": "function", "stateMutability": "view",
+        "inputs": [
+            {"name": "user", "type": "address"},
+            {"name": "delegate", "type": "address"},
+        ],
+        "outputs": [{"name": "", "type": "uint256"}],
+    },
+    {
         "name": "createSession", "type": "function", "stateMutability": "payable",
         "inputs": [
             {"name": "paramsHash", "type": "bytes32"},
@@ -374,12 +390,43 @@ class AIVMClient:
         prepaid = int(bal.get("balance") or 0)
         return bal.get("delegateAuthorized") is True and prepaid >= AIVM_PREPAID_FLOOR
 
-    def _ensure_prepaid(self):
-        """Fast path with no lock. Only a needed top-up takes the tx lock."""
-        if self._prepaid_ok():
+    def _raise_cap_to_prepaid(self):
+        """deposit() fills the fund and does not raise the delegate's cap.
+
+        The gateway returns HTTP 402 when the cap is below the next job,
+        even if the prepaid fund still has money. This sets the cap to the
+        fund already on the contract. It sends no LCAI.
+        """
+        from web3 import Web3
+
+        bal = self._api_json("GET", "/api/balance", timeout=15)
+        prepaid = int(bal.get("balance") or 0)
+        delegate = (bal.get("delegate") or "").strip()
+        if prepaid <= 0 or not delegate.startswith("0x") or len(delegate) != 42:
             return
+        delegate_cs = Web3.to_checksum_address(delegate)
         with _aivm_tx_lock:
-            self._ensure_prepaid_locked()
+            current = int(self._registry.functions.delegateAllowance(
+                self._account.address, delegate_cs
+            ).call())
+            if current >= prepaid:
+                return
+            print(
+                f"  [AIVM] raising spending cap "
+                f"{current / 1e18:.4f} -> {prepaid / 1e18:.4f} LCAI",
+                flush=True,
+            )
+            self._send_contract_tx(
+                self._registry.functions.setDelegateAllowance(delegate_cs, prepaid),
+                gas=120_000, value=0, label="setDelegateAllowance",
+            )
+
+    def _ensure_prepaid(self):
+        """Fast path with no lock. A top-up or a spending-cap raise takes the tx lock."""
+        if not self._prepaid_ok():
+            with _aivm_tx_lock:
+                self._ensure_prepaid_locked()
+        self._raise_cap_to_prepaid()
 
     def _ensure_prepaid_locked(self):
         """Sortition jobs are paid from JobRegistry prepaid by an authorised
