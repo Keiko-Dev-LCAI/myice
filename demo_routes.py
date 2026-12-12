@@ -644,7 +644,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             return jsonify(err), code
 
         if request.args.get("stream") == "1":
-            return _stream_job(prompt, model, key, done, feature)
+            return _stream_job(prompt, model, key, done, feature, lang)
 
         def _release():
             ai_done()
@@ -684,7 +684,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
         resp.headers["X-Accel-Buffering"] = "no"
         return resp
 
-    def _stream_job(prompt, model, key, done, feature):
+    def _stream_job(prompt, model, key, done, feature, lang):
         events = queue.Queue()
 
         def on_event(payload):
