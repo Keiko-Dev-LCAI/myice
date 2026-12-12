@@ -37,9 +37,15 @@ LISTED_FEES = {
     "gpt-oss:120b": 0.2,
     "qwen3-coder-next": 0.05,
 }
-DEFAULT_MODEL = "llama3-8b"
+DEFAULT_MODEL = "mistral-small:24b"
 INTERACTIONS_MODEL = "mistral-small:24b"
-COMPARE_MODELS = {"llama3-8b", "gpt-oss:20b", "gemma4:e2b", "mistral-small:24b"}
+COMPARE_MODELS = {
+    "mistral-small:24b",
+    "gemma4:26b",
+    "gemma4:e2b",
+    "gpt-oss:20b",
+    "llama3-8b",
+}
 LANGS = {
     "es": "Spanish",
     "fr": "French",
@@ -105,7 +111,8 @@ LANGS = {
 # inside the monograph title: ワルファリンカリウム, イブプロフェン,
 # アセトアミノフェン, アトルバスタチンカルシウム, メトホルミン塩酸塩,
 # アムロジピンベシル酸塩, フロセミド, レボチロキシンナトリウム.
-# Appendectomy is 盲腸炎手術 from Appendectomy_JPN.pdf.
+# Appendectomy is 虫垂切除術, the K718 name in the MHLW fee schedule
+# (https://www.mhlw.go.jp/file/06-Seisakujouhou-12400000-Hokenkyoku/0000196297.pdf).
 # ar: only Appendectomy, استئصال الزائدة الدودية, from Appendectomy_ARA.pdf.
 # No Arabic medicines-agency page for these eight names was fetched.
 GLOSSARY = {
@@ -226,7 +233,7 @@ GLOSSARY = {
         "amlodipine": "アムロジピン",
         "furosemide": "フロセミド",
         "levothyroxine": "レボチロキシン",
-        "Appendectomy": "盲腸炎手術",
+        "Appendectomy": "虫垂切除術",
     },
     "ar": {
         "Atrial fibrillation": "رجفان أذيني",

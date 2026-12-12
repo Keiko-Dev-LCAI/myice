@@ -51,10 +51,10 @@ def _daily_allowance_wei():
 
 AIVM_CHAIN_ID = 9200
 AIVM_DRAW_TIMEOUT = 90                       # sortition draw waits on live workers
-AIVM_MODEL = os.environ.get("AIVM_MODEL_PRIMARY", "llama3-8b").strip() or "llama3-8b"
-# Second small model, same 0.02 LCAI fee. Used once, only when the primary draw
-# ends with no job (no worker answered). Never after a job id exists.
-AIVM_MODEL_FALLBACK = os.environ.get("AIVM_MODEL_FALLBACK", "gemma4:e2b").strip()
+AIVM_MODEL = os.environ.get("AIVM_MODEL_PRIMARY", "mistral-small:24b").strip() or "mistral-small:24b"
+# Used once, only when the mistral draw ends with no job (no worker answered).
+# Never after a job id exists.
+AIVM_MODEL_FALLBACK = os.environ.get("AIVM_MODEL_FALLBACK", "llama3-8b").strip() or "llama3-8b"
 
 AIVM_ABI = [
     {
@@ -613,7 +613,8 @@ class AIVMClient:
     def run_inference(self, prompt, timeout_secs=360, on_chunk=None, model_name=None, on_event=None):
         """One sortition job. No global lock: overlapping requests each run
         their own draw and wait. on_chunk(text) receives relay chunks live.
-        model_name pins one listed model and skips the fallback. on_event
+        model_name pins one listed model. The mistral pin may try
+        llama3-8b once when that draw ends with no job. on_event
         receives real stage dicts. This thread's receipt is on _tl.receipt."""
         self.last_worker = None
         try:
@@ -704,6 +705,12 @@ class AIVMClient:
             if pinned not in by_name:
                 raise RuntimeError(f"{pinned} is not listed by the AIVM gateway")
             candidates = [by_name[pinned]]
+            # Compare pins stay on the named model. Only the strong model
+            # may fall back, and only when its draw ends with no job.
+            if pinned == "mistral-small:24b":
+                fb = by_name.get(AIVM_MODEL_FALLBACK)
+                if fb is not None and fb not in candidates:
+                    candidates.append(fb)
         else:
             candidates = []
             for name in (AIVM_MODEL, AIVM_MODEL_FALLBACK):

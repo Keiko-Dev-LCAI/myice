@@ -425,7 +425,7 @@
     const q = questionId || (document.getElementById('demo-q') && document.getElementById('demo-q').value) || 'q1';
     resetFlow();
     if (mount) mount.innerHTML = '<div class="demo-wait">Two draws at the same time…</div>';
-    const models = ['llama3-8b', 'mistral-small:24b'];
+    const models = ['mistral-small:24b', 'gemma4:26b'];
     const showPair = q === 'q2';
     const cards = await Promise.all(models.map(async function (model) {
       try {
@@ -663,8 +663,8 @@
       '<button class="btn btn-secondary" onclick="demoAsk(\'q3\')">List the medicines</button></div><div id="demo-ask-out"></div></div>' +
       '<div class="card"><div class="card-title">Two models, one question</div>' +
       '<div class="demo-btns"><select id="demo-q" class="select"><option value="q1">What should a responder know first?</option><option value="q2">Which medicines interact?</option><option value="q3">List the medicines</option></select>' +
-      '<button class="btn btn-primary" onclick="demoCompare()">Run llama3-8b and mistral-small:24b</button></div>' +
-      '<p>Listed fees 0.02 and 0.05 LCAI. If a model has no worker, the card says so.</p><div id="demo-compare-out"></div></div>' +
+      '<button class="btn btn-primary" onclick="demoCompare()">Run mistral-small:24b and gemma4:26b</button></div>' +
+      '<p>Listed fees 0.05 and 0.04 LCAI. If a model has no worker, the card says so.</p><div id="demo-compare-out"></div></div>' +
       '<div class="card"><div class="card-title">Encrypted backup (demo)</div>' +
       '<button class="btn btn-secondary" onclick="demoBackup()">Encrypted Backup (demo)</button><div id="demo-backup-out"></div></div></div>' +
 

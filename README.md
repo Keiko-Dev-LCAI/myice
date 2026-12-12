@@ -64,8 +64,8 @@ Each AIVM job costs LCAI. The fee depends on the model. A fork pays those jobs f
 | MYICE_DEMO_CAP | Path of the demo cap file. | `/data/myice-demo-cap.json` |
 | DEMO_JOBS_PER_DAY | How many demo jobs one UTC day allows. | `200` |
 | AIVM_DAILY_ALLOWANCE_LCAI | Daily delegate allowance, in LCAI. | `5` |
-| AIVM_MODEL_PRIMARY | Model for a normal demo job. | `llama3-8b` |
-| AIVM_MODEL_FALLBACK | Model tried once when the primary draw returns no job. | `gemma4:e2b` |
+| AIVM_MODEL_PRIMARY | Model for a normal demo job. | `mistral-small:24b` |
+| AIVM_MODEL_FALLBACK | Model tried once when the primary draw returns no job. | `llama3-8b` |
 | CORS_ORIGINS | Comma-separated browser origins. Do not use `*`. | `https://myice.win` plus local dev origins |
 | PORT | HTTP port. | `5000` |
 | MAX_HTTP_BODY | Largest request body, in bytes. | `1048576` |
