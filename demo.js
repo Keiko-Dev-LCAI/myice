@@ -202,10 +202,110 @@
     return job;
   }
 
-  function answerBlock(title, data) {
+  const KNOWN_PAIR = 'Known pair in this sample: Coumadin (warfarin) + Advil (ibuprofen), bleeding risk. Written by the demo, not by AI.';
+
+  function knownPairHtml() {
+    return '<div class="demo-receipt">' + esc(KNOWN_PAIR) + '</div>';
+  }
+
+  function namesKnownPair(text) {
+    const t = String(text || '').toLowerCase();
+    const thinner = t.indexOf('coumadin') !== -1 || t.indexOf('warfarin') !== -1;
+    const nsaid = t.indexOf('advil') !== -1 || t.indexOf('ibuprofen') !== -1;
+    return thinner && nsaid;
+  }
+
+  function stripFiller(raw) {
+    let lines = String(raw || '').replace(/\r\n/g, '\n').replace(/\*\*/g, '').replace(/__/g, '').split('\n');
+    const only = /^(?:sure|okay|ok|certainly|of course|absolutely|here(?:'s| is| are)(?: the)?(?: response| responses)?|below is the response|below are the responses)[:.!]?\s*$/i;
+    const lead = /^(?:sure|okay|ok|certainly|of course|absolutely)[,!]?\s+/i;
+    const here = /^(?:here(?:'s| is| are)|below is|below are)\s+(?:the\s+)?(?:response|responses|answer|answers|written text)\s*[:.\-–—]?\s*/i;
+    let guard = 0;
+    while (lines.length && lines[0].trim() === '') lines.shift();
+    while (lines.length && guard < 6) {
+      const first = lines[0].trim().replace(/^#+\s*/, '');
+      if (only.test(first)) { lines.shift(); guard += 1; continue; }
+      const next = first.replace(lead, '').replace(here, '').trim();
+      if (next !== first) {
+        if (next) lines[0] = next;
+        else lines.shift();
+        guard += 1;
+        continue;
+      }
+      lines[0] = first;
+      break;
+    }
+    return lines.join('\n').trim();
+  }
+
+  function dropReasonAndDupes(raw) {
+    let text = String(raw || '').trim();
+    const lines = text.split('\n');
+    if (lines.length && /^(?:Need to|We need|The user|Let's)\b/.test(lines[0].trim())) {
+      let i = 0;
+      while (i < lines.length && lines[i].trim() !== '') i += 1;
+      while (i < lines.length && lines[i].trim() === '') i += 1;
+      text = lines.slice(i).join('\n').trim();
+    }
+    const seen = [];
+    text.split(/\n\s*\n/).forEach(function (part) {
+      const para = part.trim();
+      if (para && seen.indexOf(para) === -1) seen.push(para);
+    });
+    return seen.join('\n\n').trim();
+  }
+
+  function cleanAnswer(text, feature) {
+    let raw = stripFiller(text);
+    if (feature === 'doctor') {
+      const parts = raw.split(/PART\s*2\s*[:.\-–—]?\s*/i);
+      if (parts.length > 1) {
+        raw = parts.slice(1).join('\n');
+        raw = raw.split(/PART\s*1\s*[:.\-–—]?/i)[0];
+      } else {
+        raw = raw.split('\n').filter(function (line) {
+          const t = line.trim();
+          if (/^PART\s*1\b/i.test(t)) return false;
+          if (/^[^.\n]{1,48}\s*=\s*[^.\n]{1,48}$/.test(t)) return false;
+          return true;
+        }).join('\n');
+      }
+      raw = raw.replace(/PART\s*\d+\s*[:.\-–—]?\s*/gi, '');
+      raw = stripFiller(raw);
+    }
+    if (feature === 'document') {
+      const cat = /CATEGORY\s*:\s*([^\n]+)/i.exec(raw);
+      const sum = /SUMMARY\s*:\s*([\s\S]+)/i.exec(raw);
+      const category = (cat ? cat[1] : (/prescription/i.test(raw) ? 'Prescriptions' : 'Lab Results')).trim();
+      let summary = sum ? sum[1] : raw.replace(/CATEGORY\s*:[^\n]*/ig, '');
+      summary = dropReasonAndDupes(stripFiller(summary));
+      return ('Filed under: ' + category + '\n' + summary).trim();
+    }
+    return dropReasonAndDupes(raw);
+  }
+
+  function glossaryNotes(data) {
+    const answer = String((data && data.answer) || '').toLowerCase();
+    const rows = (data && data.glossary) || [];
+    return rows.filter(function (row) {
+      const term = String((row && row.term) || '').toLowerCase();
+      return term && answer.indexOf(term) === -1;
+    }).map(function (row) {
+      return '<div class="demo-receipt">Check: "' + esc(row.en) + '" should read "' + esc(row.term) + '".</div>';
+    }).join('');
+  }
+
+  function answerBlock(title, data, feature, opts) {
+    opts = opts || {};
     const cached = !!(data && data.cached);
+    const raw = (data && data.answer) || '';
+    const shown = feature === 'brief' ? raw : cleanAnswer(raw, feature);
+    const pair = opts.pair
+      ? '<div class="demo-receipt">' + (namesKnownPair(raw) ? '✓ named the known pair' : '✗ did not name the known pair') + '</div>'
+      : '';
     return '<div class="card demo-answer"><strong>' + esc(title) + '</strong>' +
-      '<div class="demo-answer-text">' + esc((data && data.answer) || '') + '</div>' +
+      '<div class="demo-answer-text">' + esc(shown) + '</div>' +
+      glossaryNotes(data) + pair +
       receiptHtml(data && data.receipt, cached) + '</div>';
   }
 
@@ -214,12 +314,13 @@
     if (el) el.innerHTML = '<div class="demo-error">' + esc(msg) + '</div>';
   }
 
-  async function runFeature(body, mount, title) {
+  async function runFeature(body, mount, title, opts) {
+    opts = opts || {};
     resetFlow();
     if (mount) mount.innerHTML = '<div class="demo-wait">Asking the AIVM… the draw usually takes under a minute.</div>';
     try {
       const data = await demoCall(body, lightFlow);
-      if (mount) mount.innerHTML = answerBlock(title, data);
+      if (mount) mount.innerHTML = answerBlock(title, data, body.feature, opts) + (opts.after || '');
       return data;
     } catch (err) {
       showError(mount, err);
@@ -269,7 +370,7 @@
   window.demoInteractions = async function () {
     const mount = document.getElementById('interaction-result') || document.getElementById('demo-ix-out');
     try {
-      await runFeature({ feature: 'interactions' }, mount, 'Sample medication list');
+      await runFeature({ feature: 'interactions' }, mount, 'Sample medication list', { pair: true, after: knownPairHtml() });
     } catch (e) {}
   };
 
@@ -279,10 +380,11 @@
     resetFlow();
     if (mount) mount.innerHTML = '<div class="demo-wait">Two draws at the same time…</div>';
     const models = ['llama3-8b', 'gpt-oss:20b'];
+    const showPair = q === 'q2';
     const cards = await Promise.all(models.map(async function (model) {
       try {
         const data = await demoCall({ feature: 'compare', questionId: q, model: model }, lightFlow);
-        return answerBlock(model, data);
+        return answerBlock(model, data, 'compare', { pair: showPair });
       } catch (err) {
         const msg = esc((err && err.message) || 'No worker is available for that model.');
         return '<div class="card demo-answer"><strong>' + esc(model) + '</strong><div class="demo-error">' + msg +
@@ -291,7 +393,7 @@
           '<button class="btn btn-secondary" onclick="demoCompareModel(\'' + q + '\',\'mistral-small:24b\')">mistral-small:24b</button></div></div>';
       }
     }));
-    if (mount) mount.innerHTML = '<div class="demo-compare">' + cards.join('') + '</div>';
+    if (mount) mount.innerHTML = '<div class="demo-compare">' + cards.join('') + '</div>' + (showPair ? knownPairHtml() : '');
   };
 
   window.demoCompareModel = async function (questionId, model) {
@@ -300,14 +402,14 @@
     if (mount) mount.appendChild(box);
     try {
       const data = await demoCall({ feature: 'compare', questionId: questionId, model: model }, lightFlow);
-      box.innerHTML = answerBlock(model, data);
+      box.innerHTML = answerBlock(model, data, 'compare', { pair: questionId === 'q2' });
     } catch (err) {
       showError(box, err);
     }
   };
 
   function fileSummary(docId, data) {
-    const answer = (data && data.answer) || '';
+    const answer = cleanAnswer((data && data.answer) || '', 'document');
     const category = /prescription/i.test(answer) ? 'Prescriptions' : 'Lab Results';
     const name = docId === 'rx' ? 'Sample prescription label' : 'Sample lab report';
     const items = gd('documents', []);
@@ -523,7 +625,7 @@
       '<div class="card"><div class="card-title">3. Seal the session key (ECDH)</div><pre class="demo-code">session_key = secrets.token_bytes(32)\nenc_worker = _ecdh_wrap(session_key, _decode_pubkey(draw["workerEncryptionKey"]))\nopened = api_json("POST", f"/api/sessions/sortition/{req_id}/keys",\n                  json_body={"encWorkerKey": enc_worker_hex,\n                             "encDisputerKey": enc_disputer_hex})</pre></div>' +
       '<div class="card"><div class="card-title">4. Submit the encrypted prompt</div><pre class="demo-code">submitted = api_json("POST", f"/api/sessions/{session_id}/messages",\n                     json_body={"blobHash": blob_hash})\njob_id = submitted.get("jobId")</pre></div>' +
       '<div class="card"><div class="card-title">5–7. Ack, decrypt, receipt</div><pre class="demo-code"># Job state 1 is acknowledged. The relay decrypts chunks with the session key.\n# If the relay drops, _chain_answer reads the JobCompleted blob.\nchain_text = self._chain_answer(job_id, session_key, from_block)</pre>' +
-      '<div><a class="tap-row" href="https://docs.lightchain.ai/" target="_blank" rel="noopener">Lightchain docs</a><a class="tap-row" href="https://orcaappbuilder.win/" target="_blank" rel="noopener">OrcaAppBuilder</a></div></div></div>'
+      '<div class="demo-links"><a class="tap-row" href="https://docs.lightchain.ai/" target="_blank" rel="noopener">Lightchain docs</a><a class="tap-row" href="https://orcaappbuilder.win/" target="_blank" rel="noopener">OrcaAppBuilder</a></div></div></div>'
     );
 
     const nav = document.querySelector('.sidebar-scroll');

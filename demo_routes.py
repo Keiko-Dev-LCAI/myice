@@ -50,6 +50,137 @@ LANGS = {
     "hi": "Hindi",
     "th": "Thai",
 }
+
+# Terms below are copied from a published medical source. They are not model output.
+# es, fr, de, pt, zh, ar: WHO ICD-11 MMS 2026-01 titles for BC81.3, 5A11, BA00,
+# 5A00, and foundation entity 558562409 (osteoarthritis), read from id.who.int.
+# Penicillin, rash, and severe use those foundation titles. Where the title stayed
+# in English, the translated synonym is used: French "Éruption cutanée SAI",
+# Portuguese "Erupção cutânea". German penicillin is the word Penizilline inside
+# the WHO title "Unerwünschte Nebenwirkungen bei therapeutischer Anwendung: Penizilline".
+# ja and hi: MedlinePlus Health Information Translations handouts (atrial fibrillation,
+# diabetes, high blood pressure, arthritis, allergies). Japanese penicillin is
+# ペニシリン from MHLW (https://www.mhlw.go.jp/web/t_doc?dataId=00ta2958 and
+# https://www.mhlw.go.jp/content/11120000/001520763.pdf). Japanese hypothyroidism
+# is 甲状腺機能低下症 from https://www.mhlw.go.jp/topics/2006/11/dl/tp1122-1d37.pdf.
+# The Hindi atrial-fibrillation handout title is एट्रियल फिब्रिलेशन. That handout
+# has no Unicode penicillin or hypothyroidism line, and WHO ICD-11 has no Hindi.
+# it: Istituto Superiore di Sanità wording. WHO ICD-11 returned no Italian translation,
+# and MedlinePlus Italian has vaccine sheets only.
+# th: Mahidol nursing text for atrial fibrillation, and the Thai code list at
+# hwd.nmd.go.th for type 2 diabetes. WHO ICD-11 has no Thai for this release.
+GLOSSARY = {
+    "es": {
+        "Atrial fibrillation": "Fibrilación auricular",
+        "Type 2 diabetes": "Diabetes mellitus tipo 2",
+        "Hypertension": "Hipertensión esencial",
+        "Hypothyroidism": "Hipotiroidismo",
+        "Osteoarthritis": "Osteoartritis",
+        "Penicillin": "Penicilinas",
+        "rash": "Erupción cutánea",
+        "severe": "Grave",
+    },
+    "fr": {
+        "Atrial fibrillation": "Fibrillation atriale",
+        "Type 2 diabetes": "Diabète sucré de type 2",
+        "Hypertension": "Hypertension essentielle",
+        "Hypothyroidism": "Hypothyroïdie",
+        "Osteoarthritis": "Arthrose",
+        "Penicillin": "Pénicillines",
+        "rash": "Éruption cutanée",
+        "severe": "Sévère",
+    },
+    "de": {
+        "Atrial fibrillation": "Vorhofflimmern",
+        "Type 2 diabetes": "Diabetes mellitus, Typ 2",
+        "Hypertension": "Essenzielle Hypertonie",
+        "Hypothyroidism": "Hypothyreose",
+        "Osteoarthritis": "Arthrose",
+        "Penicillin": "Penizilline",
+        "rash": "Ausschlag",
+        "severe": "Schwergradig",
+    },
+    "it": {
+        "Atrial fibrillation": "fibrillazione atriale",
+        "Type 2 diabetes": "diabete mellito di tipo 2",
+        "Hypertension": "ipertensione arteriosa",
+        "Hypothyroidism": "ipotiroidismo",
+    },
+    "pt": {
+        "Atrial fibrillation": "Fibrilação atrial",
+        "Type 2 diabetes": "Diabetes mellitus tipo 2",
+        "Hypertension": "Hipertensão essencial",
+        "Hypothyroidism": "Hipotireoidismo",
+        "Osteoarthritis": "Osteoartrite",
+        "Penicillin": "Penicilinas",
+        "rash": "Erupção cutânea",
+        "severe": "Grave",
+    },
+    "zh": {
+        "Atrial fibrillation": "心房颤动",
+        "Type 2 diabetes": "2型糖尿病",
+        "Hypertension": "原发性高血压",
+        "Hypothyroidism": "甲状腺功能减退症",
+        "Osteoarthritis": "骨关节炎",
+        "Penicillin": "青霉素",
+        "rash": "皮疹",
+        "severe": "重度",
+    },
+    "ja": {
+        "Atrial fibrillation": "心房細動",
+        "Type 2 diabetes": "2型糖尿病",
+        "Hypertension": "高血圧症",
+        "Hypothyroidism": "甲状腺機能低下症",
+        "Osteoarthritis": "骨関節症",
+        "Penicillin": "ペニシリン",
+        "rash": "発疹",
+        "severe": "重度",
+    },
+    "ar": {
+        "Atrial fibrillation": "رجفان أذيني",
+        "Type 2 diabetes": "سكري من النمط 2",
+        "Hypertension": "ارتفَاع ضَغْط الدَّم الأساسي",
+        "Hypothyroidism": "قُصور الدَّرَقِيَّة",
+        "Osteoarthritis": "التهاب المفاصل والعظام",
+        "Penicillin": "مركبات بِنيسيلين",
+        "rash": "طفح",
+        "severe": "شديد",
+    },
+    "hi": {
+        "Atrial fibrillation": "एट्रियल फिब्रिलेशन",
+        "Type 2 diabetes": "टाइप 2 डायबिटीज़",
+        "Hypertension": "उच्च रक्तचाप",
+        "Osteoarthritis": "ऑस्टियोआर्थराइटिस",
+        "rash": "चकत्ते",
+        "severe": "गंभीर",
+    },
+    "th": {
+        "Atrial fibrillation": "ภาวะหัวใจห้องบนเต้นสั่นพลิ้ว",
+        "Type 2 diabetes": "เบาหวานชนิดที่ 2",
+    },
+}
+_ANSWER_ONLY = "Answer only. No reasoning, no headings, no markdown."
+
+
+def _glossary_payload(feature, lang):
+    if feature not in ("translate", "doctor"):
+        return None
+    row = GLOSSARY.get(lang)
+    if not row:
+        return None
+    return [{"en": en, "term": term} for en, term in row.items()]
+
+
+def _with_rules(text, lang=None):
+    parts = [text]
+    row = GLOSSARY.get(lang or "")
+    if row:
+        bits = "; ".join(f"{en} = {term}" for en, term in row.items())
+        parts.append("Use these exact terms: " + bits + ".")
+    parts.append(_ANSWER_ONLY)
+    return "\n".join(parts)
+
+
 QUESTIONS = {
     "q1": "What should a first responder know first about this fictional patient? Answer in 4 short sentences.",
     "q2": "Which two medications in this list are a known interaction pair, and what is the pair? Background only.",
@@ -253,17 +384,18 @@ def _prompt_for(feature, lang, question_id, doc_id):
         question = QUESTIONS.get(question_id)
         if not question:
             return None
-        return _patient_blurb() + "\nQuestion: " + question
+        return _with_rules(_patient_blurb() + "\nQuestion: " + question)
     if feature == "translate":
         if not language:
             return None
-        return (
+        return _with_rules(
             _patient_blurb()
             + f"\nTranslate the emergency card above into {language}. "
-            "Keep drug names, doses, and numbers unchanged. Translation only."
+            "Keep drug names, doses, and numbers unchanged. Translation only.",
+            lang,
         )
     if feature == "brief":
-        return (
+        return _with_rules(
             _patient_blurb()
             + "\nWrite exactly 3 lines and no other text.\n"
             "Line 1: critical conditions and alerts.\n"
@@ -271,7 +403,7 @@ def _prompt_for(feature, lang, question_id, doc_id):
             "Line 3: emergency contact and blood type."
         )
     if feature == "interactions":
-        return (
+        return _with_rules(
             _patient_blurb()
             + "\nBackground only, for a pharmacist to review. "
             "Name any medication pair in this list that is a known interaction. "
@@ -281,7 +413,7 @@ def _prompt_for(feature, lang, question_id, doc_id):
         text = DOC_TEXT.get(doc_id)
         if not text:
             return None
-        return (
+        return _with_rules(
             "FICTIONAL sample document. Not a real record.\n"
             + text
             + "\nReply with two lines:\n"
@@ -292,18 +424,19 @@ def _prompt_for(feature, lang, question_id, doc_id):
         question = QUESTIONS.get(question_id)
         if not question:
             return None
-        return _patient_blurb() + "\nQuestion: " + question
+        return _with_rules(_patient_blurb() + "\nQuestion: " + question)
     if feature == "doctor":
         if not language:
             return None
         brands = ", ".join(f"{item['name']}" for item in SAMPLE["medications"])
-        return (
+        return _with_rules(
             _doctor_blurb()
             + f"\nBrand names in this record: {brands}.\n"
             "Reply in two parts.\n"
             "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient.\n"
             f"PART 2: translate the whole summary into {language}. Keep doses and numbers unchanged.\n"
-            "End with this sentence in that language: AI translation: verify doses and names with the original."
+            "End with this sentence in that language: AI translation: verify doses and names with the original.",
+            lang,
         )
     return None
 
@@ -405,8 +538,10 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             return body
         return None
 
-    def _remember(key, answer, receipt):
+    def _remember(key, answer, receipt, glossary=None):
         body = {"answer": answer, "receipt": receipt, "cached": False}
+        if glossary:
+            body["glossary"] = glossary
         with _lock:
             _cache[key] = {"ts": time.time(), "body": body}
         return body
@@ -522,7 +657,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             if not receipt.get("jobId") and not str(answer).startswith("TEST MODE"):
                 _release()
                 return jsonify({"error": "No worker took that job.", "receipt": receipt}), 503
-            body = _remember(key, answer, receipt)
+            body = _remember(key, answer, receipt, _glossary_payload(feature, lang))
             _release()
             return jsonify(body)
         except Exception as exc:
@@ -561,7 +696,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
                 if not receipt.get("jobId") and not str(answer).startswith("TEST MODE"):
                     events.put(("error", {"error": "No worker took that job.", "receipt": receipt}))
                 else:
-                    body = _remember(key, answer, receipt)
+                    body = _remember(key, answer, receipt, _glossary_payload(feature, lang))
                     events.put(("result", body))
             except Exception as exc:
                 _log_fail(feature, prompt, exc)

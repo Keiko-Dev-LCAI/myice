@@ -1,11 +1,11 @@
 // MyICE Service Worker — shell precache, navigation timeout, static cache-first
-const VERSION = 'myice-v54';
+const VERSION = 'myice-v55';
 const BACKEND_ORIGIN = 'https://web-production-a6add.up.railway.app';
 const SHELL = [
   '/',
   '/index.html',
   '/demo.js',
-  '/demo.js?v=52',
+  '/demo.js?v=53',
   '/demo/sample-patient.json',
   '/manifest.json',
   '/favicon.ico',
