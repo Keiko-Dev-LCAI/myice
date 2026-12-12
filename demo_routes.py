@@ -293,6 +293,18 @@ def _glossary_payload(feature, lang):
     return [{"en": en, "term": term} for en, term in row.items()]
 
 
+def _generic_locks(lang):
+    """Brand -> published glossary generic for this language. Doctor checks only."""
+    row = GLOSSARY.get(lang or "") or {}
+    by_en = {key.casefold(): term for key, term in row.items() if key and term}
+    locks = {}
+    for med in SAMPLE["medications"]:
+        term = by_en.get(str(med.get("generic") or "").casefold())
+        if term:
+            locks[med["name"]] = term
+    return locks
+
+
 def _with_rules(text, lang=None, feature=None):
     parts = [text]
     row = _terms_for(lang, feature)
@@ -619,7 +631,8 @@ def _prompt_for(feature, lang, question_id, doc_id):
         return _with_rules(
             _drop_code_status(_doctor_blurb())
             + "\nReply in two parts.\n"
-            + "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient. "
+            + "PART 1: one line per brand, exactly `Brand = generic`, with the generic in English "
+            + "(example: Coumadin = warfarin). Do not translate PART 1. "
             + f"Brand names in this record: {brands}.\n"
             + f"PART 2: translate the whole patient summary, from the name through the vaccinations, into {language}. "
             + "Keep every medication and the allergy. "
@@ -634,8 +647,15 @@ def _prompt_for(feature, lang, question_id, doc_id):
     return None
 
 
+# Bumps the doctor cache when PART 1 changes. Other features keep their keys.
+_DOCTOR_PROMPT_VERSION = "en-generic-1"
+
+
 def _cache_key(feature, lang, question_id, doc_id, model):
-    return "|".join([feature, lang, question_id, doc_id, model])
+    parts = [feature, lang, question_id, doc_id, model]
+    if feature == "doctor":
+        parts.append(_DOCTOR_PROMPT_VERSION)
+    return "|".join(parts)
 
 
 def _fresh(entry):
@@ -733,10 +753,12 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             return body
         return None
 
-    def _remember(key, answer, receipt, glossary=None):
+    def _remember(key, answer, receipt, glossary=None, generics=None):
         body = {"answer": answer, "receipt": receipt, "cached": False}
         if glossary:
             body["glossary"] = glossary
+        if generics:
+            body["generics"] = generics
         with _lock:
             _cache[key] = {"ts": time.time(), "body": body}
         return body
@@ -853,7 +875,8 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
                 _release()
                 return jsonify({"error": "No worker took that job.", "receipt": receipt}), 503
             answer = _finish_answer(feature, lang, answer)
-            body = _remember(key, answer, receipt, _glossary_payload(feature, lang))
+            generics = _generic_locks(lang) if feature == "doctor" else None
+            body = _remember(key, answer, receipt, _glossary_payload(feature, lang), generics)
             _release()
             return jsonify(body)
         except Exception as exc:
@@ -893,7 +916,8 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
                     events.put(("error", {"error": "No worker took that job.", "receipt": receipt}))
                 else:
                     answer = _finish_answer(feature, lang, answer)
-                    body = _remember(key, answer, receipt, _glossary_payload(feature, lang))
+                    generics = _generic_locks(lang) if feature == "doctor" else None
+                    body = _remember(key, answer, receipt, _glossary_payload(feature, lang), generics)
                     events.put(("result", body))
             except Exception as exc:
                 _log_fail(feature, prompt, exc)

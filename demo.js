@@ -550,19 +550,32 @@
       '<p class="demo-verify">AI translation: verify doses and names with the original.</p>';
   }
 
-  function markGenerics(answer) {
+  function foldName(text) {
+    return String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  }
+
+  function sameGeneric(got, want) {
+    if (!got || !want) return false;
+    return got === want || got.indexOf(want) !== -1 || want.indexOf(got) !== -1;
+  }
+
+  function markGenerics(data) {
     if (!sample) return;
+    const answer = (data && data.answer) || '';
+    const locks = (data && data.generics) || {};
     sample.medications.forEach(function (m) {
       const slot = document.querySelector('.demo-generic[data-brand="' + m.name + '"]');
       if (!slot) return;
-      const re = new RegExp(m.name + '\\s*=\\s*([a-zA-Z][a-zA-Z \\-]*)', 'i');
-      const found = re.exec(answer || '');
-      const got = found ? found[1].trim().toLowerCase() : '';
-      const want = String(m.generic || '').toLowerCase();
-      if (got && (got === want || got.indexOf(want) !== -1 || want.indexOf(got) !== -1)) {
+      const re = new RegExp(m.name + '\\s*=\\s*([\\p{L}][\\p{L} \\-]*)', 'iu');
+      const found = re.exec(answer);
+      const raw = found ? found[1].trim() : '';
+      const got = foldName(raw);
+      const english = foldName(m.generic);
+      const locked = foldName(locks[m.name]);
+      if (sameGeneric(got, english) || sameGeneric(got, locked)) {
         slot.textContent = '✓ ' + m.generic;
-      } else if (got) {
-        slot.textContent = 'AI said ' + found[1].trim();
+      } else if (raw) {
+        slot.textContent = 'AI said ' + raw;
       } else {
         slot.textContent = '';
       }
@@ -574,7 +587,7 @@
     const en = document.getElementById('demo-doctor-en');
     if (en && sample) en.innerHTML = englishDoctor();
     runFeature({ feature: 'doctor', lang: lang }, mount, LANG_NAME[lang] || lang).then(function (data) {
-      markGenerics(data && data.answer);
+      markGenerics(data);
       if (mount) {
         const note = document.createElement('p');
         note.className = 'demo-verify';
