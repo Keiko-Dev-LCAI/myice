@@ -14,6 +14,7 @@ import tempfile
 import threading
 import time
 from collections import defaultdict
+from datetime import datetime, timezone
 
 from flask import Response, jsonify, request
 
@@ -37,6 +38,7 @@ LISTED_FEES = {
     "qwen3-coder-next": 0.05,
 }
 DEFAULT_MODEL = "llama3-8b"
+INTERACTIONS_MODEL = "mistral-small:24b"
 COMPARE_MODELS = {"llama3-8b", "gpt-oss:20b", "gemma4:e2b", "mistral-small:24b"}
 LANGS = {
     "es": "Spanish",
@@ -350,6 +352,15 @@ def _short_addr(addr):
     return text[:8] + "…" + text[-4:]
 
 
+def _age_years(dob):
+    born = datetime.strptime(dob, "%Y-%m-%d").date()
+    today = datetime.now(timezone.utc).date()
+    years = today.year - born.year
+    if (today.month, today.day) < (born.month, born.day):
+        years -= 1
+    return years
+
+
 def _patient_blurb():
     profile = SAMPLE["profile"]
     conditions = ", ".join(item["name"] for item in SAMPLE["conditions"])
@@ -362,7 +373,8 @@ def _patient_blurb():
     )
     return (
         "FICTIONAL demo patient. Not a real person. Not medical advice.\n"
-        f"Name: {profile['name']}. Born: {profile['dob']}. Blood type: {profile['bloodType']}. "
+        f"Name: {profile['name']}. Born: {profile['dob']}. Age: {_age_years(profile['dob'])}. "
+        f"Sex: {profile['sex']}. Blood type: {profile['bloodType']}. "
         f"Organ donor: {profile['organDonor']}.\n"
         f"Conditions: {conditions}.\n"
         f"Medications: {meds}.\n"
@@ -428,14 +440,15 @@ def _prompt_for(feature, lang, question_id, doc_id):
     if feature == "doctor":
         if not language:
             return None
-        brands = ", ".join(f"{item['name']}" for item in SAMPLE["medications"])
+        brands = ", ".join(item["name"] for item in SAMPLE["medications"])
         return _with_rules(
             _doctor_blurb()
-            + f"\nBrand names in this record: {brands}.\n"
-            "Reply in two parts.\n"
-            "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient.\n"
-            f"PART 2: translate the whole summary into {language}. Keep doses and numbers unchanged.\n"
-            "End with this sentence in that language: AI translation: verify doses and names with the original.",
+            + "\nReply in two parts.\n"
+            + "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient. "
+            + f"Brand names in this record: {brands}.\n"
+            + f"PART 2: translate the patient summary only, from the name through the vaccinations, into {language}. "
+            + "Do not include a list of brand names. Keep doses and numbers unchanged.\n"
+            + "End with this sentence in that language: AI translation: verify doses and names with the original.",
             lang,
         )
     return None
@@ -517,8 +530,10 @@ def _model_for(feature, requested):
     name = (requested or "").strip()
     if feature == "compare":
         if name not in COMPARE_MODELS:
-            return None, "Pick llama3-8b or gpt-oss:20b."
+            return None, "That model is not in this compare."
         return name, ""
+    if feature == "interactions" and not name:
+        return INTERACTIONS_MODEL, ""
     if name and name not in LISTED_FEES:
         return None, "That model is not in this demo."
     return name or DEFAULT_MODEL, ""

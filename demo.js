@@ -291,6 +291,12 @@
         }).join('\n');
       }
       raw = raw.replace(/PART\s*\d+\s*[:.\-–—]?\s*/gi, '');
+      raw = raw.split('\n').filter(function (line) {
+        const t = line.trim();
+        if (/^(?:nombres de marcas|noms de marque|markennamen|nomi commerciali|nomes de marca)\b/i.test(t)) return false;
+        if (t.toLowerCase().indexOf('brand names') !== -1) return false;
+        return true;
+      }).join('\n');
       raw = stripFiller(raw);
     }
     if (feature === 'document') {
@@ -399,7 +405,7 @@
     const q = questionId || (document.getElementById('demo-q') && document.getElementById('demo-q').value) || 'q1';
     resetFlow();
     if (mount) mount.innerHTML = '<div class="demo-wait">Two draws at the same time…</div>';
-    const models = ['llama3-8b', 'gpt-oss:20b'];
+    const models = ['llama3-8b', 'mistral-small:24b'];
     const showPair = q === 'q2';
     const cards = await Promise.all(models.map(async function (model) {
       try {
@@ -410,7 +416,7 @@
         return '<div class="card demo-answer"><strong>' + esc(model) + '</strong><div class="demo-error">' + msg +
           '</div><div class="demo-alt">Try another live model: ' +
           '<button class="btn btn-secondary" onclick="demoCompareModel(\'' + q + '\',\'gemma4:e2b\')">gemma4:e2b</button> ' +
-          '<button class="btn btn-secondary" onclick="demoCompareModel(\'' + q + '\',\'mistral-small:24b\')">mistral-small:24b</button></div></div>';
+          '<button class="btn btn-secondary" onclick="demoCompareModel(\'' + q + '\',\'gpt-oss:20b\')">gpt-oss:20b</button></div></div>';
       }
     }));
     if (mount) mount.innerHTML = '<div class="demo-compare">' + cards.join('') + '</div>' + (showPair ? knownPairHtml() : '');
@@ -627,8 +633,8 @@
       '<button class="btn btn-secondary" onclick="demoAsk(\'q3\')">List the medicines</button></div><div id="demo-ask-out"></div></div>' +
       '<div class="card"><div class="card-title">Two models, one question</div>' +
       '<div class="demo-btns"><select id="demo-q" class="select"><option value="q1">What should a responder know first?</option><option value="q2">Which medicines interact?</option><option value="q3">List the medicines</option></select>' +
-      '<button class="btn btn-primary" onclick="demoCompare()">Run llama3-8b and gpt-oss:20b</button></div>' +
-      '<p>Listed fees 0.02 and 0.04 LCAI. If a model has no worker, the card says so.</p><div id="demo-compare-out"></div></div>' +
+      '<button class="btn btn-primary" onclick="demoCompare()">Run llama3-8b and mistral-small:24b</button></div>' +
+      '<p>Listed fees 0.02 and 0.05 LCAI. If a model has no worker, the card says so.</p><div id="demo-compare-out"></div></div>' +
       '<div class="card"><div class="card-title">Encrypted backup (demo)</div>' +
       '<button class="btn btn-secondary" onclick="demoBackup()">Encrypted Backup (demo)</button><div id="demo-backup-out"></div></div></div>' +
 
@@ -715,6 +721,8 @@
 
     const ix = document.getElementById('btn-interactions');
     if (ix) ix.setAttribute('onclick', 'demoInteractions()');
+    const ixHint = document.getElementById('interactions-hint');
+    if (ixHint) ixHint.textContent = 'Sample list. Listed fee 0.05 LCAI.';
 
     const acct = document.getElementById('acct-header-btn');
     if (acct) {
