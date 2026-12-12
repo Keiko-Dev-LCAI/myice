@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v51 -->
+<!-- v52 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -847,7 +847,7 @@ body.ob-open{overflow:hidden}
       MyICE is not a medical provider and does not give medical or legal advice.
     </div>
     <div style="font-size:16px;line-height:1.6;color:var(--text-muted);margin-bottom:18px;padding:12px;border-radius:10px;border:1px solid rgba(91,75,255,0.35);background:rgba(91,75,255,0.08)">
-      <strong style="color:var(--accent)">Emergency backup:</strong> The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
+      <strong style="color:var(--accent)">Emergency backup:</strong> In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.
     </div>
     <label style="display:flex;gap:12px;align-items:flex-start;margin-bottom:18px;font-size:17px;line-height:1.5;cursor:pointer">
       <input type="checkbox" id="consent-check" style="width:22px;height:22px;margin-top:2px;flex-shrink:0" onchange="document.getElementById('consent-accept-btn').disabled=!this.checked">
@@ -1082,7 +1082,7 @@ body.ob-open{overflow:hidden}
     <div class="card-title" style="font-size:24px">🚨 For First Responders — The Emergency Card</div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
       This is the most important feature in MyICE. If you are ever in an accident, unconscious, or unable to speak, a paramedic or emergency room doctor can pull up your emergency information <strong style="color:var(--text-primary)">instantly — no login, no password, no app download needed</strong>.<br><br>
-      After you sync, generate your <strong style="color:var(--text-primary)">Emergency QR code</strong> in Settings → Encrypted Backup. First responders scan it (or open the link). The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. They will see your:<br>
+      The sample card opens from the demo link. First responders scan it or open the link. In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. They will see your:<br>
     </p>
     <ul style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
       <li>Blood type and critical medical alerts</li>
@@ -1242,8 +1242,8 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title" style="font-size:24px">🔐 Your Privacy & How Data Is Stored</div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      A free account keeps the vault encrypted on this device and in Encrypted Backup. The server and the chain see ciphertext only. Guest data is not encrypted on this device.<br><br>
-      AI features, after you tap them and agree, send the question and the health details needed to answer it in readable form to the MyICE server and the AI worker that answers. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. We do not sell your data or show ads.
+      In this demo the sample stays in this browser. Edits are not saved, and nothing is written to the chain.<br><br>
+      AI features, after you tap them and agree, send the question and the health details needed to answer it in readable form to the MyICE server and the AI worker that answers. In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. We do not sell your data or show ads.
     </p>
   </div>
 
@@ -1357,7 +1357,7 @@ body.ob-open{overflow:hidden}
     <div class="card-title">Emergency Visibility — control what paramedics see</div>
     <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px">
       Items marked for Emergency View appear on the SOS screen without a login.
-      If you use <strong style="color:var(--text-primary)">Encrypted Backup</strong>, those emergency fields are <strong style="color:var(--accent)">encrypted</strong> before they go on-chain. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. Only mark what you'd want a responder to see in an emergency.
+      In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. Only mark what you'd want a responder to see in an emergency.
     </p>
     <div id="prof-visibility-list" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
@@ -2358,14 +2358,14 @@ body.ob-open{overflow:hidden}
       <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
       <button class="btn btn-danger" onclick="eraseBlockchainRecord()">🧹 Erase my blockchain record</button>
     </div>
-    <div style="font-size:16px;color:var(--text-muted);margin-top:10px">A free account keeps the vault encrypted on this device and in Encrypted Backup. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. AI requests can be read by the server and the AI worker that answers, only after you tap an AI feature and agree. Clear All Data is local. Erase my blockchain record clears the current chain entry. Old encrypted copies stay in chain history.</div>
+    <div style="font-size:16px;color:var(--text-muted);margin-top:10px">In this demo the sample stays in this browser. The emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. AI requests can be read by the server and the AI worker that answers, only after you tap an AI feature and agree. Clear All Data is local. Erase my blockchain record clears the current chain entry. Old encrypted copies stay in chain history.</div>
   </div>
   <div class="card">
     <div class="card-title">ℹ️ About MyICE</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.7">
       <p><strong style="color:var(--text-primary)">MyICE ⚕️</strong> is your personal health vault and emergency medical ID. ICE stands for <em>In Case of Emergency</em> — a standard recognized by paramedics, police, and ER doctors worldwide.</p>
       <br>
-      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> A free account encrypts the vault on this device and in Encrypted Backup. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See Demo terms. No real health data is collected.</p>
+      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> In this demo the sample stays in this browser. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See Demo terms. No real health data is collected.</p>
       <br>
       <p style="color:var(--warning)">⚠️ <strong>Not a substitute for medical advice.</strong> MyICE is an organizational tool. Always consult your healthcare provider for medical decisions. In an emergency, call 911.</p>
     </div>
@@ -2449,9 +2449,9 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">Is my data private?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>A free account encrypts the vault on this device and in Encrypted Backup. The server and the chain see ciphertext only. Guest data is not encrypted on this device. Create a free account to lock it with your password.</p>
+      <p>In this demo the sample stays in this browser. Edits are not saved, and nothing is written to the chain.</p>
       <br>
-      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. See Demo terms. No real health data is collected.</p>
+      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. See Demo terms. No real health data is collected.</p>
     </div>
   </div>
 
@@ -2580,6 +2580,7 @@ body.ob-open{overflow:hidden}
     <div style="font-size:16px;color:var(--text-secondary);line-height:1.7">
       <p>MyICE is a proof of concept for the Lightchain AIVM. It is not a medical app, not medical advice, and not for emergencies. In a real emergency, call 911. <a href="tel:911">tel:911</a></p>
       <p>The patient in this demo is fictional. Do not enter real medical information. No real health data is collected.</p>
+      <p>In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.</p>
       <p>The demo is provided as-is, with no warranty. Liability is limited to the fullest extent the law allows. AI answers can be wrong.</p>
       <p>Built by the developer (KeikoDev).</p>
     </div>
@@ -5798,7 +5799,7 @@ async function decryptData(aesKey, hexCipher) {
 
 
 // ── Emergency-tier encryption (separate from private password key) ────────────
-// The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
+// In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.
 const EMERGENCY_KEY_LS = 'myice_emergency_key_v1';
 const HEALTH_CONSENT_LS = 'myice_health_consent_v1';
 const EM_CACHE_LS = 'myice_em_cache_v1_';
@@ -6098,7 +6099,7 @@ async function renderEmergencyCodeCard() {
   mount.innerHTML = `
     <p style="font-size:16px;color:var(--text-secondary);line-height:1.55;margin-bottom:12px">
       Keep this on you — wallet, phone case, or an NFC tag. First responders scan it — <strong>no login</strong>.
-The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
+In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.
     </p>
     <div id="emergency-qr-box" style="background:#fff;padding:12px;border-radius:12px;display:inline-block;margin-bottom:12px"></div>
     <div style="font-family:monospace;font-size:12px;word-break:break-all;color:var(--accent);margin-bottom:12px">${esc(url)}</div>
@@ -6924,7 +6925,7 @@ function renderAcctSettings() {
       <div class="sync-status">Last synced: ${lastSync}</div>
       ${acct.lastSynced ? `<div class="chain-badge" style="margin-top:8px">✅ On Lightchain</div>` : ''}
       <p style="font-size:13px;color:var(--text-secondary);line-height:1.45;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid rgba(91,75,255,0.35);background:rgba(91,75,255,0.08)">
-<strong style="color:var(--accent)">Encrypted Backup:</strong> The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. Regenerating the code invalidates old cards.
+<strong style="color:var(--accent)">Encrypted Backup:</strong> In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. Regenerating the code invalidates old cards.
       </p>
      </div>
      <div class="card" style="margin-bottom:16px;padding:14px;border:1px solid var(--border);border-radius:12px">
