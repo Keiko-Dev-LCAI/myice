@@ -540,11 +540,19 @@ class AIVMClient:
             return None
         return int.from_bytes(data[64:96], "big")
 
-    def run_inference(self, prompt, timeout_secs=360, on_chunk=None):
+    def run_inference(self, prompt, timeout_secs=360, on_chunk=None, model_name=None, on_event=None):
         """One sortition job. No global lock: overlapping requests each run
-        their own draw and wait. on_chunk(text) receives relay chunks live."""
+        their own draw and wait. on_chunk(text) receives relay chunks live.
+        model_name pins one listed model and skips the fallback. on_event
+        receives real stage dicts. This thread's receipt is on _tl.receipt."""
         self.last_worker = None
-        return self._run_inference_job(prompt, timeout_secs, on_chunk)
+        try:
+            self._tl.receipt = None
+        except Exception:
+            pass
+        return self._run_inference_job(
+            prompt, timeout_secs, on_chunk, model_name=model_name, on_event=on_event,
+        )
 
     def _draw(self, model):
         """Draw a live worker for one model. Slow on purpose (20-45s typical).
@@ -566,22 +574,62 @@ class AIVMClient:
             raise RuntimeError("sortition draw returned no request id")
         return draw, req_id
 
-    def _run_inference_job(self, prompt, timeout_secs=360, on_chunk=None):
+    def _run_inference_job(self, prompt, timeout_secs=360, on_chunk=None, model_name=None, on_event=None):
         import websocket as _ws
 
         req = self._req
+        started = time.time()
+        job_box = {"id": None}
+        session_box = {"id": ""}
+        model_box = {"model": None}
+        acked = {"ok": False}
+
+        def _emit(stage, name, extra=None):
+            if not on_event:
+                return
+            payload = {"stage": stage, "name": name}
+            if extra:
+                payload.update(extra)
+            try:
+                on_event(payload)
+            except Exception:
+                pass
+
+        def _note_ack(how):
+            if acked["ok"]:
+                return
+            acked["ok"] = True
+            _emit(5, "acknowledged", {"how": how, "jobId": str(job_box["id"] or "")})
+
+        def _store_receipt():
+            model = model_box["model"] or {}
+            self._tl.receipt = {
+                "model": model.get("name") or "",
+                "modelId": model.get("id") or "",
+                "worker": self.last_worker or "",
+                "sessionId": str(session_box["id"] or ""),
+                "jobId": str(job_box["id"] or ""),
+                "ms": int((time.time() - started) * 1000),
+            }
+
         print(f"  [AIVM] starting sortition inference ({len(prompt)} chars)", flush=True)
 
         r = req.get(f"{AIVM_GATEWAY}/api/models", timeout=15)
         r.raise_for_status()
         models = r.json().get("models", [])
         by_name = {m.get("name"): m for m in models}
-        candidates = []
-        for name in (AIVM_MODEL, AIVM_MODEL_FALLBACK):
-            if name and name in by_name and by_name[name] not in candidates:
-                candidates.append(by_name[name])
-        if not candidates:
-            raise RuntimeError("Neither MyICE model is listed by the AIVM gateway")
+        pinned = (model_name or "").strip()
+        if pinned:
+            if pinned not in by_name:
+                raise RuntimeError(f"{pinned} is not listed by the AIVM gateway")
+            candidates = [by_name[pinned]]
+        else:
+            candidates = []
+            for name in (AIVM_MODEL, AIVM_MODEL_FALLBACK):
+                if name and name in by_name and by_name[name] not in candidates:
+                    candidates.append(by_name[name])
+            if not candidates:
+                raise RuntimeError("Neither MyICE model is listed by the AIVM gateway")
 
         self._ensure_prepaid()
 
@@ -599,9 +647,12 @@ class AIVMClient:
                           f"trying {candidates[i + 1].get('name')} once", flush=True)
         if draw is None:
             raise last_err
+        model_box["model"] = model
         print(f"  [AIVM] model: {model.get('name')} id={str(model['id'])[:12]}…", flush=True)
+        _emit(1, "model", {"model": model.get("name") or ""})
         self.last_worker = (draw.get("worker") or "").lower() or None
         print(f"  [AIVM] worker: {self.last_worker} reqId={str(req_id)[:12]}…", flush=True)
+        _emit(2, "draw", {"model": model.get("name") or ""})
 
         session_key = secrets.token_bytes(32)
         enc_worker = _ecdh_wrap(session_key, _decode_pubkey(draw["workerEncryptionKey"]))
@@ -618,8 +669,10 @@ class AIVMClient:
         session_id = opened.get("sessionId")
         if session_id is None or session_id == "":
             raise RuntimeError("sortition keys call created no session")
+        session_box["id"] = session_id
         print(f"  [AIVM] sessionId: {session_id} "
               f"tx={str(opened.get('txHash') or '')[:14]}", flush=True)
+        _emit(3, "sealed", {"sessionId": str(session_id)})
 
         relay_token = None
         for _ in range(30):
@@ -673,6 +726,7 @@ class AIVMClient:
                         return
                     chunks.append(text)
                     seen_seq.add(seq)
+                    _note_ack("chunk")
                     if on_chunk:
                         try:
                             on_chunk(text)
@@ -733,7 +787,10 @@ class AIVMClient:
             timeout=30,
         )
         job_id = submitted.get("jobId")
+        job_box["id"] = job_id
+        _store_receipt()
         print(f"  [AIVM] jobId: {job_id}", flush=True)
+        _emit(4, "submitted", {"jobId": str(job_id or "")})
         try:
             from_block = self._w3.eth.block_number
         except Exception:
@@ -744,8 +801,17 @@ class AIVMClient:
         chain_text = None
         give_up = None
         next_chain_check = time.time() + 12
+        next_ack_check = time.time() + 3
         while time.time() < deadline and not complete.is_set() and chain_text is None and give_up is None:
             time.sleep(1)
+            if job_id and not acked["ok"] and time.time() >= next_ack_check:
+                next_ack_check = time.time() + 3
+                try:
+                    ack_state = self._job_state(job_id)
+                except Exception:
+                    ack_state = None
+                if ack_state is not None and ack_state >= 1:
+                    _note_ack("state")
             if chunks or not job_id or time.time() < next_chain_check:
                 continue
             next_chain_check = time.time() + 4
@@ -776,14 +842,20 @@ class AIVMClient:
         if give_up:
             raise RuntimeError(give_up)
 
+        def _finish(text, via):
+            _store_receipt()
+            _emit(6, "decrypted", {"via": via, "chars": len(text)})
+            _emit(7, "receipt", {"jobId": str(job_box["id"] or ""), "model": (model_box["model"] or {}).get("name") or ""})
+            return text
+
         result = _collapse_repeat("".join(chunks))
         if result:
             print(f"  [AIVM] inference done (relay data), {len(result)} chars", flush=True)
-            return result
+            return _finish(result, "relay")
         if chain_text:
             chain_text = _collapse_repeat(chain_text)
             print(f"  [AIVM] inference done (chain blob), {len(chain_text)} chars", flush=True)
-            return chain_text
+            return _finish(chain_text, "chain")
         if ws_err[0]:
             raise RuntimeError(f"AIVM worker error: {ws_err[0]}")
         raise RuntimeError(f"Timeout after {timeout_secs}s waiting for sortition answer")
@@ -811,6 +883,23 @@ def _ensure_client():
 
 def infer(prompt, timeout=360, on_chunk=None):
     return _ensure_client().run_inference(prompt, timeout_secs=timeout, on_chunk=on_chunk)
+
+
+def infer_demo(prompt, model_name=None, timeout=180, on_chunk=None, on_event=None):
+    """One pinned demo job. Returns (text, receipt). infer() stays a string."""
+    client = _ensure_client()
+    try:
+        text = client.run_inference(
+            prompt, timeout_secs=timeout, on_chunk=on_chunk,
+            model_name=model_name, on_event=on_event,
+        )
+    except Exception as exc:
+        receipt = getattr(client._tl, "receipt", None)
+        if isinstance(receipt, dict):
+            exc.demo_receipt = dict(receipt)
+        raise
+    receipt = getattr(client._tl, "receipt", None) or {}
+    return text, dict(receipt)
 
 
 def infer_juror(prompt, timeout=360):

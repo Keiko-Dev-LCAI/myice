@@ -20,7 +20,7 @@ app = Flask(__name__)
 # Scoped CORS — override with CORS_ORIGINS env (comma-separated). Never "*".
 _CORS_ORIGINS = [o.strip() for o in os.environ.get(
     "CORS_ORIGINS",
-    "https://myice.win,http://localhost:5000,http://127.0.0.1:5000"
+    "https://myice.win,http://localhost:5000,http://127.0.0.1:5000,http://127.0.0.1:8765"
 ).split(",") if o.strip()]
 CORS(app, origins=_CORS_ORIGINS, allow_headers=[
     "Content-Type", "X-MyICE-Message", "X-MyICE-Signature",
@@ -1358,6 +1358,11 @@ def _after_ai_release(resp):
 # ════════════════════════════════════════════════════════════════════════
 # MAIN
 # ════════════════════════════════════════════════════════════════════════
+
+import demo_routes
+demo_routes.register(
+    app, _gate_ai, _ai_done, _daily_cap_ok, _record_ai_spend, _rate_ok, _client_ip,
+)
 
 if __name__ == "__main__":
     print(f"MyICE ⚕️ API server starting on port {PORT}")

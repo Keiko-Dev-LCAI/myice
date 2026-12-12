@@ -12,7 +12,9 @@
 // The fragment stays in the browser and is never sent to a server.
 (function () {
   var h = location.hash || '';
-  if (/[#&]a=/.test(h) && /[&#]k=/.test(h)) {
+  if (/[#&]demo=1(?:&|$)/.test(h) || h.indexOf('demo-emergency') !== -1) {
+    location.replace('/#demo-emergency');
+  } else if (/[#&]a=/.test(h) && /[&#]k=/.test(h)) {
     location.replace('/' + h);
   } else {
     document.addEventListener('DOMContentLoaded', function () {

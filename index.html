@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v47 -->
+<!-- v48 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -467,6 +467,49 @@ body.ob-open{overflow:hidden}
   .keiko-android-install a:hover { opacity:0.9; }
   .keiko-android-install p { margin-top:6px; font-size:12px; opacity:0.65; }
 </style>
+<style>
+.demo-banner{background:linear-gradient(90deg,#5B4BFF,#DD00AC);color:#fff;font-size:13px;line-height:1.25;padding:4px 12px;text-align:center;font-weight:700}
+.btn-emergency-header .emerg-short{display:none}
+#section-dashboard .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+#demo-flow{background:#14152C;border:1px solid rgba(91,75,255,.45);border-radius:12px;padding:12px;margin:0 0 12px}
+#demo-flow ol{list-style:none;margin:8px 0;padding:0}
+#demo-flow li{padding:4px 8px;border-radius:8px;color:#CCCEEF;font-size:14px}
+#demo-flow li.on{background:rgba(91,75,255,.25);color:#fff;font-weight:700}
+#demo-flow p{font-size:13px;line-height:1.4;color:#CCCEEF;margin:8px 0 0}
+.demo-flow-title{font-weight:800;color:#fff}
+.demo-receipt{margin-top:8px;padding:8px 10px;border:1px solid rgba(91,75,255,.45);border-radius:10px;font-size:14px;line-height:1.45}
+.demo-receipt span{color:#CCCEEF;display:inline-block;min-width:88px}
+.demo-cache{color:#DD00AC;font-weight:700}
+.demo-code{white-space:pre-wrap;background:#14152C;border-radius:8px;padding:10px;font-size:13px;overflow:auto}
+.demo-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.demo-answer-text{white-space:pre-wrap;margin-top:8px}
+.demo-error{color:#E63946;font-weight:700}
+.demo-wait{color:#CCCEEF}
+.demo-lead{color:#CCCEEF;margin:0 0 10px}
+.demo-compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.demo-doctor-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.demo-verify{font-size:14px;color:#CCCEEF}
+.demo-generic{color:#5B4BFF;font-weight:700}
+#demo-tour{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:1100;gap:10px;align-items:center;background:#14152C;border:1px solid #5B4BFF;border-radius:12px;padding:10px 12px}
+.demo-tour-text{flex:1;font-size:15px;line-height:1.35}
+@media(min-width:1100px){
+  #demo-flow{position:fixed;top:96px;right:10px;width:270px;max-height:calc(100vh - 112px);overflow:auto;z-index:30;margin:0}
+  .main-content{padding-right:292px}
+}
+@media(max-width:768px){
+  .btn-emergency-header .emerg-label{display:none}
+  .btn-emergency-header .emerg-short{display:inline}
+  #section-dashboard .stat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .demo-compare,.demo-doctor-grid{grid-template-columns:minmax(0,1fr)}
+  .main-content{padding-right:14px}
+}
+@media print {
+  #demo-banner,#demo-flow,#demo-tour,.sidebar,.app-header,#onboarding-overlay,#emergency-overlay{display:none !important}
+  .section{display:none !important}
+  #section-doctor{display:block !important}
+  .app-shell,.app-body,.main-content{display:block !important;height:auto !important;overflow:visible !important;padding:0 !important}
+}
+</style>
 </head>
 <body>
 
@@ -474,6 +517,7 @@ body.ob-open{overflow:hidden}
 <div id="onboarding-overlay">
   <div class="ob-dialog">
     <div class="ob-header">
+      <div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>
       <h2>⚕️ Welcome to MyICE</h2>
       <p>Personal Health Vault &amp; Emergency Medical ID &nbsp;·&nbsp; Built on Lightchain</p>
     </div>
@@ -511,33 +555,24 @@ body.ob-open{overflow:hidden}
     <div class="ob-step" id="ob-step-1">
       <div class="ob-body" style="display:flex;flex-direction:column;justify-content:center;gap:0">
         <div style="text-align:center;font-size:52px;margin-bottom:16px">⚕️</div>
-        <p style="font-size:26px;font-weight:700;color:var(--text-primary);margin-bottom:20px;text-align:center">One important thing before you start</p>
+        <p style="font-size:26px;font-weight:700;color:var(--text-primary);margin-bottom:20px;text-align:center">This is a demo</p>
         <div style="background:rgba(91,75,255,0.08);border:2px solid var(--accent);border-radius:14px;padding:28px;margin-bottom:24px">
           <p style="font-size:24px;color:var(--text-secondary);line-height:1.7;margin:0">
-            MyICE is a personal health organizer — <strong style="color:var(--text-primary)">not a medical service.</strong> Nothing in this app is medical advice, diagnosis, or treatment. Always consult your doctor for any medical decisions.<br><br>
-            In a real emergency, <strong style="color:var(--text-primary)">call 911 immediately.</strong> Do not rely on this app in place of emergency services.
+            MyICE is a proof of concept for the Lightchain AIVM, <strong style="color:var(--text-primary)">not a medical app.</strong> The patient is fictional. Do not enter real medical information.<br><br>
+            In a real emergency, <strong style="color:var(--text-primary)">call 911.</strong> <a href="tel:911">tel:911</a>
           </p>
         </div>
         <div class="ob-check-row" style="margin-bottom:12px">
-          <input type="checkbox" id="ob-agree-check" onchange="obAcceptStep1()">
-          <label for="ob-agree-check">I understand — MyICE is not medical advice. I will call 911 in a real emergency.</label>
+          <input type="checkbox" id="ob-demo-check" onchange="obAcceptStep1()">
+          <label for="ob-demo-check">I understand this is a demo with fictional data and I won't enter real medical information.</label>
         </div>
-        <div class="ob-check-row" style="margin-bottom:12px">
-          <input type="checkbox" id="ob-terms-check" onchange="obAcceptStep1()">
-          <label for="ob-terms-check">I agree to the <a href="#" onclick="event.preventDefault();openTermsFromOb('section-terms');">Terms of Use</a>, including that MyICE is provided as-is with no warranty and the developer's liability is limited as described.</label>
-        </div>
-        <div class="ob-check-row" style="margin-bottom:12px">
-          <input type="checkbox" id="ob-ai-check" onchange="obAcceptStep1()">
-          <label for="ob-ai-check">I understand that if I use AI features, my question and related health details are sent in readable form to the MyICE server and the AI worker that answers. <a href="#" onclick="event.preventDefault();openTermsFromOb('chd-policy');">Privacy section</a></label>
-        </div>
-        <p style="font-size:16px;color:var(--text-muted);line-height:1.5;text-align:center"><a href="#" onclick="event.preventDefault();openTermsFromOb('chd-policy');">Consumer Health Data Privacy Policy</a></p>
       </div>
       <div class="ob-footer">
         <div style="display:flex;align-items:center;gap:12px">
           <button class="btn btn-secondary" onclick="obGoStep(0)" style="padding:8px 18px">← Back</button>
           <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot"></div></div>
         </div>
-        <button class="btn btn-primary" id="ob-next-1" disabled onclick="obStep1Next()" style="padding:10px 28px;font-size:18px">Next →</button>
+        <button class="btn btn-primary" id="ob-next-1" disabled onclick="obStep1Next()" style="padding:10px 28px;font-size:18px">Continue</button>
       </div>
     </div>
 
@@ -789,6 +824,7 @@ body.ob-open{overflow:hidden}
 
 <!-- ═══════════════════ EMERGENCY OVERLAY ═══════════════════ -->
 <div id="emergency-overlay">
+  <div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>
   <div class="em-header">
     <div>
       <div class="em-header-title">🚨 IN CASE OF EMERGENCY <span style="font-size:15px;font-weight:500">⚕️</span></div>
@@ -809,6 +845,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
 
 <!-- ═══════════════════ APP SHELL ═══════════════════ -->
 <div class="app-shell">
+  <div class="demo-banner" id="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>
   <div id="vault-status-banner"></div>
   <header class="app-header">
     <div class="header-left">
@@ -936,7 +973,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
         <span class="nav-icon">💡</span> Help &amp; FAQ
       </div>
       <div class="nav-item" data-section="terms" onclick="navTo('terms')">
-        <span class="nav-icon">📋</span> Terms &amp; Disclaimers
+        <span class="nav-icon">📋</span> Demo terms
       </div>
       <div style="height:12px"></div>
       <div id="sidebar-logout-area"></div>
@@ -946,7 +983,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
         <a href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a>
         <a href="https://bridge.lightchain.ai/" target="_blank" rel="noopener">Get LCAI ↗</a>
         <a href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" rel="noopener">🐬 Other Orca dApps →</a>
-        <a href="#" onclick="openTermsFromOb('chd-policy');return false;">Consumer Health Data Privacy</a>
+        <a href="#" onclick="navTo('terms');return false;">Demo terms</a>
       </div>
     </nav>
 
@@ -2292,7 +2329,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.7">
       <p><strong style="color:var(--text-primary)">MyICE ⚕️</strong> is your personal health vault and emergency medical ID. ICE stands for <em>In Case of Emergency</em> — a standard recognized by paramedics, police, and ER doctors worldwide.</p>
       <br>
-      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> A free account encrypts the vault on this device and in Encrypted Backup. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See the Consumer Health Data Privacy Policy in Terms.</p>
+      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> A free account encrypts the vault on this device and in Encrypted Backup. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See Demo terms. No real health data is collected.</p>
       <br>
       <p style="color:var(--warning)">⚠️ <strong>Not a substitute for medical advice.</strong> MyICE is an organizational tool. Always consult your healthcare provider for medical decisions. In an emergency, call 911.</p>
     </div>
@@ -2378,7 +2415,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
       <p>A free account encrypts the vault on this device and in Encrypted Backup. The server and the chain see ciphertext only. Guest data is not encrypted on this device. Create a free account to lock it with your password.</p>
       <br>
-      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. See the Consumer Health Data Privacy Policy in Terms.</p>
+      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. See Demo terms. No real health data is collected.</p>
     </div>
   </div>
 
@@ -2499,138 +2536,16 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
      SECTION: TERMS & DISCLAIMERS
 ══════════════════════════════════════ -->
 <div class="section" id="section-terms">
-  <div class="section-title"><span class="title-icon">📋</span> Terms &amp; Disclaimers</div>
+  <div class="section-title"><span class="title-icon">📋</span> Demo terms</div>
   <div id="terms-return-bar" style="display:none;margin-bottom:12px"><button class="btn btn-primary" type="button" onclick="returnToAgreement()">Return to agreement</button></div>
-  <p style="font-size:16px;color:var(--text-muted);margin:-8px 0 16px">Last updated: December 12, 2026 · Version 2026-12-12-v2</p>
-
-  <div class="card" style="border-left:3px solid var(--warning)">
-    <div class="card-title" style="color:var(--warning)">⚠️ Not Medical Advice</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p><strong>MyICE ⚕️ is not a medical device, medical service, or healthcare provider.</strong> Nothing in this application — including any AI-generated analysis, summaries, drug interaction checks, lab result explanations, symptom assessments, or suggested questions — constitutes medical advice, diagnosis, or treatment.</p>
-      <br>
-      <p>All AI-generated content is provided for informational and organizational purposes only. It may be incomplete, inaccurate, or not applicable to your specific health situation. <strong>Always consult a qualified, licensed healthcare professional</strong> before making any medical decision, changing a medication, or acting on any information provided by this app.</p>
-      <br>
-      <p>In a medical emergency, <strong>call 911 immediately</strong>. Do not rely on this app in place of emergency medical services.</p>
-    </div>
-  </div>
-
+  <p style="font-size:16px;color:var(--text-muted);margin:-8px 0 16px">Demo notice · 2026-12-12-demo</p>
   <div class="card">
-    <div class="card-title">No Warranties — Service Provided "As Is"</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>MyICE is provided <strong>"as is"</strong> and <strong>"as available"</strong> without warranties of any kind, express or implied. We make no guarantees regarding the accuracy, completeness, reliability, or fitness for any particular purpose of any content, feature, or AI analysis provided by this application.</p>
-      <br>
-      <p>We do not warrant that the service will be uninterrupted, error-free, or free of harmful components. The service may be modified, suspended, or permanently discontinued at any time, with or without notice.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Service Availability</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>MyICE may experience temporary or permanent outages. AI features depend on the Lightchain AIVM network, third-party infrastructure, and blockchain availability — none of which we control or guarantee.</p>
-      <br>
-      <p><strong>The service may go offline temporarily or permanently at any time.</strong> We are not liable for any loss of access, loss of data, or inability to use the service for any reason, including planned or unplanned downtime.</p>
-      <br>
-      <p><strong>Do not rely on MyICE as your only copy of critical health information.</strong> Always maintain separate copies of important medical documents with your healthcare providers and in your own secure storage.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">No Refunds</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>All payments for Premium AI features are made in LCAI cryptocurrency and are <strong>final and non-refundable</strong>. Due to the nature of blockchain transactions, payments cannot be reversed once confirmed on-chain.</p>
-      <br>
-      <p>By making a payment, you acknowledge that you understand cryptocurrency transactions are irreversible and that you are not entitled to a refund under any circumstances, including service downtime, dissatisfaction with AI results, or permanent discontinuation of the service.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Limitation of Liability</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>To the fullest extent permitted by law, the developer's total liability for any claim relating to MyICE is limited to the amount you paid for MyICE in the 12 months before the claim (or $0 if you paid nothing). Nothing in these Terms excludes or limits any liability that cannot be excluded or limited under applicable law.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Your Data &amp; Privacy</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>A free account gets full Encrypted Backup and cross-device access. Premium adds AI features. The vault on a logged-in device is encrypted with your password. Guest data is not encrypted on this device.</p>
-      <br>
-      <p>AI requests can be read by the server and the AI worker that answers. They are sent only when you tap an AI feature after the AI consent. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.</p>
-      <br>
-      <p>Nothing is sold and nothing is used for ads. See the Consumer Health Data Privacy Policy below for categories, export, and erase. You are responsible for your device, PINs, and password. We cannot recover a lost password.</p>
-    </div>
-  </div>
-
-  <div class="card" id="chd-policy">
-    <div class="card-title">Consumer Health Data Privacy Policy</div>
+    <div class="card-title">Proof of concept</div>
     <div style="font-size:16px;color:var(--text-secondary);line-height:1.7">
-      <p>This section is the consumer health data privacy policy for MyICE (Washington My Health My Data Act, Nevada SB 370, and Connecticut consumer health data laws). The developer is the developer (KeikoDev). Contact is OrcaMail.</p>
-      <br>
-      <p><strong>Categories and why</strong></p>
-      <ul style="margin:8px 0 12px 18px;line-height:1.55">
-        <li><strong>Profile</strong> (name, date of birth, address, phone, blood type, organ donor) — to show your record and the emergency card.</li>
-        <li><strong>Conditions, medications, allergies, vitals, lab notes, document notes, appointments, history, vaccinations, vision, devices, symptoms, goals, alerts, and DNR</strong> — so you can organize your own health information.</li>
-        <li><strong>Care team and emergency contacts</strong> — names and phone numbers of other people, stored so you can reach them. They are not sent to AI.</li>
-        <li><strong>Emergency subset that stays readable on this device without a login</strong> — name, date of birth, blood type, organ donor, conditions, medications, allergies, contacts, and DNR, so a responder can open the card.</li>
-        <li><strong>Payments</strong> — wallet address and transaction hash, which are public on the chain.</li>
-      </ul>
-      <p><strong>Where it goes</strong></p>
-      <ul style="margin:8px 0 12px 18px;line-height:1.55">
-        <li><strong>Device only</strong> — guest records, and the emergency subset cached so the card opens without a login.</li>
-        <li><strong>Encrypted Backup</strong> — a free account. The server and the chain see ciphertext only.</li>
-        <li><strong>AI</strong> — readable by the MyICE server and the Lightchain AI worker that answers, only after you tap an AI feature and agree.</li>
-        <li><strong>Payments</strong> — wallet address and transaction hash, public on the chain.</li>
-      </ul>
-      <p>Nothing is sold and nothing is used for ads. MyICE does not install its own analytics tracker. The only analytics that may run is Cloudflare's basic analytics on the website host.</p>
-      <br>
-      <p><strong>Access, clear, erase.</strong> Export writes a JSON file from this device (Settings → Export All Data). Clear All Data removes what is on this device. Erase my blockchain record clears the current chain entry. Old encrypted copies stay in chain history and cannot be deleted from that history. Regenerating the emergency code makes old cards stop opening. It does not erase prior ciphertext.</p>
-      <br>
-      <p><strong>Contact.</strong> Use Contact Developer via OrcaMail. The developer (KeikoDev) does not publish a personal email.</p>
-      <br>
-      <p><strong>Reproductive and sexual health information.</strong> It is only sent off the device when you tap an AI feature after giving the AI consent above. Backups are encrypted, so the developer cannot read it. It is never sold or shared for ads. You can withdraw consent by not using AI and by clearing or erasing your data.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">HIPAA Notice — Not a Covered Entity</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p><strong>MyICE is not a HIPAA-covered entity.</strong> The Health Insurance Portability and Accountability Act (HIPAA) applies to healthcare providers, health insurance plans, and healthcare clearinghouses — and the vendors that process data on their behalf. MyICE is a personal health organizer built for individual use. It is not affiliated with any healthcare provider or insurance company, and it does not receive, transmit, or process health information on behalf of any covered entity.</p>
-      <br>
-      <p><strong>Your data is yours.</strong> A free account gets full Encrypted Backup. Premium adds AI features. AI requests can be read by the server and the AI worker that answers. Nothing is sold. MyICE is not a HIPAA-covered hospital system. Always call 911 in a real emergency and follow your clinician’s advice.</p>
-      <br>
-      <p><strong>FTC Health Breach Notification.</strong> Although HIPAA does not apply, MyICE is committed to complying with the Federal Trade Commission's Health Breach Notification Rule. In the unlikely event that your health data stored through MyICE were ever exposed due to a security breach, we would notify affected users promptly in accordance with that rule.</p>
-      <br>
-      <p><strong>No doctor-patient relationship.</strong> Using MyICE does not create a doctor-patient relationship, a covered entity relationship, or any healthcare provider obligation under federal or state law.</p>
-      <br>
-      <p>If you have questions about how your data is handled, please review the "Your Data &amp; Privacy" section above.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">AI Accuracy &amp; Limitations</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>AI-generated responses are produced by large language models and <strong>may contain errors, omissions, or outdated information</strong>. Drug interaction databases, lab reference ranges, and medical guidelines change over time. The AI may not reflect the most current medical standards.</p>
-      <br>
-      <p>AI analysis is based solely on the text you provide. It has no access to your full medical history, cannot examine you, and cannot account for individual factors that a physician would consider. Any output should be treated as a starting point for conversation with your doctor — not a conclusion.</p>
-    </div>
-  </div>
-
-
-  <div class="card" style="border-left:3px solid var(--warning)">
-    <div class="card-title" style="color:var(--warning)">Blockchain permanence &amp; your responsibility</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p><strong>MyICE is a personal tool for storing your own health information.</strong> You alone decide what to enter and what to share. You are responsible for ensuring your use of MyICE complies with the laws of your own country, state, or region — health and privacy laws vary by location. Your data is stored on a public blockchain, which is permanent and may not be fully deletable. By continuing, you confirm you understand this and accept responsibility for your choice to store and share your own information. MyICE is not a medical provider and does not give medical or legal advice.</p>
-      <br>
-      <p>The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. Regenerating the code makes old cards useless. Prior ciphertext may still exist in blockchain history.</p>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title">Changes to These Terms</div>
-    <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>These terms may be updated at any time. Continued use of MyICE after any update constitutes acceptance of the revised terms. We encourage you to review this section periodically.</p>
-      <br>
-      <p><em>By using MyICE, you acknowledge that you have read, understood, and agreed to all terms and disclaimers on this page.</em></p>
+      <p>MyICE is a proof of concept for the Lightchain AIVM. It is not a medical app, not medical advice, and not for emergencies. In a real emergency, call 911. <a href="tel:911">tel:911</a></p>
+      <p>The patient in this demo is fictional. Do not enter real medical information. No real health data is collected.</p>
+      <p>The demo is provided as-is, with no warranty. Liability is limited to the fullest extent the law allows. AI answers can be wrong.</p>
+      <p>Built by the developer (KeikoDev).</p>
     </div>
   </div>
 
@@ -3299,7 +3214,7 @@ function removeAiChatThinking() {
   if(el) el.remove();
 }
 
-const TERMS_VERSION = '2026-12-12-v2';
+const TERMS_VERSION = '2026-12-12-demo';
 const AI_NOTICE_KEY = 'myice_ai_notice_v1';
 const AI_READ_LINE = 'AI requests can be read by the server and the AI worker that answers.';
 let _aiNoticePromise = null;
@@ -3386,23 +3301,18 @@ function returnToAgreement() {
   document.body.classList.add('ob-open');
 }
 function obAcceptStep1() {
-  const a = document.getElementById('ob-agree-check');
-  const b = document.getElementById('ob-terms-check');
-  const c = document.getElementById('ob-ai-check');
+  const box = document.getElementById('ob-demo-check');
   const next = document.getElementById('ob-next-1');
-  if (next) next.disabled = !(a && a.checked && b && b.checked && c && c.checked);
+  if (next) next.disabled = !(box && box.checked);
 }
 function obStep1Next() {
   const next = document.getElementById('ob-next-1');
   if (!next || next.disabled) return;
   localStorage.setItem('myice_terms_v2', TERMS_VERSION);
-  if (_termsReviewOnly) {
-    localStorage.setItem('myice_onboarded', '1');
-    document.getElementById('onboarding-overlay').classList.remove('visible');
-    document.body.classList.remove('ob-open');
-    return;
-  }
-  obGoStep(2);
+  localStorage.setItem('myice_demo_terms', TERMS_VERSION);
+  localStorage.setItem('myice_onboarded', '1');
+  document.getElementById('onboarding-overlay').classList.remove('visible');
+  document.body.classList.remove('ob-open');
 }
 async function detectPrf() {
   _prfReady = false;
@@ -3672,7 +3582,7 @@ let _vaultSuppressSync = false;
 const VAULT_MARK = 'encv1:';
 const VAULT_SKIP = new Set([
   'myice_settings', 'myice_account', 'myice_onboarded', 'myice_tier',
-  'myice_terms_v2', 'myice_ai_notice_v1', 'myice_health_consent_v1',
+  'myice_terms_v2', 'myice_demo_terms', 'myice_ai_notice_v1', 'myice_health_consent_v1',
   'myice_emergency_key_v1', 'myice_audit_cleared_before', 'myice_bio_prf'
 ]);
 function _vaultSkip(key) {
@@ -7042,5 +6952,6 @@ function showToast(msg, duration) {
 
 
 
+<script src="demo.js?v=48"></script>
 </body>
 </html>

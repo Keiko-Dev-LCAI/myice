@@ -1,0 +1,70 @@
+{
+  "fictional": true,
+  "notice": "Fictional sample for the MyICE AIVM demo. Alex Demo is not a real person. Do not enter real medical information.",
+  "profile": {
+    "firstName": "Alex",
+    "lastName": "Demo",
+    "name": "Alex Demo",
+    "dob": "1974-03-14",
+    "sex": "Male",
+    "address": "100 Demo Lane",
+    "phone": "555-010-2000",
+    "bloodType": "O+",
+    "organDonor": "Yes",
+    "fictional": true
+  },
+  "conditions": [
+    {"id": "c1", "name": "Atrial fibrillation", "year": "2019", "status": "Active", "emergencyVisible": true},
+    {"id": "c2", "name": "Type 2 diabetes", "year": "2016", "status": "Managed", "emergencyVisible": true},
+    {"id": "c3", "name": "Hypertension", "year": "2015", "status": "Managed", "emergencyVisible": true},
+    {"id": "c4", "name": "Hypothyroidism", "year": "2018", "status": "Managed", "emergencyVisible": true},
+    {"id": "c5", "name": "Osteoarthritis", "year": "2021", "status": "Active", "emergencyVisible": true}
+  ],
+  "medications": [
+    {"id": "m1", "name": "Coumadin", "generic": "warfarin", "dose": "5 mg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "atrial fibrillation", "emergencyVisible": true},
+    {"id": "m2", "name": "Advil", "generic": "ibuprofen", "dose": "200 mg", "route": "oral", "freq": "as needed", "doctor": "Maya Chen", "purpose": "osteoarthritis pain", "emergencyVisible": true},
+    {"id": "m3", "name": "Tylenol", "generic": "acetaminophen", "dose": "500 mg", "route": "oral", "freq": "as needed", "doctor": "Maya Chen", "purpose": "pain", "emergencyVisible": true},
+    {"id": "m4", "name": "Lipitor", "generic": "atorvastatin", "dose": "20 mg", "route": "oral", "freq": "nightly", "doctor": "Maya Chen", "purpose": "cholesterol", "emergencyVisible": true},
+    {"id": "m5", "name": "Glucophage", "generic": "metformin", "dose": "500 mg", "route": "oral", "freq": "twice daily", "doctor": "Maya Chen", "purpose": "type 2 diabetes", "emergencyVisible": true},
+    {"id": "m6", "name": "Norvasc", "generic": "amlodipine", "dose": "5 mg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "hypertension", "emergencyVisible": true},
+    {"id": "m7", "name": "Lasix", "generic": "furosemide", "dose": "20 mg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "fluid", "emergencyVisible": true},
+    {"id": "m8", "name": "Synthroid", "generic": "levothyroxine", "dose": "50 mcg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "hypothyroidism", "emergencyVisible": true}
+  ],
+  "allergies": [
+    {"id": "a1", "name": "Penicillin", "severity": "Severe", "reaction": "rash", "emergencyVisible": true}
+  ],
+  "vitals": [
+    {"id": "v1", "datetime": "2026-11-15T08:00", "sys": 138, "dia": 86, "hr": 84, "glucose": 142, "weight": 182, "o2": 97, "temp": 98.4},
+    {"id": "v2", "datetime": "2026-11-28T08:10", "sys": 134, "dia": 82, "hr": 80, "glucose": 136, "weight": 181, "o2": 98, "temp": 98.2},
+    {"id": "v3", "datetime": "2026-12-06T08:00", "sys": 132, "dia": 80, "hr": 78, "glucose": 128, "weight": 181, "o2": 98, "temp": 98.3},
+    {"id": "v4", "datetime": "2026-12-08T08:05", "sys": 128, "dia": 78, "hr": 76, "glucose": 121, "weight": 180, "o2": 98, "temp": 98.1},
+    {"id": "v5", "datetime": "2026-12-10T08:00", "sys": 126, "dia": 76, "hr": 74, "glucose": 118, "weight": 180, "o2": 99, "temp": 98.2},
+    {"id": "v6", "datetime": "2026-12-12T08:00", "sys": 124, "dia": 76, "hr": 72, "glucose": 116, "weight": 180, "o2": 99, "temp": 98.4}
+  ],
+  "lab_results": [
+    {"id": "l1", "name": "CBC", "date": "2026-11-02", "doctor": "Maya Chen", "notes": "Fictional. WBC 7.2, RBC 4.6, Hemoglobin 13.8, Platelets 240."},
+    {"id": "l2", "name": "A1C and INR", "date": "2026-11-02", "doctor": "Maya Chen", "notes": "Fictional. A1C 7.1 percent. INR 2.4."}
+  ],
+  "care_team": [
+    {"id": "t1", "name": "Maya Chen", "role": "Primary Care", "phone": "555-010-2001", "address": "200 Demo Clinic", "notes": "Fictional clinician"}
+  ],
+  "emergency_contacts": [
+    {"id": "e1", "name": "Jordan Demo", "relationship": "Spouse", "phone": "555-010-2002"}
+  ],
+  "appointments": [
+    {"id": "p1", "doctor": "Maya Chen", "specialty": "Primary Care", "date": "2026-09-02", "time": "09:30", "location": "200 Demo Clinic", "reason": "Follow-up", "notes": "Fictional past visit"},
+    {"id": "p2", "doctor": "Maya Chen", "specialty": "Primary Care", "date": "2027-01-14", "time": "10:00", "location": "200 Demo Clinic", "reason": "Checkup", "notes": "Fictional upcoming visit"}
+  ],
+  "surgeries": [
+    {"id": "s1", "name": "Appendectomy", "date": "1998-06-12", "hospital": "Demo General", "notes": "Fictional"}
+  ],
+  "vaccinations": [
+    {"id": "x1", "name": "Influenza", "date": "2026-10-01", "booster": "2027-10-01", "location": "200 Demo Clinic"},
+    {"id": "x2", "name": "Tdap", "date": "2016-04-04", "booster": "", "location": "200 Demo Clinic"}
+  ],
+  "alerts": [
+    {"id": "r1", "text": "ON BLOOD THINNERS (warfarin)", "severity": "critical", "active": true},
+    {"id": "r2", "text": "Penicillin allergy", "severity": "important", "active": true}
+  ],
+  "dnr": {"status": "Full code", "notes": "Fictional"}
+}

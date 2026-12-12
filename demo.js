@@ -1,0 +1,692 @@
+/* MyICE AIVM demo. Health values stay in memory. AI calls send a feature id only. */
+(function () {
+  const DISK_KEYS = { myice_demo_terms: 1, myice_onboarded: 1, myice_terms_v2: 1 };
+  const mem = Object.create(null);
+  const originalGet = localStorage.getItem.bind(localStorage);
+  const originalSet = localStorage.setItem.bind(localStorage);
+  const originalRemove = localStorage.removeItem.bind(localStorage);
+  const clientCache = new Map();
+  const pending = new Map();
+  let sample = null;
+  let ready = false;
+  let booted = false;
+  let tourStep = -1;
+
+  localStorage.getItem = function (key) {
+    if (DISK_KEYS[key]) return originalGet(key);
+    if (key && String(key).indexOf('myice_') === 0) {
+      return Object.prototype.hasOwnProperty.call(mem, key) ? mem[key] : null;
+    }
+    return originalGet(key);
+  };
+  localStorage.setItem = function (key, value) {
+    const text = value == null ? '' : String(value);
+    if (DISK_KEYS[key]) { originalSet(key, text); return; }
+    if (key && String(key).indexOf('myice_') === 0) { mem[key] = text; return; }
+    originalSet(key, text);
+  };
+  localStorage.removeItem = function (key) {
+    if (key && String(key).indexOf('myice_') === 0 && !DISK_KEYS[key]) { delete mem[key]; return; }
+    originalRemove(key);
+  };
+  localStorage.clear = function () {
+    Object.keys(mem).forEach(function (k) { delete mem[k]; });
+  };
+
+  function seed(data) {
+    sample = data;
+    window.__demoSample = data;
+    const map = {
+      profile: data.profile,
+      conditions: data.conditions,
+      medications: data.medications,
+      allergies: data.allergies,
+      vitals: data.vitals,
+      lab_results: data.lab_results,
+      care_team: data.care_team,
+      emergency_contacts: data.emergency_contacts,
+      appointments: data.appointments,
+      surgeries: data.surgeries,
+      vaccinations: data.vaccinations,
+      alerts: data.alerts,
+      dnr: data.dnr
+    };
+    Object.keys(map).forEach(function (key) {
+      mem['myice_default_' + key] = JSON.stringify(map[key]);
+    });
+  }
+
+  const STAGES = [
+    [1, 'Pick model'],
+    [2, 'Fair worker draw'],
+    [3, 'Session keys sealed'],
+    [4, 'Question submitted'],
+    [5, 'Worker acknowledges'],
+    [6, 'Answer decrypted'],
+    [7, 'Receipt']
+  ];
+
+  function receiptHtml(receipt, cached) {
+    if (!receipt) return '';
+    const job = receipt.jobId || '';
+    const link = receipt.lightscanUrl
+      ? '<a href="' + esc(receipt.lightscanUrl) + '" target="_blank" rel="noopener">#' + esc(job) + '</a>'
+      : esc(job || '—');
+    const fee = receipt.feeLCAI == null ? '—' : receipt.feeLCAI;
+    const secs = receipt.ms ? (receipt.ms / 1000).toFixed(1) + 's' : '—';
+    const cacheLine = cached
+      ? '<div class="demo-cache">Cached answer from job #' + esc(job) + '</div>'
+      : '';
+    return '<div class="demo-receipt">' + cacheLine +
+      '<div><span>Model</span> ' + esc(receipt.model || '—') + '</div>' +
+      '<div><span>Worker</span> ' + esc(receipt.worker || '—') + '</div>' +
+      '<div><span>Job</span> ' + link + '</div>' +
+      '<div><span>' + esc(receipt.feeLabel || 'listed fee') + '</span> ' + esc(String(fee)) + ' LCAI</div>' +
+      '<div><span>Time</span> ' + esc(secs) + '</div></div>';
+  }
+
+  function resetFlow() {
+    document.querySelectorAll('#demo-flow li').forEach(function (li) { li.classList.remove('on'); });
+  }
+  function lightFlow(ev) {
+    if (!ev) return;
+    const n = Number(ev.stage) || 0;
+    document.querySelectorAll('#demo-flow li').forEach(function (li) {
+      if (Number(li.getAttribute('data-stage')) <= n) li.classList.add('on');
+    });
+  }
+
+  function parseSse(block) {
+    let event = 'message';
+    let data = '';
+    block.split('\n').forEach(function (line) {
+      if (line.indexOf('event:') === 0) event = line.slice(6).trim();
+      else if (line.indexOf('data:') === 0) data += line.slice(5).trim();
+    });
+    let parsed = {};
+    try { parsed = data ? JSON.parse(data) : {}; } catch (e) { parsed = {}; }
+    return { event: event, data: parsed };
+  }
+
+  function demoCall(body, onStage) {
+    const key = JSON.stringify(body);
+    if (clientCache.has(key)) {
+      const hit = Object.assign({}, clientCache.get(key), { cached: true });
+      if (onStage) onStage({ stage: 7, name: 'receipt', cached: true, jobId: hit.receipt && hit.receipt.jobId });
+      return Promise.resolve(hit);
+    }
+    if (pending.has(key)) return pending.get(key);
+    const job = fetch(BACKEND + '/api/demo?stream=1', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(async function (res) {
+      const ctype = res.headers.get('content-type') || '';
+      if (ctype.indexOf('text/event-stream') === -1) {
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok) throw Object.assign(new Error(data.error || 'AI is not available right now.'), { payload: data });
+        if (data && data.answer) clientCache.set(key, data);
+        return data;
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let buf = '';
+      let result = null;
+      let error = null;
+      while (true) {
+        const step = await reader.read();
+        if (step.done) break;
+        buf += dec.decode(step.value, { stream: true });
+        let idx;
+        while ((idx = buf.indexOf('\n\n')) !== -1) {
+          const parsed = parseSse(buf.slice(0, idx));
+          buf = buf.slice(idx + 2);
+          if (parsed.event === 'stage' && onStage) onStage(parsed.data);
+          if (parsed.event === 'result') result = parsed.data;
+          if (parsed.event === 'error') error = parsed.data;
+        }
+      }
+      if (error) throw Object.assign(new Error(error.error || 'AI is not available right now.'), { payload: error });
+      if (!result) throw new Error('AI is not available right now.');
+      clientCache.set(key, result);
+      return result;
+    });
+    pending.set(key, job);
+    job.finally(function () { pending.delete(key); });
+    return job;
+  }
+
+  function answerBlock(title, data) {
+    const cached = !!(data && data.cached);
+    return '<div class="card demo-answer"><strong>' + esc(title) + '</strong>' +
+      '<div class="demo-answer-text">' + esc((data && data.answer) || '') + '</div>' +
+      receiptHtml(data && data.receipt, cached) + '</div>';
+  }
+
+  function showError(el, err) {
+    const msg = (err && err.message) ? err.message : 'AI is not available right now.';
+    if (el) el.innerHTML = '<div class="demo-error">' + esc(msg) + '</div>';
+  }
+
+  async function runFeature(body, mount, title) {
+    resetFlow();
+    if (mount) mount.innerHTML = '<div class="demo-wait">Asking the AIVM… the draw usually takes under a minute.</div>';
+    try {
+      const data = await demoCall(body, lightFlow);
+      if (mount) mount.innerHTML = answerBlock(title, data);
+      return data;
+    } catch (err) {
+      showError(mount, err);
+      throw err;
+    }
+  }
+
+  window.demoAsk = function (questionId) {
+    const mount = document.getElementById('demo-ask-out');
+    runFeature({ feature: 'ask', questionId: questionId }, mount, 'Sample question').catch(function () {});
+  };
+
+  window.demoTranslate = function (lang) {
+    const mount = document.getElementById('demo-trans-out');
+    runFeature({ feature: 'translate', lang: lang }, mount, 'Emergency card · ' + lang).catch(function () {});
+  };
+
+  window.demoBrief = function () {
+    const mount = document.getElementById('demo-brief-out');
+    runFeature({ feature: 'brief' }, mount, '3-line brief').catch(function () {});
+  };
+
+  window.demoInteractions = async function () {
+    const mount = document.getElementById('interaction-result') || document.getElementById('demo-ix-out');
+    try {
+      await runFeature({ feature: 'interactions' }, mount, 'Sample medication list');
+    } catch (e) {}
+  };
+
+  window.demoCompare = async function (questionId) {
+    const mount = document.getElementById('demo-compare-out');
+    const q = questionId || (document.getElementById('demo-q') && document.getElementById('demo-q').value) || 'q1';
+    resetFlow();
+    if (mount) mount.innerHTML = '<div class="demo-wait">Two draws at the same time…</div>';
+    const models = ['llama3-8b', 'gpt-oss:20b'];
+    const cards = await Promise.all(models.map(async function (model) {
+      try {
+        const data = await demoCall({ feature: 'compare', questionId: q, model: model }, lightFlow);
+        return answerBlock(model, data);
+      } catch (err) {
+        const msg = esc((err && err.message) || 'No worker is available for that model.');
+        return '<div class="card demo-answer"><strong>' + esc(model) + '</strong><div class="demo-error">' + msg +
+          '</div><div class="demo-alt">Try another live model: ' +
+          '<button class="btn btn-secondary" onclick="demoCompareModel(\'' + q + '\',\'gemma4:e2b\')">gemma4:e2b</button> ' +
+          '<button class="btn btn-secondary" onclick="demoCompareModel(\'' + q + '\',\'mistral-small:24b\')">mistral-small:24b</button></div></div>';
+      }
+    }));
+    if (mount) mount.innerHTML = '<div class="demo-compare">' + cards.join('') + '</div>';
+  };
+
+  window.demoCompareModel = async function (questionId, model) {
+    const mount = document.getElementById('demo-compare-out');
+    const box = document.createElement('div');
+    if (mount) mount.appendChild(box);
+    try {
+      const data = await demoCall({ feature: 'compare', questionId: questionId, model: model }, lightFlow);
+      box.innerHTML = answerBlock(model, data);
+    } catch (err) {
+      showError(box, err);
+    }
+  };
+
+  function fileSummary(docId, data) {
+    const answer = (data && data.answer) || '';
+    const category = /prescription/i.test(answer) ? 'Prescriptions' : 'Lab Results';
+    const name = docId === 'rx' ? 'Sample prescription label' : 'Sample lab report';
+    const items = gd('documents', []);
+    items.push({
+      id: uid(),
+      name: name,
+      category: category,
+      date: '2026-11-02',
+      notes: 'Fictional sample. ' + answer.slice(0, 500)
+    });
+    sd('documents', items);
+    if (typeof renderDocuments === 'function') renderDocuments();
+  }
+
+  window.demoDoc = async function (docId) {
+    const local = document.getElementById('demo-doc-local');
+    const mount = document.getElementById('demo-doc-out');
+    const url = docId === 'rx' ? 'demo/prescription.png' : 'demo/lab-report.pdf';
+    const filename = docId === 'rx' ? 'prescription.png' : 'lab-report.pdf';
+    const type = docId === 'rx' ? 'image/png' : 'application/pdf';
+    if (local) local.textContent = 'Reading the sample on this device…';
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Sample file missing');
+      const blob = await res.blob();
+      const file = new File([blob], filename, { type: type });
+      const text = await readFileToText(file, function (msg) {
+        if (local) local.textContent = msg;
+      });
+      if (local) local.textContent = text || 'The reader returned no text.';
+    } catch (err) {
+      if (local) local.textContent = (err && err.message) ? err.message : 'Could not read the sample on this device.';
+    }
+    try {
+      const data = await runFeature({ feature: 'document', docId: docId }, mount, 'Filed from sample id ' + docId);
+      fileSummary(docId, data);
+    } catch (e) {}
+  };
+
+  function englishDoctor() {
+    const p = sample.profile;
+    const meds = sample.medications.map(function (m) {
+      return '<li><strong>' + esc(m.name) + '</strong> (' + esc(m.generic) + ') — ' +
+        esc(m.dose) + ', ' + esc(m.freq) + ', for ' + esc(m.purpose) +
+        ' <span class="demo-generic" data-brand="' + esc(m.name) + '"></span></li>';
+    }).join('');
+    const cond = sample.conditions.map(function (c) { return esc(c.name); }).join(', ');
+    const allergy = sample.allergies.map(function (a) { return esc(a.name) + ' (' + esc(a.severity) + ')'; }).join(', ');
+    const surg = sample.surgeries.map(function (s) { return esc(s.name) + ' (' + esc(s.date) + ')'; }).join(', ');
+    const vax = sample.vaccinations.map(function (v) { return esc(v.name) + ' ' + esc(v.date); }).join(', ');
+    return '<h3>English · fictional sample</h3>' +
+      '<p><strong>' + esc(p.name) + '</strong> · born ' + esc(p.dob) + ' · blood ' + esc(p.bloodType) +
+      ' · organ donor ' + esc(p.organDonor) + '</p>' +
+      '<p><strong>Conditions.</strong> ' + cond + '</p>' +
+      '<p><strong>Medications.</strong></p><ul>' + meds + '</ul>' +
+      '<p><strong>Allergies.</strong> ' + allergy + '</p>' +
+      '<p><strong>Past surgery.</strong> ' + surg + '</p>' +
+      '<p><strong>Vaccinations.</strong> ' + vax + '</p>' +
+      '<p class="demo-verify">AI translation: verify doses and names with the original.</p>';
+  }
+
+  function markGenerics(answer) {
+    if (!sample) return;
+    sample.medications.forEach(function (m) {
+      const slot = document.querySelector('.demo-generic[data-brand="' + m.name + '"]');
+      if (!slot) return;
+      const re = new RegExp(m.name + '\\s*=\\s*([a-zA-Z][a-zA-Z \\-]*)', 'i');
+      const found = re.exec(answer || '');
+      const got = found ? found[1].trim().toLowerCase() : '';
+      const want = String(m.generic || '').toLowerCase();
+      if (got && (got === want || got.indexOf(want) !== -1 || want.indexOf(got) !== -1)) {
+        slot.textContent = '✓ ' + m.generic;
+      } else if (got) {
+        slot.textContent = 'AI said ' + found[1].trim();
+      } else {
+        slot.textContent = '';
+      }
+    });
+  }
+
+  window.demoDoctor = function (lang) {
+    const mount = document.getElementById('demo-doctor-tr');
+    const en = document.getElementById('demo-doctor-en');
+    if (en && sample) en.innerHTML = englishDoctor();
+    runFeature({ feature: 'doctor', lang: lang }, mount, LANG_NAME[lang] || lang).then(function (data) {
+      markGenerics(data && data.answer);
+      if (mount) {
+        const note = document.createElement('p');
+        note.className = 'demo-verify';
+        note.textContent = 'AI translation: verify doses and names with the original.';
+        mount.appendChild(note);
+      }
+    }).catch(function () {});
+  };
+
+  window.demoPrintDoctor = function () {
+    showSection('doctor');
+    setTimeout(function () { window.print(); }, 50);
+  };
+
+  const LANG_NAME = {
+    es: 'Spanish', fr: 'French', de: 'German', it: 'Italian', pt: 'Portuguese',
+    zh: 'Chinese', ja: 'Japanese', ar: 'Arabic', hi: 'Hindi', th: 'Thai'
+  };
+  const CARD_LANGS = ['es', 'fr', 'zh', 'ar', 'hi'];
+  const DOC_LANGS = ['es', 'fr', 'de', 'it', 'pt', 'zh', 'ja', 'ar', 'hi', 'th'];
+
+  function langButtons(langs, fn) {
+    return langs.map(function (code) {
+      return '<button class="btn btn-secondary" onclick="' + fn + '(\'' + code + '\')">' + esc(LANG_NAME[code]) + '</button>';
+    }).join(' ');
+  }
+
+  window.demoBackup = async function () {
+    const mount = document.getElementById('demo-backup-out');
+    if (!sample) { if (mount) mount.textContent = 'Sample not loaded.'; return; }
+    if (mount) mount.textContent = 'Encrypting the original sample in this browser…';
+    try {
+      const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt']);
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const plain = new TextEncoder().encode(JSON.stringify(sample));
+      const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, plain));
+      const preview = Array.from(cipher.slice(0, 24)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+      if (mount) {
+        mount.innerHTML = '<ol><li>Start from the original fictional sample. Edits on this page are not included.</li>' +
+          '<li>Encrypt it in the browser (AES-GCM). The key stays on this page.</li>' +
+          '<li>Ciphertext starts ' + esc(preview) + '… (' + cipher.length + ' bytes).</li>' +
+          '<li>Walkthrough only. This pass does not submit a transaction.</li></ol>';
+      }
+    } catch (err) {
+      if (mount) mount.textContent = 'Could not encrypt the sample in the browser.';
+    }
+  };
+
+  const TOUR = [
+    { section: 'dashboard', text: 'MyICE demonstrates private AI on a decentralized network: a random worker draw, an encrypted session, and a public on-chain receipt. Alex Demo is fictional.' },
+    { section: 'showcase', text: 'Ask a preset question. The receipt and the side panel use the real job, not a timer.' },
+    { emergency: true, text: 'The emergency card is the sample patient. Translate it, or make the 3-line brief. Repeat taps use the cached answer.' },
+    { section: 'medications', text: 'The interaction check runs on the sample list. Coumadin (warfarin) and Advil (ibuprofen) are the pair.' },
+    { section: 'documents', text: 'Pick the sample lab PDF or the sample photo. The reader stays on this device. AI receives only the sample id.' },
+    { section: 'showcase', text: 'The same preset question can go to two models at once. Each card is its own draw.' },
+    { section: 'builder', text: 'How MyICE calls the AIVM: the real steps, with the private key left out.' },
+    { section: 'doctor', text: 'Doctor abroad is one page a clinician can read. Pick a language, then print it from the browser.' }
+  ];
+
+  function paintTour() {
+    const bar = document.getElementById('demo-tour');
+    if (!bar) return;
+    if (tourStep < 0) { bar.style.display = 'none'; return; }
+    const step = TOUR[tourStep];
+    bar.style.display = 'flex';
+    bar.querySelector('.demo-tour-text').textContent = 'Tour ' + (tourStep + 1) + ' of ' + TOUR.length + '. ' + step.text;
+  }
+
+  window.demoStartTour = function () {
+    tourStep = 0;
+    showSection('dashboard');
+    paintTour();
+  };
+  window.demoTourNext = function () {
+    if (tourStep < 0) return;
+    tourStep += 1;
+    if (tourStep >= TOUR.length) { tourStep = -1; paintTour(); return; }
+    const step = TOUR[tourStep];
+    if (step.emergency) showEmergency();
+    else showSection(step.section);
+    paintTour();
+  };
+  window.demoTourClose = function () {
+    tourStep = -1;
+    paintTour();
+  };
+
+  function installChrome() {
+    if (document.getElementById('demo-flow')) return;
+    const main = document.getElementById('main-content');
+    if (!main) return;
+    const flow = document.createElement('aside');
+    flow.id = 'demo-flow';
+    flow.innerHTML = '<div class="demo-flow-title">Live job</div><ol>' +
+      STAGES.map(function (s) { return '<li data-stage="' + s[0] + '">' + s[1] + '</li>'; }).join('') +
+      '</ol><p>The question is encrypted to the drawn worker in transit; the MyICE server builds the prompt, so it also sees the demo text.</p>';
+    main.insertBefore(flow, main.firstChild);
+
+    const tour = document.createElement('div');
+    tour.id = 'demo-tour';
+    tour.innerHTML = '<div class="demo-tour-text"></div><button class="btn btn-primary" onclick="demoTourNext()">Next</button><button class="btn btn-secondary" onclick="demoTourClose()">Close</button>';
+    document.body.appendChild(tour);
+
+    main.insertAdjacentHTML('beforeend',
+      '<div class="section" id="section-showcase"><div class="section-title"><span class="title-icon">✦</span> AIVM showcase</div>' +
+      '<div class="card"><div class="card-title">Preset questions</div><p>These three questions are fixed. Nothing typed on this page is sent.</p>' +
+      '<div class="demo-btns"><button class="btn btn-primary" onclick="demoAsk(\'q1\')">What should a responder know first?</button>' +
+      '<button class="btn btn-secondary" onclick="demoAsk(\'q2\')">Which medicines interact?</button>' +
+      '<button class="btn btn-secondary" onclick="demoAsk(\'q3\')">List the medicines</button></div><div id="demo-ask-out"></div></div>' +
+      '<div class="card"><div class="card-title">Two models, one question</div>' +
+      '<div class="demo-btns"><select id="demo-q" class="select"><option value="q1">What should a responder know first?</option><option value="q2">Which medicines interact?</option><option value="q3">List the medicines</option></select>' +
+      '<button class="btn btn-primary" onclick="demoCompare()">Run llama3-8b and gpt-oss:20b</button></div>' +
+      '<p>Listed fees 0.02 and 0.04 LCAI. If a model has no worker, the card says so.</p><div id="demo-compare-out"></div></div>' +
+      '<div class="card"><div class="card-title">Encrypted backup (demo)</div>' +
+      '<button class="btn btn-secondary" onclick="demoBackup()">Encrypted Backup (demo)</button><div id="demo-backup-out"></div></div></div>' +
+
+      '<div class="section" id="section-doctor"><div class="section-title"><span class="title-icon">🌍</span> Doctor abroad</div>' +
+      '<p class="demo-lead">One page for the fictional sample. Brand names differ by country, so each medicine shows its generic name. A check mark means the model named the same generic that is stored in the sample.</p>' +
+      '<div class="demo-btns">' + langButtons(DOC_LANGS, 'demoDoctor') +
+      '<button class="btn btn-primary" onclick="demoPrintDoctor()">Print / save as PDF</button></div>' +
+      '<div class="demo-doctor-grid"><div id="demo-doctor-en"></div><div id="demo-doctor-tr"><p>Pick a language. The English page stays on the left.</p></div></div></div>' +
+
+      '<div class="section" id="section-builder"><div class="section-title"><span class="title-icon">🛠️</span> How MyICE calls the AIVM</div>' +
+      '<p class="demo-lead">The same seven stages as the live panel. Snippets are trimmed from <code>aivm_client.py</code>. Wallet keys and environment values are not on this page.</p>' +
+      '<div class="card"><div class="card-title">1. List models</div><pre class="demo-code">r = req.get(f"{AIVM_GATEWAY}/api/models", timeout=15)\nmodels = r.json().get("models", [])</pre></div>' +
+      '<div class="card"><div class="card-title">2. Fair worker draw</div><pre class="demo-code">draw = api_json("POST", "/api/sessions/sortition/request",\n                json_body={"modelId": model["id"]})</pre></div>' +
+      '<div class="card"><div class="card-title">3. Seal the session key (ECDH)</div><pre class="demo-code">session_key = secrets.token_bytes(32)\nenc_worker = _ecdh_wrap(session_key, _decode_pubkey(draw["workerEncryptionKey"]))\nopened = api_json("POST", f"/api/sessions/sortition/{req_id}/keys",\n                  json_body={"encWorkerKey": enc_worker_hex,\n                             "encDisputerKey": enc_disputer_hex})</pre></div>' +
+      '<div class="card"><div class="card-title">4. Submit the encrypted prompt</div><pre class="demo-code">submitted = api_json("POST", f"/api/sessions/{session_id}/messages",\n                     json_body={"blobHash": blob_hash})\njob_id = submitted.get("jobId")</pre></div>' +
+      '<div class="card"><div class="card-title">5–7. Ack, decrypt, receipt</div><pre class="demo-code"># Job state 1 is acknowledged. The relay decrypts chunks with the session key.\n# If the relay drops, _chain_answer reads the JobCompleted blob.\nchain_text = self._chain_answer(job_id, session_key, from_block)</pre>' +
+      '<p><a href="https://docs.lightchain.ai/" target="_blank" rel="noopener">Lightchain docs</a> · <a href="https://orcaappbuilder.win/" target="_blank" rel="noopener">OrcaAppBuilder</a></p></div></div>'
+    );
+
+    const nav = document.querySelector('.sidebar-scroll');
+    const ai = document.querySelector('[data-section="ai-chat"]');
+    if (ai && ai.parentNode) {
+      ai.insertAdjacentHTML('afterend',
+        '<div class="nav-item" data-section="showcase" onclick="navTo(\'showcase\')"><span class="nav-icon">✦</span> AIVM showcase</div>' +
+        '<div class="nav-item" data-section="doctor" onclick="navTo(\'doctor\')"><span class="nav-icon">🌍</span> Doctor abroad</div>' +
+        '<div class="nav-item" data-section="builder" onclick="navTo(\'builder\')"><span class="nav-icon">🛠️</span> How it calls the AIVM</div>'
+      );
+    }
+
+    const title = document.querySelector('#section-dashboard .section-title');
+    if (title) {
+      title.insertAdjacentHTML('afterend',
+        '<div class="card" id="demo-explainer"><p>MyICE demonstrates private AI on a decentralized network: a random worker draw, an encrypted session, and a public on-chain receipt. The record is a fictional sample named Alex Demo.</p>' +
+        '<button class="btn btn-primary" onclick="demoStartTour()">Start the tour</button></div>'
+      );
+    }
+    const actions = document.querySelector('#section-dashboard .card .btn-secondary');
+    const actionCol = document.querySelector('#section-dashboard .card div[style*="flex-direction:column"]');
+    if (actionCol) {
+      actionCol.insertAdjacentHTML('beforeend', '<button class="btn btn-secondary" onclick="navTo(\'doctor\')" style="width:100%;justify-content:center">🌍 Doctor abroad</button>');
+    }
+
+    const em = document.getElementById('emergency-overlay');
+    if (em && !em.querySelector('.demo-banner')) {
+      em.insertAdjacentHTML('afterbegin', '<div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>');
+    }
+    const ob = document.querySelector('#onboarding-overlay .ob-header');
+    if (ob && !ob.querySelector('.demo-banner')) {
+      ob.insertAdjacentHTML('afterbegin', '<div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>');
+    }
+
+    const docs = document.getElementById('section-documents');
+    if (docs && !document.getElementById('demo-doc-tools')) {
+      const card = docs.querySelector('.card');
+      if (card) {
+        card.insertAdjacentHTML('afterbegin',
+          '<div id="demo-doc-tools"><div class="card-title">Sample files only</div>' +
+          '<p>The general file picker is off. These two files ship with the demo. The text below is read on this device and is not uploaded.</p>' +
+          '<div class="demo-btns"><button class="btn btn-primary" onclick="demoDoc(\'lab\')">Sample lab PDF</button>' +
+          '<button class="btn btn-secondary" onclick="demoDoc(\'rx\')">Sample prescription photo</button></div>' +
+          '<pre id="demo-doc-local" class="demo-code"></pre><div id="demo-doc-out"></div></div>'
+        );
+      }
+    }
+    const fileInput = document.getElementById('doc-file');
+    if (fileInput && fileInput.closest('.form-group')) fileInput.closest('.form-group').style.display = 'none';
+    const notes = document.getElementById('doc-notes');
+    if (notes && notes.closest('.form-group')) notes.closest('.form-group').style.display = 'none';
+    const analyze = document.getElementById('btn-analyze-doc');
+    if (analyze) analyze.style.display = 'none';
+
+    const chatIntro = document.querySelector('#section-ai-chat .card p');
+    if (chatIntro) chatIntro.textContent = 'Preset questions only. Typing and the microphone do not send anything in this demo.';
+    const chatRow = document.getElementById('ai-mic-btn') && document.getElementById('ai-mic-btn').parentElement;
+    if (chatRow) chatRow.style.display = 'none';
+    const chatBox = document.getElementById('ai-chat-messages');
+    if (chatBox && !document.getElementById('demo-chat-presets')) {
+      chatBox.insertAdjacentHTML('afterend',
+        '<div id="demo-chat-presets" class="demo-btns"><button class="btn btn-primary" onclick="demoAsk(\'q1\')">What should a responder know first?</button>' +
+        '<button class="btn btn-secondary" onclick="demoAsk(\'q2\')">Which medicines interact?</button>' +
+        '<button class="btn btn-secondary" onclick="demoAsk(\'q3\')">List the medicines</button></div>'
+      );
+    }
+
+    const ix = document.getElementById('btn-interactions');
+    if (ix) ix.setAttribute('onclick', 'demoInteractions()');
+
+    const acct = document.getElementById('acct-header-btn');
+    if (acct) {
+      acct.disabled = true;
+      acct.title = 'Not in the demo';
+      const label = document.getElementById('acct-header-label');
+      if (label) label.textContent = 'Not in the demo';
+    }
+    const premium = document.getElementById('btn-toggle-premium');
+    if (premium) {
+      premium.disabled = true;
+      premium.textContent = 'Not in the demo';
+    }
+    document.querySelectorAll('button').forEach(function (btn) {
+      if (btn.id === 'acct-header-btn') return;
+      const go = btn.getAttribute('onclick') || '';
+      if (go.indexOf('eraseBlockchainRecord') !== -1 || go.indexOf('openPaymentModal') !== -1 || go.indexOf('openAcctModal') !== -1 || go.indexOf('clearAllData') !== -1) {
+        btn.disabled = true;
+        btn.textContent = 'Not in the demo';
+        btn.setAttribute('onclick', 'demoNotAvailable()');
+      }
+    });
+    const syncLabel = document.querySelector('#sidebar-sync-btn span');
+    if (syncLabel) syncLabel.textContent = 'Encrypted Backup (demo)';
+    const syncBtn = document.getElementById('sidebar-sync-btn');
+    if (syncBtn) syncBtn.setAttribute('onclick', 'demoBackup()');
+
+    const emTools = document.getElementById('em-body');
+    if (emTools && !document.getElementById('demo-em-slot')) {
+      /* filled after each emergency render */
+    }
+  }
+
+  function decorateEmergency() {
+    const body = document.getElementById('em-body');
+    if (!body || document.getElementById('demo-em-tools')) return;
+    const bar = document.createElement('div');
+    bar.id = 'demo-em-tools';
+    bar.innerHTML = '<div class="card"><div class="card-title">Sample card tools</div>' +
+      '<div class="demo-btns"><button class="btn btn-primary" onclick="demoBrief()">3-line brief</button>' +
+      langButtons(CARD_LANGS, 'demoTranslate') + '</div>' +
+      '<div id="demo-brief-out"></div><div id="demo-trans-out"></div></div>';
+    body.insertBefore(bar, body.firstChild);
+  }
+
+  window.demoNotAvailable = function () {
+    showToast('Not in the demo');
+  };
+
+  function relockDemo() {
+    const btn = document.getElementById('acct-header-btn');
+    const label = document.getElementById('acct-header-label');
+    if (btn) {
+      btn.disabled = true;
+      btn.title = 'Not in the demo';
+      btn.onclick = function () { showToast('Not in the demo'); };
+    }
+    if (label) label.textContent = 'Not in the demo';
+    document.querySelectorAll('button').forEach(function (node) {
+      const go = node.getAttribute('onclick') || '';
+      if (go.indexOf('eraseBlockchainRecord') !== -1 || go.indexOf('openPaymentModal') !== -1 || go.indexOf('clearAllData') !== -1) {
+        node.disabled = true;
+        node.textContent = 'Not in the demo';
+        node.setAttribute('onclick', 'demoNotAvailable()');
+      }
+    });
+  }
+  const _acctBtn = updateAcctHeaderBtn;
+  updateAcctHeaderBtn = function () { _acctBtn(); relockDemo(); };
+  const _loadSettings = loadSettingsPage;
+  loadSettingsPage = function () { _loadSettings(); relockDemo(); };
+
+  hasAiAccess = function () { return true; };
+  ensureAiNotice = function () { return Promise.resolve(localStorage.getItem('myice_demo_terms') === '2026-12-12-demo' || localStorage.getItem('myice_terms_v2') === '2026-12-12-demo'); };
+  hasHealthConsent = function () { return true; };
+  updateVaultBanner = function () {
+    const el = document.getElementById('vault-status-banner');
+    if (el) { el.style.display = 'none'; el.textContent = ''; }
+  };
+  openAcctModal = function () { showToast('Not in the demo'); };
+  openPaymentModal = function () { showToast('Not in the demo'); };
+  eraseBlockchainRecord = function () { showToast('Not in the demo'); };
+  clearAllData = function () { showToast('Not in the demo'); };
+  sendAiChat = async function () { showToast('This demo only sends the preset questions.'); };
+  toggleVoiceInput = function () { showToast('Voice is off in the demo. Nothing you say is sent.'); };
+  myiceAiPost = async function () { throw new Error('This demo does not send typed text.'); };
+  analyzeDocument = async function () { showToast('Pick a sample file. Typed notes are not sent.'); };
+  explainMed = function () { showToast('Not in the demo. Use the sample interaction check.'); };
+  checkInteractions = function () { demoInteractions(); };
+  sidebarSync = function () { demoBackup(); };
+  syncToChain = async function () { demoBackup(); };
+
+  const _paramedic = maybeStartParamedicMode;
+  maybeStartParamedicMode = function () {
+    const h = location.hash || '';
+    if (h.indexOf('demo-emergency') !== -1 || h.indexOf('demo=1') !== -1) {
+      showEmergency();
+      return true;
+    }
+    return _paramedic();
+  };
+
+  const _renderEm = renderEmergencyView;
+  renderEmergencyView = function () {
+    _renderEm();
+    decorateEmergency();
+  };
+
+  const _show = showSection;
+  showSection = function (name) {
+    _show(name);
+    const chatRow = document.getElementById('ai-mic-btn') && document.getElementById('ai-mic-btn').parentElement;
+    if (chatRow) chatRow.style.display = 'none';
+    const fileInput = document.getElementById('doc-file');
+    if (fileInput && fileInput.closest('.form-group')) fileInput.closest('.form-group').style.display = 'none';
+    if (name === 'doctor' && sample) {
+      const en = document.getElementById('demo-doctor-en');
+      if (en) en.innerHTML = englishDoctor();
+    }
+    if (name === 'emergency') showEmergency();
+  };
+
+  renderEmergencyCodeCard = function () {
+    const mount = document.getElementById('emergency-code-card');
+    if (!mount) return;
+    mount.innerHTML = '<p>Demo link. The fragment stays in the browser and is not sent to a server.</p>' +
+      '<p><a href="/e#demo=1">/e#demo=1</a></p>' +
+      '<button class="btn btn-primary" onclick="location.hash=\'demo-emergency\';showEmergency()">Open the sample emergency card</button>';
+  };
+
+  const _init = init;
+  init = function () {
+    if (!ready) { window.__demoWantInit = true; return; }
+    if (booted) return;
+    booted = true;
+    installChrome();
+    _init();
+  };
+
+  function markReady() {
+    ready = true;
+    installChrome();
+    if (sample) {
+      const en = document.getElementById('demo-doctor-en');
+      if (en) en.innerHTML = englishDoctor();
+      const who = document.getElementById('active-profile-name');
+      if (who && sample.profile) who.textContent = sample.profile.name;
+    }
+    if (window.__demoWantInit || document.readyState !== 'loading') {
+      if (!booted) {
+        booted = true;
+        _init();
+      }
+    }
+  }
+
+  fetch('demo/sample-patient.json').then(function (res) {
+    if (!res.ok) throw new Error('sample');
+    return res.json();
+  }).then(function (data) {
+    seed(data);
+    markReady();
+  }).catch(function () {
+    markReady();
+    showToast('The fictional sample did not load.');
+  });
+})();
