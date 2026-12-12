@@ -421,8 +421,8 @@
     }).join(' ');
   }
 
-  window.demoBackup = async function () {
-    const mount = document.getElementById('demo-backup-out');
+  window.demoBackup = async function (mountId) {
+    const mount = document.getElementById(mountId || 'demo-backup-out');
     if (!sample) { if (mount) mount.textContent = 'Sample not loaded.'; return; }
     if (mount) mount.textContent = 'Encrypting the original sample in this browser…';
     try {
@@ -617,6 +617,7 @@
     });
     paintBackupLabel();
     paintFlowToggle();
+    sealDemo();
 
     const emTools = document.getElementById('em-body');
     if (emTools && !document.getElementById('demo-em-slot')) {
@@ -657,6 +658,7 @@
         node.setAttribute('onclick', 'demoNotAvailable()');
       }
     });
+    sealDemo();
   }
   const _acctBtn = updateAcctHeaderBtn;
   updateAcctHeaderBtn = function () { _acctBtn(); relockDemo(); };
@@ -671,6 +673,13 @@
     if (el) { el.style.display = 'none'; el.textContent = ''; }
   };
   openAcctModal = function () { showToast('Not in the demo'); };
+  closeAcctModal = function () {};
+  switchAcctTab = function () {};
+  openPinModal = function () {};
+  showIdentityModal = function () {};
+  showSyncOverlay = function () {};
+  showUpgradeToast = function () { showToast('Not in the demo'); };
+  obFinish = function () { if (typeof obStep1Next === 'function') obStep1Next(); };
   openPaymentModal = function () { showToast('Not in the demo'); };
   eraseBlockchainRecord = function () { showToast('Not in the demo'); };
   clearAllData = function () { showToast('Not in the demo'); };
@@ -721,7 +730,32 @@
       if (en) en.innerHTML = englishDoctor();
     }
     if (name === 'emergency') showEmergency();
+    sealDemo();
   };
+
+  function sealDemo() {
+    ['acct-overlay', 'pin-modal', 'identity-modal', 'sync-loading-overlay', 'consent-overlay',
+      'settings-access-card', 'settings-audit-card', 'settings-sub-card', 'acct-header-btn',
+      'med-upgrade-banner', 'lab-upgrade-banner', 'doc-upgrade-banner', 'q-upgrade-banner',
+      'sj-upgrade-banner', 'ai-chat-premium-gate', 'btn-analyze-lab', 'btn-suggest-questions',
+      'btn-analyze-symptoms', 'sidebar-logout-area', 'btn-erase-record'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.remove();
+    });
+    const step2 = document.getElementById('ob-step-2');
+    if (step2) step2.style.display = 'none';
+    document.querySelectorAll('button').forEach(function (btn) {
+      const go = btn.getAttribute('onclick') || '';
+      if (go.indexOf('explainMed') !== -1 || go.indexOf('analyzeLab') !== -1 || go.indexOf('analyzeSymptoms') !== -1 || go.indexOf('suggestQuestions') !== -1 || go.indexOf('eraseBlockchainRecord') !== -1 || go.indexOf('openPaymentModal') !== -1) {
+        btn.style.display = 'none';
+      }
+    });
+    const backup = document.getElementById('acct-settings-content');
+    if (backup && !document.getElementById('settings-backup-out')) {
+      backup.innerHTML = '<p>Encrypted Backup is a walkthrough of the original sample on this device. It does not keep a copy for other devices.</p>' +
+        '<button class="btn btn-secondary" onclick="demoBackup(\'settings-backup-out\')">Run the walkthrough</button><div id="settings-backup-out"></div>';
+    }
+  }
 
   renderEmergencyCodeCard = function () {
     const mount = document.getElementById('emergency-code-card');

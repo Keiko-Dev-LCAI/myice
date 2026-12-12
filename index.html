@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v53 -->
+<!-- v54 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -567,19 +567,19 @@ body.ob-open{overflow:hidden}
         <div style="display:flex;flex-direction:column;gap:18px;margin-bottom:28px">
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">🆘</span>
-            <span><strong style="color:var(--text-primary)">Emergency ID — no login needed.</strong> First responders can see the fields you mark for emergency (e.g. blood type, allergies, contacts). On-chain emergency backup is encrypted; responders use your QR/NFC code.</span>
+            <span><strong style="color:var(--text-primary)">Emergency ID — no login needed.</strong> The sample card shows blood type, allergies, and contacts. In a real emergency, call 911.</span>
           </div>
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">📱</span>
-            <span><strong style="color:var(--text-primary)">Works on any device.</strong> Phone, tablet, computer — your records are always with you.</span>
+            <span><strong style="color:var(--text-primary)">Works on any device.</strong> Open this demo in a phone, tablet, or computer browser.</span>
           </div>
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">🔒</span>
-            <span><strong style="color:var(--text-primary)">Your data stays yours.</strong> A free account encrypts the vault on this device and in Encrypted Backup. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers, and only after you tap an AI feature and agree.</span>
+            <span><strong style="color:var(--text-primary)">The sample stays in this browser.</strong> Edits reset when you reload. AI runs only when you tap a demo button.</span>
           </div>
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">👨‍👩‍👧</span>
-            <span><strong style="color:var(--text-primary)">Great for families and caregivers.</strong> Share one account with the people who help with your care.</span>
+            <span><strong style="color:var(--text-primary)">One fictional patient.</strong> Alex Demo is not a real person. Do not enter real medical information.</span>
           </div>
         </div>
       </div>
@@ -614,61 +614,14 @@ body.ob-open{overflow:hidden}
       </div>
     </div>
 
-    <!-- STEP 2: CHOOSE TIER -->
+    <!-- STEP 2: not used in the demo -->
     <div class="ob-step" id="ob-step-2">
       <div class="ob-body">
-        <p style="font-size:28px;color:var(--text-secondary);margin-bottom:24px;line-height:1.5">Choose how you want to use MyICE. You can always upgrade later in Settings.</p>
-        <div class="ob-tier-grid">
-
-          <div class="ob-tier-card" id="tier-guest" onclick="selectObTier('guest')">
-            <div class="ob-tier-icon">👀</div>
-            <div class="ob-tier-name">Guest</div>
-            <div class="ob-tier-price">Free</div>
-            <ul class="ob-tier-features">
-              <li>All 22 sections</li>
-              <li>Emergency ID view</li>
-              <li class="no">No account needed</li>
-              <li class="no">Not encrypted on this device</li>
-              <li class="no">Lost if cache cleared</li>
-              <li class="no">No AI features</li>
-            </ul>
-          </div>
-
-          <div class="ob-tier-card" id="tier-free" onclick="selectObTier('free')">
-            <div class="ob-tier-icon">🔑</div>
-            <div class="ob-tier-name">Free Account</div>
-            <div class="ob-tier-price">Free Forever</div>
-            <ul class="ob-tier-features">
-              <li>All 22 sections</li>
-              <li>Emergency ID view</li>
-              <li>Encrypted cloud sync of all your data</li>
-              <li>Use it on any device</li>
-              <li>Survives cache clears</li>
-              <li class="no">No AI features</li>
-            </ul>
-          </div>
-
-          <div class="ob-tier-card" id="tier-premium" onclick="selectObTier('premium')">
-            <div class="ob-tier-icon">⭐</div>
-            <div class="ob-tier-name">Premium</div>
-            <div class="ob-tier-price">$3 / month in LCAI</div>
-            <ul class="ob-tier-features">
-              <li>Everything in Free</li>
-              <li>AI lab analysis</li>
-              <li>Drug interaction checker</li>
-              <li>AI health assistant</li>
-              <li>Document summary after you tap AI</li>
-            </ul>
-          </div>
-
-        </div>
+        <p style="font-size:26px;color:var(--text-secondary);line-height:1.6">This demo has one fictional patient. There is nothing to buy.</p>
       </div>
       <div class="ob-footer">
-        <div style="display:flex;align-items:center;gap:12px">
-          <button class="btn btn-secondary" onclick="obGoStep(1)" style="padding:8px 18px">← Back</button>
-          <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot done"></div></div>
-        </div>
-        <button class="btn btn-primary" id="ob-next-2" disabled onclick="obFinish()" style="padding:10px 28px;font-size:18px">Get Started →</button>
+        <button class="btn btn-secondary" onclick="obGoStep(1)" style="padding:8px 18px">← Back</button>
+        <button class="btn btn-primary" id="ob-next-2" onclick="obStep1Next()" style="padding:10px 28px;font-size:18px">Continue</button>
       </div>
     </div>
 
@@ -682,7 +635,7 @@ body.ob-open{overflow:hidden}
   <div id="sync-loading-msg" style="font-size:22px;color:var(--text-secondary);line-height:1.6;max-width:500px;margin-bottom:24px">
     Downloading your latest health records from the blockchain.<br><br>
     <strong style="color:var(--text-primary)">This usually takes 5–15 seconds.</strong><br><br>
-    We do this every time you log in to make sure you — and anyone helping you — always see your most current and accurate health information. Please wait for this to finish before using the app.
+    This demo does not download a health record. The sample stays in this browser.
   </div>
   <div style="width:60px;height:60px;border:5px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:32px"></div>
   <div id="sync-loading-timeout" style="display:none;background:#7c2d12;border:2px solid #dc2626;border-radius:12px;padding:24px;max-width:500px">
@@ -1071,215 +1024,36 @@ body.ob-open{overflow:hidden}
   <div class="section-title"><span class="title-icon">👋</span> Start Here</div>
 
   <div class="card" style="border-color:var(--accent);background:var(--accent-dim)">
-    <div class="card-title" style="color:var(--accent);font-size:26px">Welcome to MyICE ⚕️</div>
+    <div class="card-title" style="color:var(--accent);font-size:26px">This is a demo</div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      MyICE stands for <strong style="color:var(--text-primary)">My In Case of Emergency</strong>. It is your personal health vault — a safe place to store everything a doctor, paramedic, or family member would need to know about you in an emergency, or just to help manage your health every day.<br><br>
-      You do not need to fill everything in at once. Start with the most important things — your medications, allergies, and emergency contacts — and add more over time.
+      MyICE on this site is a proof of concept for the Lightchain AIVM. The patient is Alex Demo, a fictional sample. Do not enter real medical information.<br><br>
+      Edits stay in this tab and reset when you reload. Nothing is saved.
     </p>
   </div>
 
   <div class="card">
-    <div class="card-title" style="font-size:24px">🚨 For First Responders — The Emergency Card</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      This is the most important feature in MyICE. If you are ever in an accident, unconscious, or unable to speak, a paramedic or emergency room doctor can pull up your emergency information <strong style="color:var(--text-primary)">instantly — no login, no password, no app download needed</strong>.<br><br>
-      The sample card opens from the demo link. First responders scan it or open the link. In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. They will see your:<br>
-    </p>
-    <ul style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-      <li>Blood type and critical medical alerts</li>
-      <li>Current medications and dosages</li>
-      <li>Allergies (especially drug allergies)</li>
-      <li>Emergency contacts and their phone numbers</li>
-      <li>DNR / advance directive status</li>
-      <li>Primary doctor name and phone number</li>
-    </ul>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
-      <strong style="color:var(--emergency)">Tip:</strong> Write the URL on a card in your wallet or put it on your phone's lock screen. That way anyone who finds you knows exactly where to look.
-    </p>
-  </div>
-
-  <div class="card">
-    <div class="card-title" style="font-size:24px">🏥 What You Can Store</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      MyICE has over 20 sections covering every part of your health. You do not need to use all of them — use whatever is most useful to you. Here is what is available:
-    </p>
-    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px">
-      <div style="font-size:19px;line-height:2;color:var(--text-secondary)">
-        💊 Medications<br>⚠️ Allergies<br>🩺 Conditions<br>🔬 Lab Results<br>❤️ Vitals & Charts<br>📋 Documents<br>📅 Appointments<br>💉 Vaccinations
-      </div>
-      <div style="font-size:19px;line-height:2;color:var(--text-secondary)">
-        👨‍⚕️ Care Team<br>📞 Emergency Contacts<br>🦷 Vision & Dental<br>🔧 Medical Devices<br>📓 Symptom Journal<br>🎯 Health Goals<br>👨‍👩‍👧 Family Profiles<br>🏥 Health Insurance
-      </div>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title" style="font-size:24px">👨‍👩‍👧 Caregiver & Family Access — How It Works</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      Many people rely on a family member, spouse, or professional caregiver to help manage their health. MyICE makes this safe and easy to track.<br><br>
-      <strong style="color:var(--text-primary)">How access works:</strong> Everyone who should be able to view and update your records — you, your nurse, your spouse — uses the <strong style="color:var(--text-primary)">same account username and password</strong> to log in. This gives everyone full access, including the ability to sync changes to the cloud.<br><br>
-      <strong style="color:var(--text-primary)">Identity PINs — Who Did What:</strong> After logging in, each person enters their own personal PIN. This PIN identifies who they are for the <strong style="color:var(--text-primary)">Access Log</strong> — a record of every login and every change made (what was added or deleted, by whom, and when). For example: <em>"Nurse Jones — added Lisinopril 10mg — Jun 3, 2026 2:14 PM."</em><br><br>
-      To set this up, go to <strong style="color:var(--accent)">Settings → Who Has Access</strong> and add each person with their name and a unique PIN. You manage the list — you can add or remove people at any time.<br><br>
-      You can also add <strong style="color:var(--text-primary)">Family Profiles</strong> — one person can manage health records for a spouse, parent, or child, all in one place. Each profile is kept completely separate.
-    </p>
-  </div>
-
-  <div class="card">
-    <div class="card-title" style="font-size:24px">🌍 Access Your Records Anywhere in the World</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      MyICE is a web app — meaning you can open it on <strong style="color:var(--text-primary)">any phone, tablet, or computer, anywhere in the world</strong>, just by going to:<br>
-      <span style="font-family:monospace;font-size:17px;color:var(--accent)">myice.win</span><br><br>
-      A <strong style="color:var(--text-primary)">free account</strong> syncs everything, encrypted, so you can log in from any device. If you lose your phone, travel, or visit a specialist in another city, your records are still there. Guest use stays on this device only, and it is not encrypted.<br><br>
-      <strong style="color:var(--accent)">Premium ($3/month in LCAI)</strong> adds the AI features. Backup and cross-device access are already included with a free account.<br><br>
-      <strong style="color:var(--text-primary)">Stay logged in while you browse:</strong> Once you log in, your session is remembered for the rest of that browser tab — even if you refresh the page. You will not need to log in again until you close the tab or tap Log Out. This works the same way as your bank or email.
-    </p>
-  </div>
-
-  <div class="card" style="border-color:var(--success);background:rgba(46,160,67,0.08)">
-    <div class="card-title" style="color:var(--success);font-size:24px">👆 Log In With Your Fingerprint — No Password Needed</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      After you log in with your password for the first time, MyICE will offer to set up <strong style="color:var(--text-primary)">fingerprint or Face ID login</strong> so you never have to type your password again.
-    </p>
-    <div style="margin-top:14px">
-      <div style="font-size:21px;font-weight:700;color:var(--text-primary);margin-bottom:10px">How to set it up:</div>
-      <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-        <li>Log in with your username and password</li>
-        <li>A banner will slide up from the bottom of the screen: <strong style="color:var(--text-primary)">"Set up fingerprint / Face ID?"</strong></li>
-        <li>Tap <strong style="color:var(--text-primary)">Set up</strong> and follow the on-screen prompt — it will ask you to use your fingerprint or face scan</li>
-        <li>That's it. You'll see <strong style="color:var(--success)">"Biometric login enabled!"</strong></li>
-      </ol>
-    </div>
-    <div style="margin-top:14px">
-      <div style="font-size:21px;font-weight:700;color:var(--text-primary);margin-bottom:10px">How to log in with it:</div>
-      <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-        <li>Tap the <strong style="color:var(--text-primary)">Log In</strong> button</li>
-        <li>Scroll down past the username and password fields</li>
-        <li>Tap <strong style="color:var(--text-primary)">👆 Use Fingerprint / Face ID</strong></li>
-        <li>Scan your finger or face — you're in</li>
-      </ol>
-    </div>
-    <div style="margin-top:14px;padding:12px 16px;background:var(--bg-secondary);border-radius:8px">
-      <span style="font-size:20px;color:var(--text-secondary)">💡 <strong style="color:var(--text-primary)">Note:</strong> The fingerprint setup is saved to the specific browser and device you used. If you switch phones or browsers, log in once with your password and set it up again — takes about 10 seconds.</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title" style="font-size:24px">📲 Install MyICE on Your Phone or Computer</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      MyICE can be installed on your phone or computer desktop just like a regular app — no App Store, no download, no cost. Once installed, it opens full screen with one tap, exactly like a real app.
-    </p>
-
-    <div style="margin-top:16px;margin-bottom:8px;font-size:22px;font-weight:700;color:var(--text-primary)">🍎 iPhone (Safari only)</div>
-    <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0 0 16px 0">
-      <li>Open <strong style="color:var(--text-primary)">Safari</strong> on your iPhone — it must be Safari, not Chrome</li>
-      <li>Go to <span style="font-family:monospace;color:var(--accent)">myice.win</span></li>
-      <li>Tap the <strong style="color:var(--text-primary)">Share button</strong> at the bottom of the screen — it looks like a box with an arrow pointing up ⬆</li>
-      <li>Scroll down in the share menu and tap <strong style="color:var(--text-primary)">"Add to Home Screen"</strong></li>
-      <li>Tap <strong style="color:var(--text-primary)">Add</strong> in the top right corner</li>
-      <li>MyICE now appears on your home screen — tap it to open like any app</li>
-    </ol>
-
-    <div style="margin-top:8px;margin-bottom:8px;font-size:22px;font-weight:700;color:var(--text-primary)">🤖 Android (Chrome)</div>
-    <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0 0 16px 0">
-      <li>Open <strong style="color:var(--text-primary)">Chrome</strong> on your Android phone</li>
-      <li>Go to <span style="font-family:monospace;color:var(--accent)">myice.win</span></li>
-      <li>Tap the <strong style="color:var(--text-primary)">three-dot menu</strong> in the top right corner</li>
-      <li>Tap <strong style="color:var(--text-primary)">"Add to Home Screen"</strong> or <strong style="color:var(--text-primary)">"Install App"</strong></li>
-      <li>Tap <strong style="color:var(--text-primary)">Install</strong> or <strong style="color:var(--text-primary)">Add</strong></li>
-      <li>MyICE now appears on your home screen — tap it to open like any app</li>
-    </ol>
-
-    <div style="margin-top:8px;margin-bottom:8px;font-size:22px;font-weight:700;color:var(--text-primary)">🖥️ PC or Mac (Chrome or Edge)</div>
-    <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0 0 8px 0">
-      <li>Open <strong style="color:var(--text-primary)">Chrome</strong> or <strong style="color:var(--text-primary)">Microsoft Edge</strong> on your computer</li>
-      <li>Go to <span style="font-family:monospace;color:var(--accent)">myice.win</span></li>
-      <li>Look for a small <strong style="color:var(--text-primary)">install icon</strong> (⊕ or a computer with a down arrow) on the right side of the address bar — click it</li>
-      <li>If you don't see the icon, click the <strong style="color:var(--text-primary)">three-dot menu</strong> (top right) → <strong style="color:var(--text-primary)">"Install MyICE"</strong> or <strong style="color:var(--text-primary)">"Install app"</strong></li>
-      <li>Click <strong style="color:var(--text-primary)">Install</strong></li>
-      <li>MyICE now appears on your desktop and in your Start Menu / Applications — opens in its own window like a real app</li>
-    </ol>
-
-    <div style="margin-top:14px;padding:12px 16px;background:var(--accent-dim);border-radius:8px;border-left:3px solid var(--accent)">
-      <span style="font-size:20px;color:var(--accent);font-weight:700">💡 Tip:</span>
-      <span style="font-size:20px;color:var(--text-secondary)"> Once installed, the app is available even without an internet connection for viewing your data. You need internet only to sync to the cloud or use AI features.</span>
-    </div>
-  </div>
-
-  <div class="card">
-    <div class="card-title" style="font-size:24px">🆓 What's Free — and What Requires Premium</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-bottom:14px">
-      Most of MyICE is completely free. You never need to pay to store and view your health information.
-    </p>
-    <div style="margin-bottom:14px">
-      <div style="font-size:20px;font-weight:700;color:var(--success);margin-bottom:8px">✅ Always Free</div>
-      <ul style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-        <li>All 22 health sections — medications, allergies, conditions, vitals, documents, and more</li>
-        <li>Emergency View — your medical ID for first responders, no login needed</li>
-        <li>Call 911 and tap-to-call your emergency contacts from the Emergency tab</li>
-        <li>Encrypted Backup of all your records with a free account</li>
-        <li>Family profiles, care team, appointment tracking, and everything else</li>
-      </ul>
-    </div>
-    <div>
-      <div style="font-size:20px;font-weight:700;color:var(--accent);margin-bottom:8px">⭐ Premium — $3/month in LCAI</div>
-      <ul style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-        <li><strong style="color:var(--text-primary)">🎙️ AI Health Assistant with Voice</strong> — speak or type any health question and get an answer. It can see your medications, conditions, and allergies. It does not receive other people's names. AI requests can be read by the server and the AI worker that answers.</li>
-        <li>Drug interaction checker — checks all your medications for potential interactions</li>
-        <li>Medication explainer — plain-English explanation of what any medication does</li>
-        <li>Lab result analysis — helps you understand your bloodwork before your next appointment</li>
-        <li>Symptom pattern analysis — reviews your symptom journal for patterns worth discussing with your doctor</li>
-        <li>Doctor question generator — creates a personalized list of questions before an appointment</li>
-        <li>Document AI — choose a PDF or photo and MyICE reads the text on your device into Notes. AI can then summarize and file it.</li>
-      </ul>
-      <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
-        To upgrade, go to <strong style="color:var(--accent)">Settings → Subscription</strong>. Payment is made in LCAI — the Lightchain AI token, available on Uniswap and through the Lightchain bridge.
-      </p>
-    </div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
-      <strong style="color:var(--emergency)">Important:</strong> All AI features provide general background information only. The AI is not a doctor and cannot give medical advice. Always check with your doctor or pharmacist before changing anything about your health care. AI responses may take up to 2 minutes — this is normal.
-    </p>
-  </div>
-
-  <div class="card">
-    <div class="card-title" style="font-size:24px">🔐 Your Privacy & How Data Is Stored</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      In this demo the sample stays in this browser. Edits are not saved, and nothing is written to the chain.<br><br>
-      AI features, after you tap them and agree, send the question and the health details needed to answer it in readable form to the MyICE server and the AI worker that answers. In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. We do not sell your data or show ads.
-    </p>
-  </div>
-
-  <div class="card" style="border-color:var(--accent);background:rgba(91,75,255,0.07)">
-    <div class="card-title" style="font-size:24px">📱 Using MyICE on Multiple Devices</div>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      MyICE works on your phone, your home computer, a family member's tablet — anywhere. One account, all your data.
-    </p>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
-      <strong style="color:var(--text-primary)">The first time you log in on any new device</strong>, the app will ask you to create an identity PIN for that device. This is normal — it is not asking you to create a new account. It is just setting up the Access Log so it knows who is using <em>this</em> device.
-    </p>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
-      You can use the same name and PIN you already have. Each person who logs in from their own device (for example, an adult child checking on Dad from their home computer) should enter their own name and PIN — so the Access Log shows exactly who looked at what and when.
-    </p>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
-      <strong style="color:var(--text-primary)">Your data travels with your account</strong> — it syncs automatically when you log in. The PIN stays on each device and only takes a few seconds to set up.
-    </p>
-  </div>
-
-  <div class="card" style="border-color:var(--success);background:rgba(46,160,67,0.08)">
-    <div class="card-title" style="color:var(--success);font-size:24px">✅ Quick Start — What to Do First</div>
+    <div class="card-title" style="font-size:24px">What to try</div>
     <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-      <li>Tap <strong style="color:var(--text-primary)">Log In</strong> at the top right → go to <strong style="color:var(--text-primary)">Create Account</strong> and set a username and password. <em>Write these down</em> — anyone you want to have access will use them too.</li>
-      <li>After logging in, if this browser supports fingerprint or Face ID, a banner will appear — tap <strong style="color:var(--text-primary)">Set up</strong>. Otherwise keep using your password.</li>
-      <li>Go to <strong style="color:var(--text-primary)">Settings → Who Has Access</strong> and add yourself with a name and personal PIN (4–6 digits). Add anyone else who helps with your care (spouse, nurse, etc.) with their own name and PIN.</li>
-      <li>Go to <strong style="color:var(--text-primary)">My Profile</strong> and enter your name, date of birth, and blood type</li>
-      <li>Go to <strong style="color:var(--text-primary)">Medical Alerts</strong> and add your most critical conditions (e.g. diabetic, heart condition)</li>
-      <li>Go to <strong style="color:var(--text-primary)">Medications</strong> and add everything you take, including over-the-counter meds</li>
-      <li>Go to <strong style="color:var(--text-primary)">Allergies</strong> and add any drug or food allergies — especially life-threatening ones</li>
-      <li>Go to <strong style="color:var(--text-primary)">Emergency Contacts</strong> and add at least one person with a phone number</li>
-      <li>In Settings, tap <strong style="color:var(--text-primary)">Encrypted Backup</strong> to back up your data to the blockchain</li>
-      <li>Install MyICE to your phone or computer desktop — see the <strong style="color:var(--accent)">"Install MyICE"</strong> card below for step-by-step instructions for iPhone, Android, and PC</li>
-      <li>Share the account username and password with anyone who helps with your care — and tell them their PIN</li>
+      <li>Open Emergency. Call 911 is first, then the sample contacts.</li>
+      <li>On that card, make the 3-line brief or translate the sample.</li>
+      <li>Open Medications and run the interaction check.</li>
+      <li>Open Documents and read a sample file on this device.</li>
+      <li>Open AIVM showcase for a preset question, two models at once, and the backup walkthrough. Each receipt is a real job.</li>
+      <li>Open Doctor abroad, then the page that shows how MyICE calls the AIVM.</li>
     </ol>
-    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:16px">
-      That is it — you now have a working emergency medical ID with cloud backup and a full access log. Everything else you can fill in over time.
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="font-size:24px">Emergency card</div>
+    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
+      Emergency View — no login needed. The sample card shows allergies, medications, contacts, and blood type. In a real emergency, call 911.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-title" style="font-size:24px">On a phone</div>
+    <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
+      Open myice.win in Safari or Chrome and use Add to Home Screen. The icon opens this demo.
     </p>
   </div>
 
@@ -1356,8 +1130,8 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">Emergency Visibility — control what paramedics see</div>
     <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px">
-      Items marked for Emergency View appear on the SOS screen without a login.
-      In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. Only mark what you'd want a responder to see in an emergency.
+      Items marked for Emergency View appear on the SOS screen. Emergency View — no login needed.
+      The emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. Only mark what a responder should see.
     </p>
     <div id="prof-visibility-list" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
@@ -2309,7 +2083,7 @@ body.ob-open{overflow:hidden}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="settings-access-card">
     <div class="card-title">👥 Who Has Access</div>
     <p style="font-size:16px;color:var(--text-muted);margin-bottom:10px">Helpers can view and update health info. Only the Primary Owner can delete records, clear the Access Log, erase blockchain data, or manage people. <em>Note: everyone still shares one account password — these limits guide normal use; they are not a cryptographic wall.</em></p>
     <p style="font-size:20px;color:var(--text-secondary);margin-bottom:16px">Everyone logs in with the same account password. Each person gets their own PIN — used only to identify who made changes in the Access Log.</p>
@@ -2328,7 +2102,7 @@ body.ob-open{overflow:hidden}
     <div id="identity-msg" style="font-size:20px;min-height:24px;margin-top:4px"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="settings-audit-card">
     <div class="card-title">📋 Access Log</div>
     <p style="font-size:20px;color:var(--text-secondary);margin-bottom:16px">Every login and data change — who did it and when.</p>
     <div id="audit-log-list" style="max-height:400px;overflow-y:auto"></div>
@@ -2338,7 +2112,7 @@ body.ob-open{overflow:hidden}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="settings-sub-card">
     <div class="card-title">⭐ Subscription</div>
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div>
@@ -2356,9 +2130,11 @@ body.ob-open{overflow:hidden}
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <button class="btn btn-secondary" onclick="exportData()">⬇️ Export All Data (JSON)</button>
       <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
-      <button class="btn btn-danger" onclick="eraseBlockchainRecord()">🧹 Erase my blockchain record</button>
+      <button class="btn btn-danger" id="btn-erase-record" onclick="eraseBlockchainRecord()">🧹 Erase my blockchain record</button>
+      <button class="btn btn-secondary" id="btn-demo-reset" onclick="location.reload()">Reset demo</button>
     </div>
-    <div style="font-size:16px;color:var(--text-muted);margin-top:10px">In this demo the sample stays in this browser. The emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. AI requests can be read by the server and the AI worker that answers, only after you tap an AI feature and agree. Clear All Data is local. Erase my blockchain record clears the current chain entry. Old encrypted copies stay in chain history.</div>
+    <div style="font-size:16px;color:var(--text-muted);margin-top:10px">Reset demo reloads this tab and puts Alex Demo back. Edits are dropped.</div>
+    <div style="font-size:16px;color:var(--text-muted);margin-top:10px">In this demo the sample stays in this browser. Edits are not saved. AI requests can be read by the server and the AI worker that answers, only after you tap an AI feature and agree.</div>
   </div>
   <div class="card">
     <div class="card-title">ℹ️ About MyICE</div>
@@ -2451,14 +2227,14 @@ body.ob-open{overflow:hidden}
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
       <p>In this demo the sample stays in this browser. Edits are not saved, and nothing is written to the chain.</p>
       <br>
-      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. See Demo terms. No real health data is collected.</p>
+      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. The emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices. See Demo terms. No real health data is collected.</p>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">What is the Emergency tab?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>Emergency opens the sample card. Call 911 is the first action. There is no account and no PIN.</p>
+      <p>Emergency opens the sample card. Call 911 is the first action. Emergency View — no login needed.</p>
       <br>
       <p>The card shows the fictional sample: blood type, alerts, allergies, medications, contacts, and code status.</p>
     </div>
@@ -2476,23 +2252,21 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">How does access work for caregivers and family?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>Accounts, shared passwords, and identity PINs are not in the demo. There is no login and no Access Log for real people.</p>
-      <br>
-      <p>Emergency is the sample card. Anyone who opens this demo can see that fictional sample.</p>
+      <p>Accounts are not in this demo. Emergency is the sample card. Anyone who opens this demo can see that fictional sample.</p>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">What are the free vs. paid AI features?</div>
+    <div class="card-title">What can the AI do here?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>There is no paid plan in this demo. The AI buttons use the fictional sample and fixed questions. Nothing you type is sent.</p>
+      <p>There is nothing to buy in this demo. AI runs on the demo allowance. The buttons use the fictional sample and fixed questions. Nothing you type is sent.</p>
     </div>
   </div>
 
   <div class="card">
-    <div class="card-title">How do I pay for Premium?</div>
+    <div class="card-title">Is there anything to buy?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>Premium payment is not in the demo. This page does not charge a wallet.</p>
+      <p>No. This page does not charge a wallet.</p>
     </div>
   </div>
 
@@ -2506,7 +2280,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">How do I add a family member's profile?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>The demo is one fictional patient, Alex Demo. Family profiles and caregiver PINs are not in the demo.</p>
+      <p>The demo is one fictional patient, Alex Demo. Extra family profiles are not part of the demo.</p>
     </div>
   </div>
 
@@ -3962,9 +3736,37 @@ function renderEmergencyView() {
   const careTeam = gd('care_team', []);
   const dnr = gd('dnr', {}) || {};
   let html = '<a class="em-call" href="tel:911">📞 CALL 911</a>';
+  const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
+  html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + (contactTaps || '<div class="em-empty">None listed</div>') + '</div>';
+  const visAllergies = allergies.filter(a => a.emergencyVisible !== false);
+  html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
+  if (visAllergies.length) visAllergies.forEach(a => {
+    const sev = a.severity;
+    const color = sev === 'Anaphylaxis' || sev === 'Severe' ? 'var(--emergency)' : sev === 'Moderate' ? 'var(--warning)' : 'inherit';
+    html += `<div class="em-list-row"><span style="color:${color};font-weight:700">${esc(a.name)}</span> — ${esc(sev || '')}${a.reaction ? ' · ' + esc(a.reaction) : ''}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const visCond = conditions.filter(c => c.emergencyVisible !== false);
+  html += '<div class="em-card"><div class="em-card-title">Conditions</div>';
+  if (visCond.length) visCond.forEach(c => {
+    const status = c.status && c.status !== 'Active' ? ` <span class="em-status">(${esc(c.status)})</span>` : '';
+    html += `<div class="em-list-row">${esc(c.name)}${status}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const visMeds = medications.filter(m => m.emergencyVisible !== false);
+  html += '<div class="em-card"><div class="em-card-title">Medications</div>';
+  if (visMeds.length) visMeds.forEach(m => {
+    html += `<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  if (profile.visBlood !== false && profile.bloodType) {
+    html += `<div class="em-card"><div class="em-card-title">Blood Type</div><div class="em-info-value" style="color:var(--emergency);font-size:28px;font-weight:800">${esc(profile.bloodType)}</div></div>`;
+  }
   const who = (profile.visName !== false && profile.name) ? esc(profile.name) : 'Patient';
   html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
-  if (profile.visBlood !== false && profile.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(profile.bloodType)}</div></div>`;
   if (profile.visOrgan !== false && profile.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
   if (dnr && dnr.status) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnr.status)}</div></div>`;
   if (profile.visDob !== false && profile.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
@@ -3978,41 +3780,66 @@ function renderEmergencyView() {
     });
     html += '</div>';
   }
-  const visAllergies = allergies.filter(a => a.emergencyVisible !== false);
-  html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
-  if (visAllergies.length) visAllergies.forEach(a => {
-    const sev = a.severity;
-    const color = sev === 'Anaphylaxis' || sev === 'Severe' ? 'var(--emergency)' : sev === 'Moderate' ? 'var(--warning)' : 'inherit';
-    html += `<div class="em-list-row"><span style="color:${color};font-weight:700">${esc(a.name)}</span> — ${esc(sev || '')}${a.reaction ? ' · ' + esc(a.reaction) : ''}</div>`;
-  });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
-  const visMeds = medications.filter(m => m.emergencyVisible !== false);
-  html += '<div class="em-card"><div class="em-card-title">Medications</div>';
-  if (visMeds.length) visMeds.forEach(m => {
-    html += `<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`;
-  });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
-  const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
-  if (contactTaps) html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + contactTaps + '</div>';
   const teamTaps = careTeam.map(c => emTap(c.name || 'Care team', c.phone)).join('');
   if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
-  const visCond = conditions.filter(c => c.emergencyVisible !== false);
-  html += '<div class="em-card"><div class="em-card-title">Conditions</div>';
-  if (visCond.length) visCond.forEach(c => {
-    const status = c.status && c.status !== 'Active' ? ` <span class="em-status">(${esc(c.status)})</span>` : '';
-    html += `<div class="em-list-row">${esc(c.name)}${status}</div>`;
-  });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
   if (profile.visAddress !== false && profile.address) {
     html += `<div class="em-card"><div class="em-card-title">Home</div><div class="em-list-row">${esc(profile.address)}</div></div>`;
   }
   document.getElementById('em-body').innerHTML = html;
 }
 
-// ── DASHBOARD ──
+function renderEmergencyFromObject(em) {
+  em = em || {};
+  let html = '<a class="em-call" href="tel:911">📞 CALL 911</a>';
+  const contacts = em.contacts || em.emergency_contacts || [];
+  const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
+  html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + (contactTaps || '<div class="em-empty">None listed</div>') + '</div>';
+  const allergies = em.allergies || [];
+  html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
+  if (allergies.length) allergies.forEach(a => { html += `<div class="em-list-row"><strong>${esc(a.name || '')}</strong>${a.severity ? ' — ' + esc(a.severity) : ''}</div>`; });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const conditions = em.conditions || [];
+  html += '<div class="em-card"><div class="em-card-title">Conditions</div>';
+  if (conditions.length) conditions.forEach(c => {
+    const name = esc((c && c.name) || c || '');
+    const status = c && c.status && c.status !== 'Active' ? ` <span class="em-status">(${esc(c.status)})</span>` : '';
+    html += `<div class="em-list-row">${name}${status}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const medications = em.medications || [];
+  html += '<div class="em-card"><div class="em-card-title">Medications</div>';
+  if (medications.length) medications.forEach(m => { html += `<div class="em-list-row"><strong>${esc(m.name || '')}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`; });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  if (em.bloodType) html += `<div class="em-card"><div class="em-card-title">Blood Type</div><div class="em-info-value" style="color:var(--emergency);font-size:28px;font-weight:800">${esc(em.bloodType)}</div></div>`;
+  const who = em.name ? esc(em.name) : 'Patient';
+  const dnrStatus = em.dnr && em.dnr.status ? em.dnr.status : '';
+  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
+  if (em.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
+  if (dnrStatus) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnrStatus)}</div></div>`;
+  if (em.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
+  html += '</div></div>';
+  const objAlerts = (em.alerts || []).filter(a => !a || a.active !== false);
+  if (objAlerts.length) {
+    html += '<div class="em-card">';
+    objAlerts.forEach(a => {
+      const cls = a.severity === 'critical' ? 'critical' : 'important';
+      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text || '')}</span></div>`;
+    });
+    html += '</div>';
+  }
+  const care = em.care_team || em.careTeam || [];
+  const teamTaps = care.map(c => emTap(c.name || 'Care team', c.phone)).join('');
+  if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
+  if (em.dnr && em.dnr.notes) html += `<div class="em-card"><div class="em-card-title">Advance Directive</div><div class="em-list-row">${esc(em.dnr.notes)}</div></div>`;
+  html += '<div class="em-note">Emergency View — no login needed.</div>';
+  const body = document.getElementById('em-body');
+  if (body) body.innerHTML = html;
+  document.getElementById('emergency-overlay').classList.add('visible');
+}
+
 function renderDashboard() {
   const profile = gd('profile',{});
   const alerts = gd('alerts',[]);
@@ -5252,6 +5079,12 @@ function loadSettingsPage() {
   const s = getSettings();
   const statusEl = document.getElementById('sub-status-display');
   const btnWrap  = document.getElementById('btn-toggle-premium-wrap');
+  if (!statusEl) {
+    renderAcctSettings();
+    renderIdentitiesList();
+    renderAuditLog();
+    return;
+  }
   if (s.isPremium === true) {
     statusEl.textContent = '⭐ Premium — Owner Access (Permanent)';
     statusEl.style.color = 'var(--accent)';
@@ -5600,9 +5433,14 @@ function obGoStep(n) {
 
 function selectObTier(tier) {
   _obSelectedTier = tier;
-  ['guest','free','premium'].forEach(t => document.getElementById('tier-'+t).classList.remove('selected'));
-  document.getElementById('tier-'+tier).classList.add('selected');
-  document.getElementById('ob-next-2').disabled = false;
+  ['guest','free','premium'].forEach(t => {
+    const el = document.getElementById('tier-'+t);
+    if (el) el.classList.remove('selected');
+  });
+  const picked = document.getElementById('tier-'+tier);
+  if (picked) picked.classList.add('selected');
+  const next = document.getElementById('ob-next-2');
+  if (next) next.disabled = false;
 }
 
 function obFinish() {
@@ -5656,7 +5494,8 @@ window.addEventListener('DOMContentLoaded', async () => {
 
 // keyboard PIN entry
 document.addEventListener('keydown', e=>{
-  if(!document.getElementById('pin-modal').classList.contains('visible')) return;
+  const pinModal = document.getElementById('pin-modal');
+  if(!pinModal || !pinModal.classList.contains('visible')) return;
   if(e.key>='0' && e.key<='9') pinPress(e.key);
   else if(e.key==='Backspace') pinPress('del');
   else if(e.key==='Escape') pinSkip();
@@ -5924,58 +5763,6 @@ function readEmergencyCache(address) {
     const raw = localStorage.getItem(EM_CACHE_LS + (address||'').toLowerCase());
     return raw ? JSON.parse(raw) : null;
   } catch(e) { return null; }
-}
-
-function renderEmergencyFromObject(em) {
-  em = em || {};
-  let html = '<a class="em-call" href="tel:911">📞 CALL 911</a>';
-  const who = em.name ? esc(em.name) : 'Patient';
-  const dnrStatus = em.dnr && em.dnr.status ? em.dnr.status : '';
-  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
-  if (em.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(em.bloodType)}</div></div>`;
-  if (em.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
-  if (dnrStatus) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnrStatus)}</div></div>`;
-  if (em.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
-  html += '</div></div>';
-  const objAlerts = (em.alerts || []).filter(a => !a || a.active !== false);
-  if (objAlerts.length) {
-    html += '<div class="em-card">';
-    objAlerts.forEach(a => {
-      const cls = a.severity === 'critical' ? 'critical' : 'important';
-      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text || '')}</span></div>`;
-    });
-    html += '</div>';
-  }
-  const allergies = em.allergies || [];
-  html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
-  if (allergies.length) allergies.forEach(a => { html += `<div class="em-list-row"><strong>${esc(a.name || '')}</strong>${a.severity ? ' — ' + esc(a.severity) : ''}</div>`; });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
-  const medications = em.medications || [];
-  html += '<div class="em-card"><div class="em-card-title">Medications</div>';
-  if (medications.length) medications.forEach(m => { html += `<div class="em-list-row"><strong>${esc(m.name || '')}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`; });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
-  const contacts = em.contacts || em.emergency_contacts || [];
-  const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
-  if (contactTaps) html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + contactTaps + '</div>';
-  const care = em.care_team || em.careTeam || [];
-  const teamTaps = care.map(c => emTap(c.name || 'Care team', c.phone)).join('');
-  if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
-  const conditions = em.conditions || [];
-  html += '<div class="em-card"><div class="em-card-title">Conditions</div>';
-  if (conditions.length) conditions.forEach(c => {
-    const name = esc((c && c.name) || c || '');
-    const status = c && c.status && c.status !== 'Active' ? ` <span class="em-status">(${esc(c.status)})</span>` : '';
-    html += `<div class="em-list-row">${name}${status}</div>`;
-  });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
-  if (em.dnr && em.dnr.notes) html += `<div class="em-card"><div class="em-card-title">Advance Directive</div><div class="em-list-row">${esc(em.dnr.notes)}</div></div>`;
-  html += '<div class="em-note">Decrypted from the emergency code. No login required.</div>';
-  const body = document.getElementById('em-body');
-  if (body) body.innerHTML = html;
-  document.getElementById('emergency-overlay').classList.add('visible');
 }
 
 async function runParamedicEmergencyFlow(frag) {
@@ -6954,6 +6741,6 @@ function showToast(msg, duration) {
 
 
 
-<script src="demo.js?v=51"></script>
+<script src="demo.js?v=52"></script>
 </body>
 </html>
