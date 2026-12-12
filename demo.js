@@ -247,6 +247,37 @@
     return REASON_START.test(line);
   }
 
+  function sentenceKey(sentence) {
+    return String(sentence || '').toLowerCase().replace(/[.!?]+$/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function spaceAndDedupeSentences(text) {
+    const src = String(text || '').replace(/([.!?])(?=\p{L})/gu, '$1 ');
+    const seen = [];
+    const lines = src.split('\n').map(function (line) {
+      let current = line.trim();
+      if (!current) return '';
+      const compact = current.replace(/\s+/g, ' ');
+      const half = Math.floor(compact.length / 2);
+      if (half >= 8) {
+        const left = compact.slice(0, half).trim();
+        const right = compact.slice(half).trim();
+        if (sentenceKey(left) && sentenceKey(left) === sentenceKey(right)) current = left;
+      }
+      const kept = [];
+      current.split(/(?<=[.!?])\s+/).forEach(function (bit) {
+        const sentence = bit.trim();
+        if (!sentence) return;
+        const key = sentenceKey(sentence);
+        if (!key || seen.indexOf(key) !== -1) return;
+        seen.push(key);
+        kept.push(sentence);
+      });
+      return kept.join(' ');
+    });
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+  }
+
   function dropReasonAndDupes(raw) {
     let text = String(raw || '').trim();
     if (!text) return '';
@@ -273,7 +304,7 @@
       const para = part.trim();
       if (para && seen.indexOf(para) === -1) seen.push(para);
     });
-    return seen.join('\n\n').trim();
+    return spaceAndDedupeSentences(seen.join('\n\n'));
   }
 
   function cleanAnswer(text, feature) {
@@ -394,6 +425,7 @@
       if (next === raw) break;
       raw = next;
     }
+    raw = spaceAndDedupeSentences(raw);
     let lines = raw.split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
     while (lines.length && (only.test(lines[0]) || /^(?:sure|okay|ok|certainly|of course|absolutely)[,!.]?\s*$/i.test(lines[0]))) {
       lines.shift();
@@ -769,7 +801,7 @@
       premium.textContent = 'Not in the demo';
     }
     document.querySelectorAll('button').forEach(function (btn) {
-      if (btn.id === 'acct-header-btn') return;
+      if (btn.id === 'acct-header-btn' || btn.id === 'btn-clear-data' || btn.id === 'btn-erase-record') return;
       const go = btn.getAttribute('onclick') || '';
       if (go.indexOf('eraseBlockchainRecord') !== -1 || go.indexOf('openPaymentModal') !== -1 || go.indexOf('openAcctModal') !== -1 || go.indexOf('clearAllData') !== -1) {
         btn.disabled = true;
@@ -795,6 +827,8 @@
     bar.innerHTML = '<div class="card"><div class="card-title">Sample card tools</div>' +
       '<div class="demo-btns"><button class="btn btn-primary" onclick="demoBrief()">3-line brief</button>' +
       langButtons(CARD_LANGS, 'demoTranslate') + '</div>' +
+      '<details class="em-key"><summary>How the emergency key works</summary>' +
+      '<p>In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.</p></details>' +
       '<div id="demo-brief-out"></div><div id="demo-trans-out"></div></div>';
     body.appendChild(bar);
   }
@@ -813,6 +847,7 @@
     }
     if (label) label.textContent = 'Not in the demo';
     document.querySelectorAll('button').forEach(function (node) {
+      if (node.id === 'btn-clear-data' || node.id === 'btn-erase-record') return;
       const go = node.getAttribute('onclick') || '';
       if (go.indexOf('eraseBlockchainRecord') !== -1 || go.indexOf('openPaymentModal') !== -1 || go.indexOf('clearAllData') !== -1) {
         node.disabled = true;
@@ -902,7 +937,7 @@
       'settings-access-card', 'settings-audit-card', 'settings-sub-card', 'acct-header-btn',
       'med-upgrade-banner', 'lab-upgrade-banner', 'doc-upgrade-banner', 'q-upgrade-banner',
       'sj-upgrade-banner', 'ai-chat-premium-gate', 'btn-analyze-lab', 'btn-suggest-questions',
-      'btn-analyze-symptoms', 'sidebar-logout-area', 'btn-erase-record'].forEach(function (id) {
+      'btn-analyze-symptoms', 'sidebar-logout-area'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) el.remove();
     });
@@ -919,7 +954,7 @@
       backup.innerHTML = '<p>Encrypted Backup is a walkthrough of the original sample on this device. It does not keep a copy for other devices.</p>' +
         '<button class="btn btn-secondary" onclick="demoBackup(\'settings-backup-out\')">Run the walkthrough</button><div id="settings-backup-out"></div>';
     }
-    ['nav-family', 'btn-export-json', 'healthapps-import', 'healthapps-about'].forEach(function (id) {
+    ['nav-family', 'btn-export-json', 'btn-clear-data', 'btn-erase-record', 'healthapps-import', 'healthapps-about'].forEach(function (id) {
       const el = document.getElementById(id);
       if (el) el.style.display = 'none';
     });

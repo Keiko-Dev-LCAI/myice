@@ -86,12 +86,21 @@ LANGS = {
 # a696005-es, Amlodipina a692044-es, Furosemida a682858-es, Levotiroxina
 # a682461-es. Appendectomy is Apendicectomía from
 # medlineplus.gov/spanish/ency/article/002921.htm.
+# fluid retention (swelling) is retención de líquidos from MedlinePlus
+# ácido etacrínico a682857-es: edema (retención de líquidos).
+# nightly is por la noche from MedlinePlus simvastatina a692030-es:
+# "una vez al día por la noche".
 # fr: ANSM Base de données publique des médicaments. warfarine is the stem in
 # COUMADINE "warfarine sodique". ibuprofène and paracétamol are on CETAFEN.
 # atorvastatine and amlodipine are on CADUET. metformine is on METFORMINE
 # ZYDUS. furosémide is on FUROSEMIDE BIOGARAN. lévothyroxine is on LEVOTHYROX.
 # Appendectomy is Appendicectomie from the Health Information Translations
 # handout linked by MedlinePlus, Appendectomy_FR.pdf.
+# fluid retention (swelling) is rétention hydrosodée from the ANSM
+# furosémide RCP: "Le furosémide traite toutes les formes de rétention hydrosodée"
+# (https://agence-prd.ansm.sante.fr/php/ecodex/rcp/R0430069.htm).
+# nightly is le soir from the ANSM simvastatine RCP: "en une prise unique le soir"
+# (https://agence-prd.ansm.sante.fr/php/ecodex/rcp/R0445734.htm).
 # de: Gelbe Liste Wirkstoff titles Warfarin, Ibuprofen, Paracetamol,
 # Atorvastatin, Metformin, Amlodipin, Furosemid, Levothyroxin. Appendectomy is
 # Appendektomie, BfArM OPS 2026 code 5-470.
@@ -134,6 +143,8 @@ GLOSSARY = {
         "furosemide": "Furosemida",
         "levothyroxine": "Levotiroxina",
         "Appendectomy": "Apendicectomía",
+        "fluid retention (swelling)": "retención de líquidos",
+        "nightly": "por la noche",
     },
     "fr": {
         "Atrial fibrillation": "Fibrillation atriale",
@@ -153,6 +164,8 @@ GLOSSARY = {
         "furosemide": "furosémide",
         "levothyroxine": "lévothyroxine",
         "Appendectomy": "Appendicectomie",
+        "fluid retention (swelling)": "rétention hydrosodée",
+        "nightly": "le soir",
     },
     "de": {
         "Atrial fibrillation": "Vorhofflimmern",
@@ -515,7 +528,10 @@ def _prompt_for(feature, lang, question_id, doc_id):
             _patient_blurb()
             + f"\nTranslate the emergency card above into {language}. "
             "Keep every medication in the form Brand (generic): the original brand, then the glossary generic inside the parentheses. "
-            "Do not replace the brand with the generic. Keep doses and numbers unchanged. Translation only.",
+            "Do not replace the brand with the generic. Keep doses and numbers unchanged. "
+            "Write every frequency word in full. "
+            "Leave this line in English exactly: Code status: Full code. "
+            "Translation only.",
             lang,
             "translate",
         )
@@ -533,8 +549,9 @@ def _prompt_for(feature, lang, question_id, doc_id):
         return _with_rules(
             _patient_blurb()
             + "\nBackground only, for a pharmacist to review. "
-            "Name any medication pair in this list that is a known interaction. "
-            "Say what the pair is. Do not tell anyone to start or stop a medicine."
+            "Name the known interaction pair and the risk in one sentence, "
+            "for example: X and Y, which raises the risk of ... "
+            "No list and no repeats. Do not tell anyone to start or stop a medicine."
         )
     if feature == "document":
         text = DOC_TEXT.get(doc_id)
@@ -565,7 +582,9 @@ def _prompt_for(feature, lang, question_id, doc_id):
             + "Keep every medication and the allergy. "
             + "Write each medication as the original brand, the glossary generic in parentheses, then the dose. "
             + "Shape: Brand (glossary generic) 5 mg. "
-            + "Do not add a heading that lists the brands. Keep doses and numbers unchanged.\n"
+            + "Do not add a heading that lists the brands. Keep doses and numbers unchanged. "
+            + "Write every frequency word in full. "
+            + "Leave this line in English exactly: Code status: Full code.\n"
             + "End with this sentence in that language: AI translation: verify doses and names with the original.",
             lang,
             "doctor",

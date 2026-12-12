@@ -27,7 +27,7 @@
     {"id": "m4", "name": "Lipitor", "generic": "atorvastatin", "dose": "20 mg", "route": "oral", "freq": "nightly", "doctor": "Maya Chen", "purpose": "cholesterol", "emergencyVisible": true},
     {"id": "m5", "name": "Glucophage", "generic": "metformin", "dose": "500 mg", "route": "oral", "freq": "twice daily", "doctor": "Maya Chen", "purpose": "type 2 diabetes", "emergencyVisible": true},
     {"id": "m6", "name": "Norvasc", "generic": "amlodipine", "dose": "5 mg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "hypertension", "emergencyVisible": true},
-    {"id": "m7", "name": "Lasix", "generic": "furosemide", "dose": "20 mg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "fluid", "emergencyVisible": true},
+    {"id": "m7", "name": "Lasix", "generic": "furosemide", "dose": "20 mg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "fluid retention (swelling)", "emergencyVisible": true},
     {"id": "m8", "name": "Synthroid", "generic": "levothyroxine", "dose": "50 mcg", "route": "oral", "freq": "daily", "doctor": "Maya Chen", "purpose": "hypothyroidism", "emergencyVisible": true}
   ],
   "allergies": [

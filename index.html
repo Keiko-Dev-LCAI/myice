@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE: a Lightchain AIVM demo</title>
-<!-- v59 -->
+<!-- v60 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -473,8 +473,9 @@ body.ob-open{overflow:hidden}
 .em-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tap-phone{display:flex;align-items:center;min-height:48px;width:100%;box-sizing:border-box;padding:10px 12px;margin:6px 0 0;border-radius:10px;background:rgba(255,255,255,.07);color:#4ade80;font-weight:800;text-decoration:none;font-size:18px}
 .em-status{font-size:16px;opacity:.9}
-.em-key{margin:4px 12px 20px;color:rgba(255,255,255,.85);font-size:16px;line-height:1.45}
-.em-key summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.em-key{margin:10px 0 0;font-size:16px;line-height:1.45}
+.em-key summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700;color:var(--accent);text-decoration:underline}
+.em-key p{margin:8px 0 0;color:var(--text-secondary);text-decoration:none}
 .em-note{font-size:16px;color:rgba(255,255,255,.7);margin:8px 0 12px}
 .btn-emergency-header .emerg-short{display:none}
 #section-dashboard .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -827,10 +828,6 @@ body.ob-open{overflow:hidden}
   <div class="em-body" id="em-body">
     <!-- Rendered by JS -->
   </div>
-  <details class="em-key">
-    <summary>How the emergency key works</summary>
-    <p>In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.</p>
-  </details>
 </div>
 
 <!-- ═══════════════════ SIDEBAR BACKDROP (mobile) ═══════════════════ -->
@@ -2131,7 +2128,7 @@ body.ob-open{overflow:hidden}
     <div class="card-title">💾 Data</div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
       <button class="btn btn-secondary" id="btn-export-json" onclick="exportData()">⬇️ Export All Data (JSON)</button>
-      <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
+      <button class="btn btn-danger" id="btn-clear-data" onclick="clearAllData()">🗑️ Clear All Data</button>
       <button class="btn btn-danger" id="btn-erase-record" onclick="eraseBlockchainRecord()">🧹 Erase my blockchain record</button>
       <button class="btn btn-secondary" id="btn-demo-reset" onclick="location.reload()">Reset demo</button>
     </div>
@@ -6744,6 +6741,6 @@ function showToast(msg, duration) {
 
 
 
-<script src="demo.js?v=57"></script>
+<script src="demo.js?v=58"></script>
 </body>
 </html>
