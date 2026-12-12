@@ -9,6 +9,7 @@ import json
 import math
 import os
 import queue
+import re
 import threading
 import time
 from collections import defaultdict
@@ -79,6 +80,16 @@ _ip_day = defaultdict(list)
 
 def _client_ip_fallback():
     return request.remote_addr or ""
+
+
+def _log_fail(feature, prompt, exc):
+    detail = re.sub(r"0x[0-9a-fA-F]{6,}", "0x…", str(exc))
+    detail = re.sub(r"Bearer\s+\S+", "Bearer …", detail)
+    print(
+        f"  [demo] failed feature={feature} chars={len(prompt or '')} "
+        f"{type(exc).__name__}: {detail[:300]}",
+        flush=True,
+    )
 
 
 def _short_addr(addr):
@@ -379,6 +390,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             _release()
             return jsonify(body)
         except Exception as exc:
+            _log_fail(feature, prompt, exc)
             raw = getattr(exc, "demo_receipt", None)
             receipt = _public_receipt(raw) if raw else None
             if receipt and receipt.get("jobId"):
@@ -416,6 +428,7 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
                     body = _remember(key, answer, receipt)
                     events.put(("result", body))
             except Exception as exc:
+                _log_fail(feature, prompt, exc)
                 raw = getattr(exc, "demo_receipt", None)
                 receipt = _public_receipt(raw) if raw else None
                 if receipt and receipt.get("jobId"):
