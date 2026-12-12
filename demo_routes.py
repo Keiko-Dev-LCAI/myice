@@ -71,6 +71,43 @@ LANGS = {
 # and MedlinePlus Italian has vaccine sheets only.
 # th: Mahidol nursing text for atrial fibrillation, and the Thai code list at
 # hwd.nmd.go.th for type 2 diabetes. WHO ICD-11 has no Thai for this release.
+# Drug names and Appendectomy use the same rule. A term is here only when a
+# fetched page showed that spelling. Hindi and Thai have no new terms: no
+# national medicines page was fetched, and the Hindi appendectomy handout
+# title did not extract as one clean line.
+# es: NLM MedlinePlus en español titles. Warfarina a682277-es, Ibuprofeno
+# a682159-es, Acetaminofeno a681004-es, Atorvastatina a600045-es, Metformina
+# a696005-es, Amlodipina a692044-es, Furosemida a682858-es, Levotiroxina
+# a682461-es. Appendectomy is Apendicectomía from
+# medlineplus.gov/spanish/ency/article/002921.htm.
+# fr: ANSM Base de données publique des médicaments. warfarine is the stem in
+# COUMADINE "warfarine sodique". ibuprofène and paracétamol are on CETAFEN.
+# atorvastatine and amlodipine are on CADUET. metformine is on METFORMINE
+# ZYDUS. furosémide is on FUROSEMIDE BIOGARAN. lévothyroxine is on LEVOTHYROX.
+# Appendectomy is Appendicectomie from the Health Information Translations
+# handout linked by MedlinePlus, Appendectomy_FR.pdf.
+# de: Gelbe Liste Wirkstoff titles Warfarin, Ibuprofen, Paracetamol,
+# Atorvastatin, Metformin, Amlodipin, Furosemid, Levothyroxin. Appendectomy is
+# Appendektomie, BfArM OPS 2026 code 5-470.
+# it: AIFA wording. warfarin and paracetamolo are in AIFA RCP text. ibuprofene,
+# metformina, levotiroxina, furosemide, and amlodipina are in the AIFA OsMed
+# 2025 appendix. atorvastatina is in AIFA Nota 13. No Italian appendectomy
+# page was fetched, so that term is left out.
+# pt: INFARMED Prontuário headings Varfarina, Ibuprofeno, Paracetamol,
+# Atorvastatina, Metformina, Amlodipina, and Furosemida. levotiroxina is the
+# substance named in the INFARMED circular on medicines containing
+# levotiroxina; the salt monograph is Levotiroxina sódica. No Portuguese
+# appendectomy page was fetched, so that term is left out.
+# zh: only Appendectomy, 阑尾切除术, from the MedlinePlus-linked handout
+# Appendectomy-CHS.pdf. No Chinese medicines-agency page for these eight names
+# was fetched.
+# ja: Japanese Pharmacopoeia index published by MHLW. The stem is the spelling
+# inside the monograph title: ワルファリンカリウム, イブプロフェン,
+# アセトアミノフェン, アトルバスタチンカルシウム, メトホルミン塩酸塩,
+# アムロジピンベシル酸塩, フロセミド, レボチロキシンナトリウム.
+# Appendectomy is 盲腸炎手術 from Appendectomy_JPN.pdf.
+# ar: only Appendectomy, استئصال الزائدة الدودية, from Appendectomy_ARA.pdf.
+# No Arabic medicines-agency page for these eight names was fetched.
 GLOSSARY = {
     "es": {
         "Atrial fibrillation": "Fibrilación auricular",
@@ -81,6 +118,15 @@ GLOSSARY = {
         "Penicillin": "Penicilinas",
         "rash": "Erupción cutánea",
         "severe": "Grave",
+        "warfarin": "Warfarina",
+        "ibuprofen": "Ibuprofeno",
+        "acetaminophen": "Acetaminofeno",
+        "atorvastatin": "Atorvastatina",
+        "metformin": "Metformina",
+        "amlodipine": "Amlodipina",
+        "furosemide": "Furosemida",
+        "levothyroxine": "Levotiroxina",
+        "Appendectomy": "Apendicectomía",
     },
     "fr": {
         "Atrial fibrillation": "Fibrillation atriale",
@@ -91,6 +137,15 @@ GLOSSARY = {
         "Penicillin": "Pénicillines",
         "rash": "Éruption cutanée",
         "severe": "Sévère",
+        "warfarin": "warfarine",
+        "ibuprofen": "ibuprofène",
+        "acetaminophen": "paracétamol",
+        "atorvastatin": "atorvastatine",
+        "metformin": "metformine",
+        "amlodipine": "amlodipine",
+        "furosemide": "furosémide",
+        "levothyroxine": "lévothyroxine",
+        "Appendectomy": "Appendicectomie",
     },
     "de": {
         "Atrial fibrillation": "Vorhofflimmern",
@@ -101,12 +156,29 @@ GLOSSARY = {
         "Penicillin": "Penizilline",
         "rash": "Ausschlag",
         "severe": "Schwergradig",
+        "warfarin": "Warfarin",
+        "ibuprofen": "Ibuprofen",
+        "acetaminophen": "Paracetamol",
+        "atorvastatin": "Atorvastatin",
+        "metformin": "Metformin",
+        "amlodipine": "Amlodipin",
+        "furosemide": "Furosemid",
+        "levothyroxine": "Levothyroxin",
+        "Appendectomy": "Appendektomie",
     },
     "it": {
         "Atrial fibrillation": "fibrillazione atriale",
         "Type 2 diabetes": "diabete mellito di tipo 2",
         "Hypertension": "ipertensione arteriosa",
         "Hypothyroidism": "ipotiroidismo",
+        "warfarin": "warfarin",
+        "ibuprofen": "ibuprofene",
+        "acetaminophen": "paracetamolo",
+        "atorvastatin": "atorvastatina",
+        "metformin": "metformina",
+        "amlodipine": "amlodipina",
+        "furosemide": "furosemide",
+        "levothyroxine": "levotiroxina",
     },
     "pt": {
         "Atrial fibrillation": "Fibrilação atrial",
@@ -117,6 +189,14 @@ GLOSSARY = {
         "Penicillin": "Penicilinas",
         "rash": "Erupção cutânea",
         "severe": "Grave",
+        "warfarin": "Varfarina",
+        "ibuprofen": "Ibuprofeno",
+        "acetaminophen": "Paracetamol",
+        "atorvastatin": "Atorvastatina",
+        "metformin": "Metformina",
+        "amlodipine": "Amlodipina",
+        "furosemide": "Furosemida",
+        "levothyroxine": "levotiroxina",
     },
     "zh": {
         "Atrial fibrillation": "心房颤动",
@@ -127,6 +207,7 @@ GLOSSARY = {
         "Penicillin": "青霉素",
         "rash": "皮疹",
         "severe": "重度",
+        "Appendectomy": "阑尾切除术",
     },
     "ja": {
         "Atrial fibrillation": "心房細動",
@@ -137,6 +218,15 @@ GLOSSARY = {
         "Penicillin": "ペニシリン",
         "rash": "発疹",
         "severe": "重度",
+        "warfarin": "ワルファリン",
+        "ibuprofen": "イブプロフェン",
+        "acetaminophen": "アセトアミノフェン",
+        "atorvastatin": "アトルバスタチン",
+        "metformin": "メトホルミン",
+        "amlodipine": "アムロジピン",
+        "furosemide": "フロセミド",
+        "levothyroxine": "レボチロキシン",
+        "Appendectomy": "盲腸炎手術",
     },
     "ar": {
         "Atrial fibrillation": "رجفان أذيني",
@@ -147,6 +237,7 @@ GLOSSARY = {
         "Penicillin": "مركبات بِنيسيلين",
         "rash": "طفح",
         "severe": "شديد",
+        "Appendectomy": "استئصال الزائدة الدودية",
     },
     "hi": {
         "Atrial fibrillation": "एट्रियल फिब्रिलेशन",
@@ -162,20 +253,29 @@ GLOSSARY = {
     },
 }
 _ANSWER_ONLY = "Answer only. No reasoning, no headings, no markdown."
+# The emergency card does not mention surgery, so this term is doctor-only.
+_DOCTOR_ONLY = {"Appendectomy"}
+
+
+def _terms_for(lang, feature):
+    row = GLOSSARY.get(lang or "")
+    if not row or feature not in ("translate", "doctor"):
+        return None
+    if feature == "doctor":
+        return row
+    return {en: term for en, term in row.items() if en not in _DOCTOR_ONLY}
 
 
 def _glossary_payload(feature, lang):
-    if feature not in ("translate", "doctor"):
-        return None
-    row = GLOSSARY.get(lang)
+    row = _terms_for(lang, feature)
     if not row:
         return None
     return [{"en": en, "term": term} for en, term in row.items()]
 
 
-def _with_rules(text, lang=None):
+def _with_rules(text, lang=None, feature=None):
     parts = [text]
-    row = GLOSSARY.get(lang or "")
+    row = _terms_for(lang, feature)
     if row:
         bits = "; ".join(f"{en} = {term}" for en, term in row.items())
         parts.append("Use these exact terms: " + bits + ".")
@@ -403,8 +503,10 @@ def _prompt_for(feature, lang, question_id, doc_id):
         return _with_rules(
             _patient_blurb()
             + f"\nTranslate the emergency card above into {language}. "
-            "Keep drug names, doses, and numbers unchanged. Translation only.",
+            "Keep the brand names, doses, and numbers unchanged. "
+            "In each medication parenthesis, use the glossary generic. Translation only.",
             lang,
+            "translate",
         )
     if feature == "brief":
         return _with_rules(
@@ -447,9 +549,11 @@ def _prompt_for(feature, lang, question_id, doc_id):
             + "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient. "
             + f"Brand names in this record: {brands}.\n"
             + f"PART 2: translate the patient summary only, from the name through the vaccinations, into {language}. "
-            + "Do not include a list of brand names. Keep doses and numbers unchanged.\n"
+            + "Do not include a list of brand names. Keep doses and numbers unchanged. "
+            + "In each medication parenthesis, keep the brand and use the glossary generic.\n"
             + "End with this sentence in that language: AI translation: verify doses and names with the original.",
             lang,
+            "doctor",
         )
     return None
 
