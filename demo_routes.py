@@ -503,8 +503,8 @@ def _prompt_for(feature, lang, question_id, doc_id):
         return _with_rules(
             _patient_blurb()
             + f"\nTranslate the emergency card above into {language}. "
-            "Keep the brand names, doses, and numbers unchanged. "
-            "In each medication parenthesis, use the glossary generic. Translation only.",
+            "Keep every medication in the form Brand (generic): the original brand, then the glossary generic inside the parentheses. "
+            "Do not replace the brand with the generic. Keep doses and numbers unchanged. Translation only.",
             lang,
             "translate",
         )
@@ -548,9 +548,11 @@ def _prompt_for(feature, lang, question_id, doc_id):
             + "\nReply in two parts.\n"
             + "PART 1: one line per brand, exactly `Brand = generic` using the active ingredient. "
             + f"Brand names in this record: {brands}.\n"
-            + f"PART 2: translate the patient summary only, from the name through the vaccinations, into {language}. "
-            + "Do not include a list of brand names. Keep doses and numbers unchanged. "
-            + "In each medication parenthesis, keep the brand and use the glossary generic.\n"
+            + f"PART 2: translate the whole patient summary, from the name through the vaccinations, into {language}. "
+            + "Keep every medication and the allergy. "
+            + "Write each medication as the original brand, the glossary generic in parentheses, then the dose. "
+            + "Shape: Brand (glossary generic) 5 mg. "
+            + "Do not add a heading that lists the brands. Keep doses and numbers unchanged.\n"
             + "End with this sentence in that language: AI translation: verify doses and names with the original.",
             lang,
             "doctor",
