@@ -499,7 +499,7 @@
       '<div class="card"><div class="card-title">3. Seal the session key (ECDH)</div><pre class="demo-code">session_key = secrets.token_bytes(32)\nenc_worker = _ecdh_wrap(session_key, _decode_pubkey(draw["workerEncryptionKey"]))\nopened = api_json("POST", f"/api/sessions/sortition/{req_id}/keys",\n                  json_body={"encWorkerKey": enc_worker_hex,\n                             "encDisputerKey": enc_disputer_hex})</pre></div>' +
       '<div class="card"><div class="card-title">4. Submit the encrypted prompt</div><pre class="demo-code">submitted = api_json("POST", f"/api/sessions/{session_id}/messages",\n                     json_body={"blobHash": blob_hash})\njob_id = submitted.get("jobId")</pre></div>' +
       '<div class="card"><div class="card-title">5–7. Ack, decrypt, receipt</div><pre class="demo-code"># Job state 1 is acknowledged. The relay decrypts chunks with the session key.\n# If the relay drops, _chain_answer reads the JobCompleted blob.\nchain_text = self._chain_answer(job_id, session_key, from_block)</pre>' +
-      '<p><a href="https://docs.lightchain.ai/" target="_blank" rel="noopener">Lightchain docs</a> · <a href="https://orcaappbuilder.win/" target="_blank" rel="noopener">OrcaAppBuilder</a></p></div></div>'
+      '<div><a class="tap-row" href="https://docs.lightchain.ai/" target="_blank" rel="noopener">Lightchain docs</a><a class="tap-row" href="https://orcaappbuilder.win/" target="_blank" rel="noopener">OrcaAppBuilder</a></div></div></div>'
     );
 
     const nav = document.querySelector('.sidebar-scroll');
@@ -527,11 +527,11 @@
 
     const em = document.getElementById('emergency-overlay');
     if (em && !em.querySelector('.demo-banner')) {
-      em.insertAdjacentHTML('afterbegin', '<div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>');
+      em.insertAdjacentHTML('afterbegin', '<div class="demo-banner"><span class="demo-banner-full">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</span><span class="demo-banner-short">🧪 DEMO: fictional data. Don&#39;t enter real medical info.</span></div>');
     }
     const ob = document.querySelector('#onboarding-overlay .ob-header');
     if (ob && !ob.querySelector('.demo-banner')) {
-      ob.insertAdjacentHTML('afterbegin', '<div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>');
+      ob.insertAdjacentHTML('afterbegin', '<div class="demo-banner"><span class="demo-banner-full">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</span><span class="demo-banner-short">🧪 DEMO: fictional data. Don&#39;t enter real medical info.</span></div>');
     }
 
     const docs = document.getElementById('section-documents');
@@ -609,7 +609,7 @@
       '<div class="demo-btns"><button class="btn btn-primary" onclick="demoBrief()">3-line brief</button>' +
       langButtons(CARD_LANGS, 'demoTranslate') + '</div>' +
       '<div id="demo-brief-out"></div><div id="demo-trans-out"></div></div>';
-    body.insertBefore(bar, body.firstChild);
+    body.appendChild(bar);
   }
 
   window.demoNotAvailable = function () {

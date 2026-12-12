@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v49 -->
+<!-- v50 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -30,9 +30,6 @@
 <meta name="twitter:title" content="MyICE — Personal Health Vault &amp; Emergency Medical ID">
 <meta name="twitter:description" content="Free emergency medical ID a responder can scan. Built on Lightchain AI.">
 <meta name="twitter:image" content="https://myice.win/og-image.png">
-<script src="ethers-6.7.0.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js" integrity="sha384-DhxhYObIMeMNGyAG7iK11OHzBIKyEIeRL0ad1iFPAOwZB8iirUlTT0O/WJJUk8+o" crossorigin="anonymous"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <style>
 :root {
   --on-accent: #ffffff;
@@ -120,8 +117,8 @@ a{color:inherit;text-decoration:none}
 .form-row{display:flex;gap:12px;margin-bottom:12px;flex-wrap:wrap}
 .form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px}
 .form-group label{font-size:24px;font-weight:600;color:var(--text-secondary)}
-.input,.select,.textarea{background:var(--bg-primary);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:32px;padding:11px 14px;transition:border-color 0.12s;width:100%;font-family:inherit}
-.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,75,255,0.1)}
+.input,.select,.textarea,.form-input{background:var(--bg-primary);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:32px;padding:11px 14px;transition:border-color 0.12s;width:100%;font-family:inherit}
+.input:focus,.select:focus,.textarea:focus,.form-input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,75,255,0.1)}
 /* Fix browser autofill overriding dark theme */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,
 textarea:-webkit-autofill,select:-webkit-autofill{
@@ -279,7 +276,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 .profile-switcher-btn:hover{color:var(--text-primary);border-color:var(--accent)}
 
 /* ── MOBILE ── */
-@media(max-width:768px){
+@media(max-width:1023px),(max-height:499px){
   .btn-hamburger{display:flex}
   .sidebar{position:fixed;left:0;top:var(--header-height);height:calc(100vh - var(--header-height));z-index:200;transform:translateX(-100%)}
   .sidebar.open{transform:translateX(0);box-shadow:4px 0 20px rgba(0,0,0,0.5)}
@@ -354,6 +351,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 @media(max-width:480px){
   .stat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .em-info-grid{grid-template-columns:1fr}
+  .em-facts{grid-template-columns:1fr 1fr}
 }
 
 /* ── ONBOARDING OVERLAY ── */
@@ -393,7 +391,7 @@ body.ob-open{overflow:hidden}
 .ob-dot.done{background:var(--accent)}
 
 /* ── ONBOARDING MOBILE ── */
-@media(max-width:768px){
+@media(max-width:1023px),(max-height:499px){
   .ob-header{padding:20px 18px 16px}
   .ob-header h2{font-size:22px}
   .ob-header p{font-size:16px}
@@ -456,7 +454,7 @@ body.ob-open{overflow:hidden}
 @media(max-width:1200px){
   .vitals-entry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
-@media(max-width:768px){
+@media(max-width:1023px),(max-height:499px){
   .vitals-charts,.em-grid,.vitals-entry-grid{grid-template-columns:minmax(0,1fr)}
   #section-start-here,#section-help,#section-terms{column-count:1}
 }
@@ -468,7 +466,15 @@ body.ob-open{overflow:hidden}
   .keiko-android-install p { margin-top:6px; font-size:12px; opacity:0.65; }
 </style>
 <style>
-.demo-banner{background:linear-gradient(90deg,#5B4BFF,#DD00AC);color:#fff;font-size:13px;line-height:1.25;padding:4px 12px;text-align:center;font-weight:700}
+.demo-banner{background:linear-gradient(90deg,#5B4BFF,#DD00AC);color:#fff;font-size:13px;line-height:1.25;padding:4px 12px;text-align:center;font-weight:700;max-width:100%}
+.demo-banner-short{display:none}
+.em-call{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:var(--emergency);color:#fff;border-radius:12px;padding:14px 16px;margin:0 0 10px;text-decoration:none;font-size:26px;font-weight:900;min-height:56px}
+.em-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tap-phone{display:flex;align-items:center;min-height:48px;width:100%;box-sizing:border-box;padding:10px 12px;margin:6px 0 0;border-radius:10px;background:rgba(255,255,255,.07);color:#4ade80;font-weight:800;text-decoration:none;font-size:18px}
+.em-status{font-size:15px;opacity:.9}
+.em-key{margin:4px 12px 20px;color:rgba(255,255,255,.85);font-size:15px;line-height:1.45}
+.em-key summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.em-note{font-size:14px;color:rgba(255,255,255,.7);margin:8px 0 12px}
 .btn-emergency-header .emerg-short{display:none}
 #section-dashboard .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 #demo-flow{background:#14152C;border:1px solid rgba(91,75,255,.45);border-radius:12px;padding:12px;margin:0 0 12px}
@@ -476,11 +482,11 @@ body.ob-open{overflow:hidden}
 #demo-flow li{padding:4px 8px;border-radius:8px;color:#CCCEEF;font-size:14px}
 #demo-flow li.on{background:rgba(91,75,255,.25);color:#fff;font-weight:700}
 #demo-flow p{font-size:13px;line-height:1.4;color:#CCCEEF;margin:8px 0 0}
-.demo-flow-title{font-weight:800;color:#fff;background:none;border:0;padding:0;text-align:left;width:100%;cursor:pointer;font-size:inherit;font-family:inherit}
+.demo-flow-title{font-weight:800;color:#fff;background:none;border:0;padding:0 4px;text-align:left;width:100%;cursor:pointer;font-size:inherit;font-family:inherit;min-height:44px;display:flex;align-items:center}
 .demo-receipt{margin-top:8px;padding:8px 10px;border:1px solid rgba(91,75,255,.45);border-radius:10px;font-size:14px;line-height:1.45}
 .demo-receipt span{color:#CCCEEF;display:inline-block;min-width:88px}
 .demo-cache{color:#DD00AC;font-weight:700}
-.demo-code{white-space:pre-wrap;background:#14152C;border-radius:8px;padding:10px;font-size:13px;overflow:auto}
+.demo-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#14152C;border-radius:8px;padding:10px;font-size:13px;overflow:auto;max-width:100%}
 .demo-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .demo-answer-text{white-space:pre-wrap;margin-top:8px}
 .demo-error{color:#E63946;font-weight:700}
@@ -492,7 +498,7 @@ body.ob-open{overflow:hidden}
 .demo-generic{color:#5B4BFF;font-weight:700}
 #demo-tour{display:none;position:fixed;left:12px;right:12px;bottom:12px;z-index:1100;gap:10px;align-items:center;background:#14152C;border:1px solid #5B4BFF;border-radius:12px;padding:10px 12px}
 .demo-tour-text{flex:1;font-size:15px;line-height:1.35}
-@media(min-width:1100px){
+@media(min-width:1100px) and (min-height:500px){
   #demo-flow{position:fixed;top:96px;right:10px;width:270px;max-height:calc(100vh - 112px);overflow:auto;z-index:30;margin:0}
   .main-content{padding-right:292px}
 }
@@ -500,15 +506,40 @@ body.ob-open{overflow:hidden}
   #demo-flow ol,#demo-flow p{display:none}
   #demo-flow.open ol,#demo-flow.open p,#demo-flow.running ol,#demo-flow.running p{display:block}
 }
-@media(max-width:768px){
+@media(max-width:1023px),(max-height:499px){
   .btn-emergency-header .emerg-label{display:none}
   .btn-emergency-header .emerg-short{display:inline}
+  .btn-emergency-header{min-height:44px}
   #section-dashboard .stat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .demo-compare,.demo-doctor-grid{grid-template-columns:minmax(0,1fr)}
-  .main-content{padding-right:14px}
-}
-@media(max-width:600px){
+  .main-content{padding-right:14px;min-width:0}
   #acct-header-btn{display:none !important}
+  .demo-banner-full{display:none}
+  .demo-banner-short{display:inline}
+  .demo-banner{font-size:clamp(11px,2.85vw,13px);padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn,.time-btn{min-height:44px}
+  .btn{white-space:normal;max-width:100%;height:auto}
+  .btn-hamburger{min-width:44px;min-height:44px;align-items:center;justify-content:center}
+  .btn-icon{min-width:44px;min-height:44px}
+  .btn-icon.danger{margin-left:8px}
+  .demo-btns{max-width:100%;min-width:0}
+  .demo-btns .btn{height:auto}
+  input,select,textarea{font-size:16px}
+  .input,.select,.textarea,.form-input{font-size:22px}
+  input[type=range]{min-height:44px;font-size:16px}
+  .tap-row,.sidebar-kit a{display:flex;align-items:center;min-height:44px}
+  .tabs{flex-wrap:wrap;max-width:100%}
+  .tab{white-space:normal}
+  .card,.section,.chart-card{max-width:100%;min-width:0}
+  .em-card{padding:10px 12px;margin-bottom:8px}
+  .em-body{padding:10px 12px}
+  .em-header{padding:8px 12px}
+  .em-header-title{font-size:22px;white-space:nowrap}
+  .em-close-btn{min-width:44px;min-height:44px;padding:8px 12px}
+  .em-list-row{padding:6px 10px;margin-bottom:4px}
+  .ob-check-row input[type=checkbox]{width:44px;height:44px}
+  .privacy-toggle{min-height:44px;padding:8px 12px}
+  #section-ai-chat button{min-height:44px}
 }
 @media print {
   #demo-banner,#demo-flow,#demo-tour,.sidebar,.app-header,#onboarding-overlay,#emergency-overlay{display:none !important}
@@ -524,7 +555,7 @@ body.ob-open{overflow:hidden}
 <div id="onboarding-overlay">
   <div class="ob-dialog">
     <div class="ob-header">
-      <div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>
+      <div class="demo-banner"><span class="demo-banner-full">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</span><span class="demo-banner-short">🧪 DEMO: fictional data. Don&#39;t enter real medical info.</span></div>
       <h2>⚕️ Welcome to MyICE</h2>
       <p>Personal Health Vault &amp; Emergency Medical ID &nbsp;·&nbsp; Built on Lightchain</p>
     </div>
@@ -831,20 +862,18 @@ body.ob-open{overflow:hidden}
 
 <!-- ═══════════════════ EMERGENCY OVERLAY ═══════════════════ -->
 <div id="emergency-overlay">
-  <div class="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>
+  <div class="demo-banner"><span class="demo-banner-full">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</span><span class="demo-banner-short">🧪 DEMO: fictional data. Don&#39;t enter real medical info.</span></div>
   <div class="em-header">
-    <div>
-      <div class="em-header-title">🚨 IN CASE OF EMERGENCY <span style="font-size:15px;font-weight:500">⚕️</span></div>
-      <span class="em-header-sub">Show this screen to first responders • Read only</span>
-    </div>
-    <button class="em-close-btn" onclick="hideEmergency()">✕ Close</button>
-  </div>
-  <div style="background:rgba(0,0,0,0.35);padding:8px 16px;font-size:13px;line-height:1.4;color:rgba(255,255,255,0.85);border-bottom:1px solid rgba(255,255,255,0.12)">
-The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
+    <div class="em-header-title">🚨 EMERGENCY</div>
+    <button class="em-close-btn" onclick="hideEmergency()" aria-label="Close">✕</button>
   </div>
   <div class="em-body" id="em-body">
     <!-- Rendered by JS -->
   </div>
+  <details class="em-key">
+    <summary>How the emergency key works</summary>
+    <p>The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.</p>
+  </details>
 </div>
 
 <!-- ═══════════════════ SIDEBAR BACKDROP (mobile) ═══════════════════ -->
@@ -852,7 +881,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
 
 <!-- ═══════════════════ APP SHELL ═══════════════════ -->
 <div class="app-shell">
-  <div class="demo-banner" id="demo-banner">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</div>
+  <div class="demo-banner" id="demo-banner"><span class="demo-banner-full">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</span><span class="demo-banner-short">🧪 DEMO: fictional data. Don&#39;t enter real medical info.</span></div>
   <div id="vault-status-banner"></div>
   <header class="app-header">
     <div class="header-left">
@@ -984,13 +1013,13 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
       </div>
       <div style="height:12px"></div>
       <div id="sidebar-logout-area"></div>
-      </div>
       <div class="sidebar-kit">
         <a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener">𝕏 @KeikoDevLCAI</a>
         <a href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a>
         <a href="https://bridge.lightchain.ai/" target="_blank" rel="noopener">Get LCAI ↗</a>
         <a href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" rel="noopener">🐬 Other Orca dApps →</a>
         <a href="#" onclick="navTo('terms');return false;">Demo terms</a>
+      </div>
       </div>
     </nav>
 
@@ -2268,8 +2297,8 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
 <div class="section-title"><span class="title-icon">⚙️</span> Settings</div>
       <div class="card" id="settings-x-contact" style="margin:0 0 16px;padding:16px;border:1px solid var(--border);border-radius:12px">
         <div style="font-weight:700;margin-bottom:6px">Contact</div>
-        <a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">𝕏 @KeikoDevLCAI</a>
-        <div style="font-size:16px;color:var(--text-secondary);margin-top:6px">Questions or feedback. <a href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a></div>
+        <a class="tap-row" href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">𝕏 @KeikoDevLCAI</a>
+        <div style="font-size:16px;color:var(--text-secondary);margin-top:6px">Questions or feedback. <a class="tap-row" href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a></div>
       </div>
 
   <!-- ── CLOUD SYNC (top) ── -->
@@ -2493,7 +2522,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
       <br>
       <p>To subscribe, go to <strong>Settings</strong> and tap <strong>Upgrade to Premium</strong>. You will be prompted to send the current monthly amount in LCAI to activate your subscription.</p>
       <br>
-      <p>LCAI can be bought on <a href="https://app.uniswap.org/explore/tokens/ethereum/0x9ca8530ca349c966fe9ef903df17a75b8a778927" target="_blank" style="color:var(--accent)">Uniswap</a> (Ethereum). Then bridge it to Lightchain mainnet at <a href="https://bridge.lightchain.ai" target="_blank" style="color:var(--accent)">bridge.lightchain.ai</a>.</p>
+      <p>Bridge LCAI to Lightchain mainnet at <a class="tap-row" href="https://bridge.lightchain.ai" target="_blank" rel="noopener" style="color:var(--accent)">bridge.lightchain.ai</a>.</p>
     </div>
   </div>
 
@@ -2532,7 +2561,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
   <div class="card">
     <div class="card-title">Who do I contact for support?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>MyICE is built by the OrcaPod team on the Lightchain AI network. For support questions, please visit the <a href="https://discord.gg/lightchain" target="_blank" style="color:var(--accent)">Lightchain Discord</a> and ask in the community channel.</p>
+      <p>MyICE is built by the OrcaPod team on the Lightchain AI network. For support questions, please visit the <a class="tap-row" href="https://discord.gg/lightchain" target="_blank" rel="noopener" style="color:var(--accent)">Lightchain Discord</a> and ask in the community channel.</p>
       <br>
       <p>Please read the <strong>Terms &amp; Disclaimers</strong> section for important information about the limits of this service.</p>
     </div>
@@ -2559,7 +2588,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
   <!-- OrcaPod — shown only on Help page -->
   <!-- ── ORCA POD LINK ── -->
 <div style="text-align:center;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.07);">
-  <a href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" style="color:#CCCEEF;font-size:13px;text-decoration:none;font-weight:600;letter-spacing:.02em;">🐬 Other Orca dApps →</a>
+  <a class="tap-row" href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" rel="noopener" style="color:#CCCEEF;font-size:13px;text-decoration:none;font-weight:600;letter-spacing:.02em;">🐬 Other Orca dApps →</a>
 </div>
 </div>
 
@@ -2634,6 +2663,7 @@ async function myiceRecordHeaders(payloadText) {
   if (!_sessionSeedHex || !_sessionAddr) {
     throw new Error('Log in with your password to sync. Fingerprint login keeps this device unlocked, and cloud backup needs the password.');
   }
+  try { await ensureEthers(); } catch (e) {}
   if (!window.ethers || !window.ethers.Wallet) throw new Error('Signing library failed to load. Refresh and try again.');
   const ts = Math.floor(Date.now() / 1000);
   const addr = _sessionAddr.toLowerCase();
@@ -3953,102 +3983,67 @@ function hideEmergency() {
   document.getElementById('emergency-overlay').classList.remove('visible');
 }
 
+function emTap(name, phone) {
+  if (!phone) return '';
+  return `<a class="tap-phone" href="tel:${esc(phone)}">📞 ${esc(name)} · ${esc(phone)}</a>`;
+}
 function renderEmergencyView() {
   const profile = gd('profile', {});
-  const alerts = gd('alerts',[]);
-  const conditions = gd('conditions',[]);
-  const medications = gd('medications',[]);
-  const allergies = gd('allergies',[]);
-  const contacts = gd('emergency_contacts',[]);
-  const careTeam = gd('care_team',[]);
-
-  let html = '';
-
-  // ── EMERGENCY CALL BUTTONS (top of screen — for the user in crisis) ──
-  html += `<div style="margin-bottom:20px">
-    <a href="tel:911" style="
-      display:flex;align-items:center;justify-content:center;gap:14px;
-      background:var(--emergency);color:#fff;
-      border-radius:14px;padding:18px 20px;margin-bottom:12px;
-      text-decoration:none;font-size:28px;font-weight:900;letter-spacing:0.5px;
-      box-shadow:0 4px 20px rgba(230,57,70,0.5);
-    ">📞 CALL 911</a>`;
-  if(contacts.length) {
-    html += `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">`;
-    contacts.slice(0,4).forEach(c => {
-      if(!c.phone) return;
-      html += `<a href="tel:${esc(c.phone)}" style="
-        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-        background:var(--bg-card);border:2px solid var(--accent);border-radius:12px;
-        padding:14px 10px;text-decoration:none;color:var(--text-primary);text-align:center;
-      ">
-        <span style="font-size:26px">📞</span>
-        <span style="font-size:18px;font-weight:700;line-height:1.3">${esc(c.name)}</span>
-        <span style="font-size:15px;color:var(--accent)">${esc(c.relationship||'')}</span>
-      </a>`;
-    });
-    html += `</div>`;
-  }
-  html += `</div>`;
-
-  // ── DIVIDER for first responders ──
-  html += `<div style="text-align:center;margin-bottom:16px;padding:8px;background:var(--bg-hover);border-radius:8px;font-size:15px;color:var(--text-muted);letter-spacing:1px;text-transform:uppercase;font-weight:700">Medical Information for First Responders</div>`;
-
-  // Alert banners
-  const visAlerts = alerts.filter(a=>a.active!==false);
-  if(visAlerts.length) {
-    html += '<div style="margin-bottom:20px">';
-    visAlerts.forEach(a=>{
-      const cls = a.severity==='critical'?'critical':'important';
-      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity==='critical'?'🔴':'🟠'}</span><span class="alert-text">${esc(a.text)}</span></div>`;
+  const alerts = gd('alerts', []);
+  const conditions = gd('conditions', []);
+  const medications = gd('medications', []);
+  const allergies = gd('allergies', []);
+  const contacts = gd('emergency_contacts', []);
+  const careTeam = gd('care_team', []);
+  const dnr = gd('dnr', {}) || {};
+  let html = '<a class="em-call" href="tel:911">📞 CALL 911</a>';
+  const who = (profile.visName !== false && profile.name) ? esc(profile.name) : 'Patient';
+  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
+  if (profile.visBlood !== false && profile.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(profile.bloodType)}</div></div>`;
+  if (profile.visOrgan !== false && profile.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
+  if (dnr && dnr.status) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnr.status)}</div></div>`;
+  if (profile.visDob !== false && profile.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
+  html += '</div></div>';
+  const visAlerts = alerts.filter(a => a.active !== false);
+  if (visAlerts.length) {
+    html += '<div class="em-card">';
+    visAlerts.forEach(a => {
+      const cls = a.severity === 'critical' ? 'critical' : 'important';
+      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text)}</span></div>`;
     });
     html += '</div>';
   }
-
-  let emLeft = '';
-  let emRight = '';
-  // Identity
-  emLeft += '<div class="em-card"><div class="em-card-title">Patient Information</div><div class="em-info-grid">';
-  if(profile.visName!==false && profile.name) emLeft += `<div><div class="em-info-label">Name</div><div class="em-info-value">${esc(profile.name)}</div></div>`;
-  if(profile.visDob!==false && profile.dob) emLeft += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
-  if(profile.visBlood!==false && profile.bloodType) emLeft += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(profile.bloodType)}</div></div>`;
-  if(profile.visOrgan!==false && profile.organDonor) emLeft += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
-  if(profile.visAddress!==false && profile.address) emLeft += `<div style="grid-column:span 2"><div class="em-info-label">Home Address</div><div class="em-info-value" style="font-size:15px">${esc(profile.address)}</div></div>`;
-  emLeft += '</div></div>';
-
-  // Conditions
-  const visCond = conditions.filter(c=>c.emergencyVisible!==false);
-  emLeft += '<div class="em-card"><div class="em-card-title">Medical Conditions</div>';
-  if(visCond.length) visCond.forEach(c=>{ emLeft+=`<div class="em-list-row">${esc(c.name)}${c.status&&c.status!=='Active'?` <span style="font-size:12px;opacity:0.6">(${esc(c.status)})</span>`:''}</div>`; });
-  else emLeft+='<div class="em-empty">None listed</div>';
-  emLeft += '</div>';
-
-  // Medications
-  const visMeds = medications.filter(m=>m.emergencyVisible!==false);
-  emLeft += '<div class="em-card"><div class="em-card-title">Current Medications</div>';
-  if(visMeds.length) visMeds.forEach(m=>{ emLeft+=`<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose||'')} — ${esc(m.freq||'')}</div>`; });
-  else emLeft+='<div class="em-empty">None listed</div>';
-  emLeft += '</div>';
-
-  // Allergies
-  const visAllergies = allergies.filter(a=>a.emergencyVisible!==false);
-  emRight += '<div class="em-card"><div class="em-card-title">⚠️ Allergies</div>';
-  if(visAllergies.length) visAllergies.forEach(a=>{ const sev=a.severity; const color=sev==='Anaphylaxis'||sev==='Severe'?'var(--emergency)':sev==='Moderate'?'var(--warning)':'inherit'; emRight+=`<div class="em-list-row"><span style="color:${color};font-weight:700">${esc(a.name)}</span> — ${esc(sev)} ${a.reaction?'· '+esc(a.reaction):''}</div>`; });
-  else emRight+='<div class="em-empty">None listed</div>';
-  emRight += '</div>';
-
-  // Emergency contacts
-  emRight += '<div class="em-card"><div class="em-card-title">Emergency Contacts</div>';
-  if(contacts.length) contacts.forEach(c=>{ emRight+=`<div class="em-contact"><div class="em-contact-info"><div class="em-contact-name">${esc(c.name)}</div><div class="em-contact-rel">${esc(c.relationship)}</div></div><a href="tel:${esc(c.phone)}" class="em-contact-phone">${esc(c.phone)}</a></div>`; });
-  else emRight+='<div class="em-empty">No emergency contacts added</div>';
-  emRight += '</div>';
-
-  // Primary doctor
-  const primaryDoc = careTeam.find(c=>c.role==='Primary Care');
-  if(primaryDoc) {
-    emRight += `<div class="em-card"><div class="em-card-title">Primary Physician</div><div class="em-info-grid"><div><div class="em-info-label">Doctor</div><div class="em-info-value" style="font-size:16px">${esc(primaryDoc.name)}</div></div><div><div class="em-info-label">Phone</div><a href="tel:${esc(primaryDoc.phone)}" class="em-contact-phone" style="font-size:18px">${esc(primaryDoc.phone||'—')}</a></div></div></div></div>`;
+  const visAllergies = allergies.filter(a => a.emergencyVisible !== false);
+  html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
+  if (visAllergies.length) visAllergies.forEach(a => {
+    const sev = a.severity;
+    const color = sev === 'Anaphylaxis' || sev === 'Severe' ? 'var(--emergency)' : sev === 'Moderate' ? 'var(--warning)' : 'inherit';
+    html += `<div class="em-list-row"><span style="color:${color};font-weight:700">${esc(a.name)}</span> — ${esc(sev || '')}${a.reaction ? ' · ' + esc(a.reaction) : ''}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const visMeds = medications.filter(m => m.emergencyVisible !== false);
+  html += '<div class="em-card"><div class="em-card-title">Medications</div>';
+  if (visMeds.length) visMeds.forEach(m => {
+    html += `<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
+  if (contactTaps) html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + contactTaps + '</div>';
+  const teamTaps = careTeam.map(c => emTap(c.name || 'Care team', c.phone)).join('');
+  if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
+  const visCond = conditions.filter(c => c.emergencyVisible !== false);
+  html += '<div class="em-card"><div class="em-card-title">Conditions</div>';
+  if (visCond.length) visCond.forEach(c => {
+    const status = c.status && c.status !== 'Active' ? ` <span class="em-status">(${esc(c.status)})</span>` : '';
+    html += `<div class="em-list-row">${esc(c.name)}${status}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  if (profile.visAddress !== false && profile.address) {
+    html += `<div class="em-card"><div class="em-card-title">Home</div><div class="em-list-row">${esc(profile.address)}</div></div>`;
   }
-  html += '<div class="em-grid"><div>' + emLeft + '</div><div>' + emRight + '</div></div>';
   document.getElementById('em-body').innerHTML = html;
 }
 
@@ -4486,7 +4481,9 @@ function renderVitalsLog() {
   el.innerHTML=html; lockBtns(el);
 }
 
-function renderVitalsCharts() {
+async function renderVitalsCharts() {
+  try { await ensureChart(); } catch (e) { return; }
+  if (!window.Chart) return;
   const all=gd('vitals',[]); const filtered=filterVitals(all);
   const dates=filtered.map(v=>{ try{return new Date(v.datetime).toLocaleDateString('en-US',{month:'short',day:'numeric'});}catch(e){return v.datetime.slice(0,10);} });
 
@@ -4551,6 +4548,24 @@ function loadScriptOnce(src) {
   s._p = p;
   document.head.appendChild(s);
   return p;
+}
+let _ethersLoading = null;
+function ensureEthers() {
+  if (window.ethers && window.ethers.Wallet) return Promise.resolve();
+  if (!_ethersLoading) _ethersLoading = loadScriptOnce('/ethers-6.7.0.umd.min.js');
+  return _ethersLoading;
+}
+let _chartLoading = null;
+function ensureChart() {
+  if (window.Chart) return Promise.resolve();
+  if (!_chartLoading) _chartLoading = loadScriptOnce('/vendor/chart.umd.min.js');
+  return _chartLoading;
+}
+let _qrLoading = null;
+function ensureQr() {
+  if (window.QRCode) return Promise.resolve();
+  if (!_qrLoading) _qrLoading = loadScriptOnce('/vendor/qrcode.min.js');
+  return _qrLoading;
 }
 function cancelRead() {
   _docReader.cancel = true;
@@ -4945,7 +4960,8 @@ function renderCareTeam() {
       <div style="font-size:28px;flex-shrink:0">👩‍⚕️</div>
       <div class="list-item-content">
         <div class="list-item-title">${esc(c.name)} <span class="badge badge-teal">${esc(c.role)}</span></div>
-        <div class="list-item-subtitle">${c.phone?`<a href="tel:${esc(c.phone)}" style="color:var(--accent);text-decoration:none">📞 ${esc(c.phone)}</a> · `:''} ${c.address?esc(c.address):''}${c.notes?'<br>'+esc(c.notes):''}</div>
+        <div class="list-item-subtitle">${c.address?esc(c.address):''}${c.notes?'<br>'+esc(c.notes):''}</div>
+        ${c.phone?emTap(c.name, c.phone):''}
       </div>
       <div class="list-item-actions">
         <button class="btn-icon danger owner-only" onclick="deleteItem('care_team','${c.id}',renderCareTeam)">🗑️</button>
@@ -4972,7 +4988,8 @@ function renderEmergencyContacts() {
       <div style="font-size:14px;font-weight:800;color:var(--accent);min-width:24px;text-align:center">#${i+1}</div>
       <div class="list-item-content">
         <div class="list-item-title">${esc(c.name)} <span class="badge badge-gray">${esc(c.relationship)}</span></div>
-        <div class="list-item-subtitle"><a href="tel:${esc(c.phone)}" style="color:var(--success);font-weight:700;font-size:16px;text-decoration:none">📞 ${esc(c.phone)}</a></div>
+        <div class="list-item-subtitle">${esc(c.relationship || '')}</div>
+        ${emTap(c.name, c.phone)}
       </div>
       <div class="list-item-actions">
         ${i>0?`<button class="btn-icon owner-only" onclick="moveContact(${i},-1)">▲</button>`:''}
@@ -5728,6 +5745,8 @@ function bytesToHex(bytes) {
 // seed itself never leaves this device (2026-12-02; was sha256(seed)[:20] + seed sent as proof).
 async function deriveOnChainAddress(password, username) {
   const seedBytes = await deriveAddressBytes(password, username);
+  try { await ensureEthers(); } catch (e) {}
+  if (!window.ethers || !window.ethers.Wallet) throw new Error('Signing library failed to load. Refresh and try again.');
   return new ethers.Wallet('0x' + bytesToHex(seedBytes)).address.toLowerCase();
 }
 
@@ -5943,42 +5962,52 @@ function readEmergencyCache(address) {
 }
 
 function renderEmergencyFromObject(em) {
-  // Reuse same layout as local emergency view but from decrypted object
-  let html = '';
-  html += `<div style="margin-bottom:16px;padding:10px;border-radius:8px;background:rgba(91,75,255,0.12);border:1px solid rgba(91,75,255,0.35);font-size:15px;color:var(--text-secondary)">🔓 Decrypted from emergency code · no login required</div>`;
-  html += `<div style="margin-bottom:20px"><a href="tel:911" style="display:flex;align-items:center;justify-content:center;gap:14px;background:var(--emergency);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:12px;text-decoration:none;font-size:28px;font-weight:900">📞 CALL 911</a></div>`;
-  let emLeft = '';
-  let emRight = '';
-  emLeft += '<div class="em-card"><div class="em-card-title">Patient Information</div><div class="em-info-grid">';
-  if (em.name) emLeft += `<div><div class="em-info-label">Name</div><div class="em-info-value">${esc(em.name)}</div></div>`;
-  if (em.dob) emLeft += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
-  if (em.bloodType) emLeft += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(em.bloodType)}</div></div>`;
-  if (em.organDonor) emLeft += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
-  emLeft += '</div></div>';
-  const conditions = em.conditions || [];
-  emLeft += '<div class="em-card"><div class="em-card-title">Medical Conditions</div>';
-  if (conditions.length) conditions.forEach(c => { emLeft += `<div class="em-list-row">${esc(c.name||c)}</div>`; });
-  else emLeft += '<div class="em-empty">None listed</div>';
-  emLeft += '</div>';
-  const medications = em.medications || [];
-  emLeft += '<div class="em-card"><div class="em-card-title">Current Medications</div>';
-  if (medications.length) medications.forEach(m => { emLeft += `<div class="em-list-row"><strong>${esc(m.name||'')}</strong> ${esc(m.dose||'')} — ${esc(m.freq||'')}</div>`; });
-  else emLeft += '<div class="em-empty">None listed</div>';
-  emLeft += '</div>';
-  const allergies = em.allergies || [];
-  emRight += '<div class="em-card"><div class="em-card-title">⚠️ Allergies</div>';
-  if (allergies.length) allergies.forEach(a => { emRight += `<div class="em-list-row"><strong>${esc(a.name||'')}</strong> — ${esc(a.severity||'')}</div>`; });
-  else emRight += '<div class="em-empty">None listed</div>';
-  emRight += '</div>';
-  const contacts = em.contacts || em.emergency_contacts || [];
-  emRight += '<div class="em-card"><div class="em-card-title">Emergency Contacts</div>';
-  if (contacts.length) contacts.forEach(c => { emRight += `<div class="em-contact"><div class="em-contact-info"><div class="em-contact-name">${esc(c.name||'')}</div><div class="em-contact-rel">${esc(c.relationship||'')}</div></div>${c.phone?`<a href="tel:${esc(c.phone)}" class="em-contact-phone">${esc(c.phone)}</a>`:''}</div>`; });
-  else emRight += '<div class="em-empty">No emergency contacts</div>';
-  emRight += '</div>';
-  if (em.dnr && (em.dnr.status || em.dnr.notes)) {
-    emRight += `<div class="em-card"><div class="em-card-title">DNR / Advance Directive</div><div class="em-list-row">${esc(em.dnr.status||'')} ${esc(em.dnr.notes||'')}</div></div>`;
+  em = em || {};
+  let html = '<a class="em-call" href="tel:911">📞 CALL 911</a>';
+  const who = em.name ? esc(em.name) : 'Patient';
+  const dnrStatus = em.dnr && em.dnr.status ? em.dnr.status : '';
+  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
+  if (em.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(em.bloodType)}</div></div>`;
+  if (em.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
+  if (dnrStatus) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnrStatus)}</div></div>`;
+  if (em.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
+  html += '</div></div>';
+  const objAlerts = (em.alerts || []).filter(a => !a || a.active !== false);
+  if (objAlerts.length) {
+    html += '<div class="em-card">';
+    objAlerts.forEach(a => {
+      const cls = a.severity === 'critical' ? 'critical' : 'important';
+      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text || '')}</span></div>`;
+    });
+    html += '</div>';
   }
-  html += '<div class="em-grid"><div>' + emLeft + '</div><div>' + emRight + '</div></div>';
+  const allergies = em.allergies || [];
+  html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
+  if (allergies.length) allergies.forEach(a => { html += `<div class="em-list-row"><strong>${esc(a.name || '')}</strong>${a.severity ? ' — ' + esc(a.severity) : ''}</div>`; });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const medications = em.medications || [];
+  html += '<div class="em-card"><div class="em-card-title">Medications</div>';
+  if (medications.length) medications.forEach(m => { html += `<div class="em-list-row"><strong>${esc(m.name || '')}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`; });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  const contacts = em.contacts || em.emergency_contacts || [];
+  const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
+  if (contactTaps) html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + contactTaps + '</div>';
+  const care = em.care_team || em.careTeam || [];
+  const teamTaps = care.map(c => emTap(c.name || 'Care team', c.phone)).join('');
+  if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
+  const conditions = em.conditions || [];
+  html += '<div class="em-card"><div class="em-card-title">Conditions</div>';
+  if (conditions.length) conditions.forEach(c => {
+    const name = esc((c && c.name) || c || '');
+    const status = c && c.status && c.status !== 'Active' ? ` <span class="em-status">(${esc(c.status)})</span>` : '';
+    html += `<div class="em-list-row">${name}${status}</div>`;
+  });
+  else html += '<div class="em-empty">None listed</div>';
+  html += '</div>';
+  if (em.dnr && em.dnr.notes) html += `<div class="em-card"><div class="em-card-title">Advance Directive</div><div class="em-list-row">${esc(em.dnr.notes)}</div></div>`;
+  html += '<div class="em-note">Decrypted from the emergency code. No login required.</div>';
   const body = document.getElementById('em-body');
   if (body) body.innerHTML = html;
   document.getElementById('emergency-overlay').classList.add('visible');
@@ -6050,7 +6079,7 @@ function maybeStartParamedicMode() {
   return false;
 }
 
-function renderEmergencyCodeCard() {
+async function renderEmergencyCodeCard() {
   const mount = document.getElementById('emergency-code-card');
   if (!mount) return;
   const acct = getAccount();
@@ -6081,6 +6110,7 @@ The emergency key is in your QR/NFC link and is never sent to our servers in rea
       <button class="btn btn-primary" onclick="testMyEmergencyCard()">🔍 Test my card</button>
       <button class="btn btn-danger" onclick="regenerateEmergencyCode()">🔄 Regenerate Code</button>
     </div>`;
+  try { await ensureQr(); } catch (e) {}
   const box = document.getElementById('emergency-qr-box');
   if (box && typeof QRCode !== 'undefined') {
     box.innerHTML = '';
@@ -6151,7 +6181,7 @@ function printEmergencyWalletCard() {
     <div class="link" id="plink"></div>
     <p class="note">Keep this on you (wallet, phone case). Regenerating your code voids this card.</p>
   </div>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"><\/script>
+  <script src="${location.origin}/vendor/qrcode.min.js"><\/script>
   <script>
     const url = ${JSON.stringify(url)};
     document.getElementById('plink').textContent = url;
@@ -6959,6 +6989,6 @@ function showToast(msg, duration) {
 
 
 
-<script src="demo.js?v=49"></script>
+<script src="demo.js?v=50"></script>
 </body>
 </html>
