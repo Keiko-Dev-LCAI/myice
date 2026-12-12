@@ -6,8 +6,8 @@
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v57 -->
+<title>MyICE: a Lightchain AIVM demo</title>
+<!-- v58 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,19 +16,19 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<meta name="description" content="MyICE is a free personal health vault and emergency medical ID. Keep meds, allergies and contacts on your device, and give responders a QR code they can scan. Built on Lightchain AI.">
+<meta name="description" content="A proof of concept of private AI on Lightchain's decentralized AIVM, using a fictional patient. Every answer comes with a public on-chain receipt. Not a medical app.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MyICE">
 <meta property="og:url" content="https://myice.win/">
-<meta property="og:title" content="MyICE — Personal Health Vault &amp; Emergency Medical ID">
-<meta property="og:description" content="Free emergency medical ID a responder can scan. Meds, allergies, vitals and labs, encrypted and on your device first. Built on Lightchain AI.">
+<meta property="og:title" content="MyICE: a Lightchain AIVM demo">
+<meta property="og:description" content="A proof of concept of private AI on Lightchain's decentralized AIVM, using a fictional patient. Every answer comes with a public on-chain receipt. Not a medical app.">
 <meta property="og:image" content="https://myice.win/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="MyICE: Personal Health Vault and Emergency Medical ID">
+<meta property="og:image:alt" content="MyICE: a Lightchain AIVM demo. Fictional patient. Real on-chain AI jobs.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MyICE — Personal Health Vault &amp; Emergency Medical ID">
-<meta name="twitter:description" content="Free emergency medical ID a responder can scan. Built on Lightchain AI.">
+<meta name="twitter:title" content="MyICE: a Lightchain AIVM demo">
+<meta name="twitter:description" content="A proof of concept of private AI on Lightchain's decentralized AIVM, using a fictional patient. Every answer comes with a public on-chain receipt. Not a medical app.">
 <meta name="twitter:image" content="https://myice.win/og-image.png">
 <style>
 :root {
@@ -75,13 +75,13 @@ a{color:inherit;text-decoration:none}
 
 /* ── SIDEBAR ── */
 .sidebar{width:var(--sidebar-width);background:var(--bg-secondary);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;height:100%;position:relative;top:0;flex-shrink:0;transition:transform 0.3s}
-.sidebar-section-label{font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);padding:20px 18px 8px}
-.nav-item{display:flex;align-items:center;gap:12px;padding:13px 18px;color:var(--text-secondary);cursor:pointer;font-size:32px;transition:all 0.12s;border-left:0 solid transparent;user-select:none}
+.sidebar-section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);padding:16px 14px 4px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:44px;color:var(--text-secondary);cursor:pointer;font-size:16px;line-height:1.2;white-space:nowrap;transition:all 0.12s;border-left:0 solid transparent;user-select:none}
 .nav-item:hover{background:var(--bg-hover);color:var(--text-primary)}
 .nav-item.active{background:var(--accent-dim);color:var(--accent);border-left-color:var(--accent);font-weight:600}
-.nav-item.nav-emergency{color:var(--emergency);font-weight:700;font-size:34px}
+.nav-item.nav-emergency{color:var(--emergency);font-weight:700;font-size:16px}
 .nav-item.nav-emergency:hover,.nav-item.nav-emergency.active{background:var(--emergency-dim);border-left-color:var(--emergency)}
-.nav-icon{font-size:40px;width:48px;text-align:center;flex-shrink:0}
+.nav-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0}
 
 /* ── MAIN CONTENT ── */
 .main-content{flex:1;height:100%;padding:32px 36px;overflow-y:auto;overflow-x:hidden;min-width:0;max-width:100%}
@@ -297,9 +297,9 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
   .btn-emergency-header .emerg-short{display:inline}
 
   /* Nav items scale down slightly on mobile since sidebar is full width */
-  .nav-item{font-size:24px}
-  .nav-item.nav-emergency{font-size:26px}
-  .sidebar-section-label{font-size:18px}
+  .nav-item{font-size:16px}
+  .nav-item.nav-emergency{font-size:16px}
+  .sidebar-section-label{font-size:12px}
 
   /* Alert banners — smaller on mobile so long words like RESUSCITATE don't break */
   .alert-banner{font-size:22px}
@@ -435,6 +435,7 @@ body.ob-open{overflow:hidden}
 .em-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .sidebar-scroll{flex:1;min-height:0;overflow-y:auto}
 .sidebar-kit{flex-shrink:0;padding:12px 16px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.35;background:var(--bg-secondary)}
+.sidebar-built{align-self:flex-start;color:#fff;font-size:13px;font-weight:800;line-height:1.2;padding:6px 10px;border-radius:999px;background:linear-gradient(90deg,#5B4BFF,#EE11FB)}
 .sidebar-kit a{color:var(--accent);font-weight:700;text-decoration:none}
 .ai-read-note{font-size:16px;color:var(--text-muted);margin:8px 0 4px;line-height:1.4}
 #vault-status-banner{display:none;padding:10px 16px;font-size:16px;line-height:1.45;background:#2a2448;color:var(--text-primary);border-bottom:1px solid var(--border)}
@@ -471,10 +472,10 @@ body.ob-open{overflow:hidden}
 .em-call{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;box-sizing:border-box;background:var(--emergency);color:#fff;border-radius:12px;padding:14px 16px;margin:0 0 10px;text-decoration:none;font-size:26px;font-weight:900;min-height:56px}
 .em-facts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tap-phone{display:flex;align-items:center;min-height:48px;width:100%;box-sizing:border-box;padding:10px 12px;margin:6px 0 0;border-radius:10px;background:rgba(255,255,255,.07);color:#4ade80;font-weight:800;text-decoration:none;font-size:18px}
-.em-status{font-size:15px;opacity:.9}
-.em-key{margin:4px 12px 20px;color:rgba(255,255,255,.85);font-size:15px;line-height:1.45}
+.em-status{font-size:16px;opacity:.9}
+.em-key{margin:4px 12px 20px;color:rgba(255,255,255,.85);font-size:16px;line-height:1.45}
 .em-key summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
-.em-note{font-size:14px;color:rgba(255,255,255,.7);margin:8px 0 12px}
+.em-note{font-size:16px;color:rgba(255,255,255,.7);margin:8px 0 12px}
 .btn-emergency-header .emerg-short{display:none}
 #section-dashboard .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 #demo-flow{background:#14152C;border:1px solid rgba(91,75,255,.45);border-radius:12px;padding:12px;margin:0 0 12px}
@@ -483,13 +484,15 @@ body.ob-open{overflow:hidden}
 #demo-flow li.on{background:rgba(91,75,255,.25);color:#fff;font-weight:700}
 #demo-flow p{font-size:13px;line-height:1.4;color:#CCCEEF;margin:8px 0 0}
 .demo-flow-title{font-weight:800;color:#fff;background:none;border:0;padding:0 4px;text-align:left;width:100%;cursor:pointer;font-size:inherit;font-family:inherit;min-height:44px;display:flex;align-items:center}
-.demo-receipt{margin-top:8px;padding:8px 10px;border:1px solid rgba(91,75,255,.45);border-radius:10px;font-size:14px;line-height:1.45}
+.demo-receipt{margin-top:8px;padding:8px 10px;border:1px solid rgba(91,75,255,.45);border-radius:10px;font-size:16px;line-height:1.45}
 .demo-links{display:flex;flex-wrap:wrap;gap:16px}
 .demo-receipt span{color:#CCCEEF;display:inline-block;min-width:88px}
+.demo-receipt a{color:var(--accent);font-weight:700;text-decoration:underline}
 .demo-cache{color:#DD00AC;font-weight:700}
 .demo-code{white-space:pre-wrap;overflow-wrap:anywhere;background:#14152C;border-radius:8px;padding:10px;font-size:13px;overflow:auto;max-width:100%}
 .demo-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.demo-answer-text{white-space:pre-wrap;margin-top:8px}
+.demo-answer-text{white-space:pre-wrap;margin-top:8px;font-size:16px;line-height:1.45}
+#demo-explainer p{margin:0 0 16px}
 .demo-error{color:#E63946;font-weight:700}
 .demo-wait{color:#CCCEEF}
 .demo-lead{color:#CCCEEF;margin:0 0 10px}
@@ -558,13 +561,13 @@ body.ob-open{overflow:hidden}
     <div class="ob-header">
       <div class="demo-banner"><span class="demo-banner-full">🧪 DEMO — proof of concept for the Lightchain AIVM. Do not enter real medical information.</span><span class="demo-banner-short">🧪 DEMO: fictional data. Don&#39;t enter real medical info.</span></div>
       <h2>⚕️ Welcome to MyICE</h2>
-      <p>Personal Health Vault &amp; Emergency Medical ID &nbsp;·&nbsp; Built on Lightchain</p>
+      <p>AIVM proof of concept &nbsp;·&nbsp; Built on Lightchain</p>
     </div>
 
     <!-- STEP 0: WELCOME -->
     <div class="ob-step active" id="ob-step-0">
       <div class="ob-body" style="display:flex;flex-direction:column;justify-content:center;gap:0">
-        <p style="font-size:26px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;text-align:center">Your health information, stored securely and available anywhere in the world — even in an emergency.</p>
+        <p style="font-size:26px;color:var(--text-secondary);line-height:1.6;margin-bottom:28px;text-align:center">This demo runs private AI jobs on a decentralized network. Each answer has a public receipt. The patient is fictional.</p>
         <div style="display:flex;flex-direction:column;gap:18px;margin-bottom:28px">
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">🆘</span>
@@ -598,7 +601,7 @@ body.ob-open{overflow:hidden}
         <div style="background:rgba(91,75,255,0.08);border:2px solid var(--accent);border-radius:14px;padding:28px;margin-bottom:24px">
           <p style="font-size:24px;color:var(--text-secondary);line-height:1.7;margin:0">
             MyICE is a proof of concept for the Lightchain AIVM, <strong style="color:var(--text-primary)">not a medical app.</strong> The patient is fictional. Do not enter real medical information.<br><br>
-            In a real emergency, <strong style="color:var(--text-primary)">call 911.</strong> <a href="tel:911">tel:911</a>
+            In a real emergency, <strong style="color:var(--text-primary)"><a href="tel:911">call 911</a>.</strong>
           </p>
         </div>
         <div class="ob-check-row" style="margin-bottom:12px">
@@ -843,7 +846,7 @@ body.ob-open{overflow:hidden}
       <div class="logo">
         <span class="logo-symbol">⚕️</span>
         <span>MyICE</span>
-        <span class="logo-sub">Personal Health Vault</span>
+        <span class="logo-sub">AIVM demo</span>
       </div>
     </div>
     <div class="header-right">
@@ -953,7 +956,7 @@ body.ob-open{overflow:hidden}
       <div class="nav-item" data-section="health-goals" onclick="navTo('health-goals')">
         <span class="nav-icon">🎯</span> Health Goals
       </div>
-      <div class="nav-item" data-section="family" onclick="navTo('family')">
+      <div class="nav-item" id="nav-family" data-section="family" onclick="navTo('family')">
         <span class="nav-icon">👨‍👩‍👧</span> Family Profiles
       </div>
       <div class="nav-item" data-section="settings" onclick="navTo('settings')">
@@ -968,6 +971,7 @@ body.ob-open{overflow:hidden}
       <div style="height:12px"></div>
       <div id="sidebar-logout-area"></div>
       <div class="sidebar-kit">
+        <div class="sidebar-built">Built on Lightchain</div>
         <a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener">𝕏 @KeikoDevLCAI</a>
         <a href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a>
         <a href="https://bridge.lightchain.ai/" target="_blank" rel="noopener">Get LCAI ↗</a>
@@ -1416,7 +1420,7 @@ body.ob-open{overflow:hidden}
   </div>
   <div class="chart-card">
     <div class="chart-header"><div class="chart-title">🍬 Blood Sugar</div><div class="chart-latest" id="chart-glucose-latest"></div></div>
-    <div class="chart-subtitle">Normal range: 70–140 mg/dL</div>
+    <div class="chart-subtitle">Fasting normal: 70–99 mg/dL</div>
     <div class="chart-container"><canvas id="chart-glucose"></canvas></div>
   </div>
   <div class="chart-card">
@@ -1667,8 +1671,7 @@ body.ob-open{overflow:hidden}
 
   <div class="card" style="border-color:var(--accent);background:var(--accent-dim);margin-bottom:16px">
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin:0">
-      Ask any health question by <strong style="color:var(--text-primary)">typing or speaking</strong>. Tap the 🎙️ mic button and speak — your words will appear automatically. The AI knows your medications, conditions, and allergies.
-      <br><span style="color:var(--warning);font-weight:700">⚠️ General information only — not medical advice. Always check with your doctor.</span>
+      Preset questions only. Typing and the microphone do not send anything in this demo.
     </p>
   </div>
 
@@ -1696,14 +1699,12 @@ body.ob-open{overflow:hidden}
     gap:12px;
   ">
     <div id="ai-chat-welcome" style="text-align:center;padding:24px 0;color:var(--text-muted);font-size:20px">
-      <div style="font-size:48px;margin-bottom:8px">🎙️</div>
-      <div>Tap the mic and speak, or type a question below.</div>
-      <div style="margin-top:8px;font-size:18px">Examples: "What is aspirin used for?" &nbsp;·&nbsp; "Do my medications interact?"</div>
+      <div>Use one of the three preset questions. Nothing you type is sent.</div>
     </div>
   </div>
 
   <!-- Input area -->
-  <div style="display:flex;gap:10px;align-items:flex-end">
+  <div id="ai-chat-compose" style="display:flex;gap:10px;align-items:flex-end">
     <textarea id="ai-chat-input"
       placeholder="Type your question here, or tap 🎙️ to speak…"
       rows="2"
@@ -1738,7 +1739,7 @@ body.ob-open{overflow:hidden}
     ">Send</button>
   </div>
 
-  <div style="margin-top:8px;display:flex;justify-content:flex-end">
+  <div id="ai-chat-clear" style="margin-top:8px;display:flex;justify-content:flex-end">
     <button onclick="clearAiChat()" style="background:none;border:none;color:var(--text-muted);font-size:17px;cursor:pointer;font-family:inherit">🗑️ Clear conversation</button>
   </div>
 </div>
@@ -2129,7 +2130,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">💾 Data</div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <button class="btn btn-secondary" onclick="exportData()">⬇️ Export All Data (JSON)</button>
+      <button class="btn btn-secondary" id="btn-export-json" onclick="exportData()">⬇️ Export All Data (JSON)</button>
       <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
       <button class="btn btn-danger" id="btn-erase-record" onclick="eraseBlockchainRecord()">🧹 Erase my blockchain record</button>
       <button class="btn btn-secondary" id="btn-demo-reset" onclick="location.reload()">Reset demo</button>
@@ -2140,11 +2141,11 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">ℹ️ About MyICE</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.7">
-      <p><strong style="color:var(--text-primary)">MyICE ⚕️</strong> is your personal health vault and emergency medical ID. ICE stands for <em>In Case of Emergency</em> — a standard recognized by paramedics, police, and ER doctors worldwide.</p>
+      <p><strong style="color:var(--text-primary)">MyICE</strong> is a proof of concept for the Lightchain AIVM. It is not a medical app. The patient is fictional. Do not enter real medical information.</p>
       <br>
-      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> In this demo the sample stays in this browser. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See Demo terms. No real health data is collected.</p>
+      <p>In this demo the sample stays in this browser. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See Demo terms. No real health data is collected.</p>
       <br>
-      <p style="color:var(--warning)">⚠️ <strong>Not a substitute for medical advice.</strong> MyICE is an organizational tool. Always consult your healthcare provider for medical decisions. In an emergency, call 911.</p>
+      <p>Not medical advice. In a real emergency, <a href="tel:911">call 911</a>.</p>
     </div>
   </div>
 </div>
@@ -2170,7 +2171,7 @@ body.ob-open{overflow:hidden}
     </div>
   </div>
 
-  <div class="card">
+  <div class="card" id="healthapps-import">
     <div class="card-title">📥 Import Records — Have AI Explain Them</div>
     <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:16px">
       Download your health records from any patient portal and import them here. MyICE reads the text on your device. The file is not kept. AI runs only if you tap the button.
@@ -2198,7 +2199,7 @@ body.ob-open{overflow:hidden}
     <div id="import-ai-result" style="margin-top:16px"></div>
   </div>
 
-  <div class="card">
+  <div class="card" id="healthapps-about">
     <div class="card-title">ℹ️ About Connected Apps</div>
     <div style="font-size:13px;color:var(--text-secondary);line-height:1.8">
       <p>MyICE does not automatically sync with any apps — your health data stays on your device and is never shared without your action. Importing a file is always a manual step you initiate.</p>
@@ -2300,7 +2301,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">Who do I contact for support?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>MyICE is built by the OrcaPod team on the Lightchain AI network. For support questions, please visit the <a class="tap-row" href="https://discord.gg/lightchain" target="_blank" rel="noopener" style="color:var(--accent)">Lightchain Discord</a> and ask in the community channel.</p>
+      <p>Questions or feedback: <a class="tap-row" href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener">𝕏 @KeikoDevLCAI</a> and <a class="tap-row" href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a>.</p>
       <br>
       <p>Read the <strong>Demo terms</strong> for what this demo is and is not.</p>
     </div>
@@ -2317,7 +2318,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">Proof of concept</div>
     <div style="font-size:16px;color:var(--text-secondary);line-height:1.7">
-      <p>MyICE is a proof of concept for the Lightchain AIVM. It is not a medical app, not medical advice, and not for emergencies. In a real emergency, call 911. <a href="tel:911">tel:911</a></p>
+      <p>MyICE is a proof of concept for the Lightchain AIVM. It is not a medical app, not medical advice, and not for emergencies. In a real emergency, <a href="tel:911">call 911</a>.</p>
       <p>The patient in this demo is fictional. Do not enter real medical information. No real health data is collected.</p>
       <p>In this demo the emergency link keeps its key in the address fragment. The browser does not send that fragment to the server. There is no login. Encrypted Backup is a walkthrough of the sample on this device. It does not keep a copy for other devices.</p>
       <p>The demo is provided as-is, with no warranty. Liability is limited to the fullest extent the law allows. AI answers can be wrong.</p>
@@ -2915,10 +2916,7 @@ function renderAiChatMessages() {
   if(!box) return;
   if(!_aiChatHistory.length) {
     box.innerHTML = `<div id="ai-chat-welcome" style="text-align:center;padding:24px 0;color:var(--text-muted);font-size:20px">
-      <div style="font-size:48px;margin-bottom:8px">🎙️</div>
-      <div>Tap the mic and speak, or type a question below.</div>
-      ${freeAiWindowOpen() ? '<div style="margin-top:10px;font-size:18px;color:var(--accent);font-weight:700">🎁 Premium AI is free for testers until Dec 16</div>' : ''}
-      <div style="margin-top:8px;font-size:18px">Examples: "What is aspirin used for?" &nbsp;·&nbsp; "Do my medications interact?"</div>
+      <div>Use one of the three preset questions. Nothing you type is sent.</div>
     </div>`;
     return;
   }
@@ -3028,29 +3026,13 @@ function ensureAiNotice() {
   return _aiNoticePromise;
 }
 function stampAiNotes() {
-  document.querySelectorAll('#btn-interactions,#btn-analyze-lab,#btn-analyze-doc,#btn-suggest-questions,#btn-analyze-symptoms').forEach(el => {
-    if (el.nextElementSibling && el.nextElementSibling.classList && el.nextElementSibling.classList.contains('ai-read-note')) return;
-    const n = document.createElement('div');
-    n.className = 'ai-read-note';
-    n.textContent = AI_READ_LINE;
-    el.insertAdjacentElement('afterend', n);
-  });
-  const chat = document.getElementById('ai-chat-input');
-  if (chat && chat.parentElement && chat.parentElement.parentElement && !chat.parentElement.parentElement.querySelector('.ai-read-note')) {
-    const n = document.createElement('div');
-    n.className = 'ai-read-note';
-    n.textContent = AI_READ_LINE;
-    chat.parentElement.parentElement.appendChild(n);
-  }
-  document.querySelectorAll('button').forEach(b => {
-    const oc = b.getAttribute('onclick') || '';
-    if (oc.indexOf('explainMed(') === -1) return;
-    if (b.nextElementSibling && b.nextElementSibling.classList && b.nextElementSibling.classList.contains('ai-read-note')) return;
-    const n = document.createElement('div');
-    n.className = 'ai-read-note';
-    n.textContent = AI_READ_LINE;
-    b.insertAdjacentElement('afterend', n);
-  });
+  const el = document.getElementById('btn-interactions');
+  if (!el) return;
+  if (el.nextElementSibling && el.nextElementSibling.classList && el.nextElementSibling.classList.contains('ai-read-note')) return;
+  const n = document.createElement('div');
+  n.className = 'ai-read-note';
+  n.textContent = AI_READ_LINE;
+  el.insertAdjacentElement('afterend', n);
 }
 function contactDev(ev) {
   if (ev && ev.preventDefault) ev.preventDefault();
@@ -3519,9 +3501,21 @@ function getSettings() {
 }
 function saveSettings(s) { localStorage.setItem(`${STORAGE_PREFIX}settings`, JSON.stringify(s)); }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function dateOnly(value) {
+  if (value == null || value === '') return null;
+  const s = String(value);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3]);
+  const d = new Date(s);
+  return isNaN(d.getTime()) ? null : d;
+}
 function fmt(date) {
   if(!date) return '—';
-  try { return new Date(date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); }
+  try {
+    const d = dateOnly(date);
+    if (!d) return String(date);
+    return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  }
   catch(e) { return date; }
 }
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
@@ -3739,6 +3733,22 @@ function renderEmergencyView() {
   let html = '<a class="em-call" href="tel:911">📞 CALL 911</a>';
   const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
   html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + (contactTaps || '<div class="em-empty">None listed</div>') + '</div>';
+  const who = (profile.visName !== false && profile.name) ? esc(profile.name) : 'Patient';
+  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
+  if (profile.visDob !== false && profile.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
+  if (profile.visBlood !== false && profile.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(profile.bloodType)}</div></div>`;
+  if (profile.visOrgan !== false && profile.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
+  if (dnr && dnr.status) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnr.status)}</div></div>`;
+  html += '</div></div>';
+  const visAlerts = alerts.filter(a => a.active !== false);
+  if (visAlerts.length) {
+    html += '<div class="em-card">';
+    visAlerts.forEach(a => {
+      const cls = a.severity === 'critical' ? 'critical' : 'important';
+      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text)}</span></div>`;
+    });
+    html += '</div>';
+  }
   const visAllergies = allergies.filter(a => a.emergencyVisible !== false);
   html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
   if (visAllergies.length) visAllergies.forEach(a => {
@@ -3759,28 +3769,11 @@ function renderEmergencyView() {
   const visMeds = medications.filter(m => m.emergencyVisible !== false);
   html += '<div class="em-card"><div class="em-card-title">Medications</div>';
   if (visMeds.length) visMeds.forEach(m => {
-    html += `<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`;
+    const generic = m.generic ? ' (' + esc(m.generic) + ')' : '';
+    html += `<div class="em-list-row"><strong>${esc(m.name)}</strong>${generic} ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`;
   });
   else html += '<div class="em-empty">None listed</div>';
   html += '</div>';
-  if (profile.visBlood !== false && profile.bloodType) {
-    html += `<div class="em-card"><div class="em-card-title">Blood Type</div><div class="em-info-value" style="color:var(--emergency);font-size:28px;font-weight:800">${esc(profile.bloodType)}</div></div>`;
-  }
-  const who = (profile.visName !== false && profile.name) ? esc(profile.name) : 'Patient';
-  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
-  if (profile.visOrgan !== false && profile.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
-  if (dnr && dnr.status) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnr.status)}</div></div>`;
-  if (profile.visDob !== false && profile.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
-  html += '</div></div>';
-  const visAlerts = alerts.filter(a => a.active !== false);
-  if (visAlerts.length) {
-    html += '<div class="em-card">';
-    visAlerts.forEach(a => {
-      const cls = a.severity === 'critical' ? 'critical' : 'important';
-      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text)}</span></div>`;
-    });
-    html += '</div>';
-  }
   const teamTaps = careTeam.map(c => emTap(c.name || 'Care team', c.phone)).join('');
   if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
   if (profile.visAddress !== false && profile.address) {
@@ -3795,6 +3788,23 @@ function renderEmergencyFromObject(em) {
   const contacts = em.contacts || em.emergency_contacts || [];
   const contactTaps = contacts.map(c => emTap(c.name || 'Contact', c.phone)).join('');
   html += '<div class="em-card"><div class="em-card-title">Contacts</div>' + (contactTaps || '<div class="em-empty">None listed</div>') + '</div>';
+  const who = em.name ? esc(em.name) : 'Patient';
+  const dnrStatus = em.dnr && em.dnr.status ? em.dnr.status : '';
+  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
+  if (em.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(em.dob)}</div></div>`;
+  if (em.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(em.bloodType)}</div></div>`;
+  if (em.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
+  if (dnrStatus) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnrStatus)}</div></div>`;
+  html += '</div></div>';
+  const objAlerts = (em.alerts || []).filter(a => !a || a.active !== false);
+  if (objAlerts.length) {
+    html += '<div class="em-card">';
+    objAlerts.forEach(a => {
+      const cls = a.severity === 'critical' ? 'critical' : 'important';
+      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text || '')}</span></div>`;
+    });
+    html += '</div>';
+  }
   const allergies = em.allergies || [];
   html += '<div class="em-card"><div class="em-card-title">Allergies</div>';
   if (allergies.length) allergies.forEach(a => { html += `<div class="em-list-row"><strong>${esc(a.name || '')}</strong>${a.severity ? ' — ' + esc(a.severity) : ''}</div>`; });
@@ -3811,26 +3821,12 @@ function renderEmergencyFromObject(em) {
   html += '</div>';
   const medications = em.medications || [];
   html += '<div class="em-card"><div class="em-card-title">Medications</div>';
-  if (medications.length) medications.forEach(m => { html += `<div class="em-list-row"><strong>${esc(m.name || '')}</strong> ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`; });
+  if (medications.length) medications.forEach(m => {
+    const generic = m.generic ? ' (' + esc(m.generic) + ')' : '';
+    html += `<div class="em-list-row"><strong>${esc(m.name || '')}</strong>${generic} ${esc(m.dose || '')}${m.freq ? ' — ' + esc(m.freq) : ''}</div>`;
+  });
   else html += '<div class="em-empty">None listed</div>';
   html += '</div>';
-  if (em.bloodType) html += `<div class="em-card"><div class="em-card-title">Blood Type</div><div class="em-info-value" style="color:var(--emergency);font-size:28px;font-weight:800">${esc(em.bloodType)}</div></div>`;
-  const who = em.name ? esc(em.name) : 'Patient';
-  const dnrStatus = em.dnr && em.dnr.status ? em.dnr.status : '';
-  html += `<div class="em-card"><div class="em-card-title">${who}</div><div class="em-facts">`;
-  if (em.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
-  if (dnrStatus) html += `<div><div class="em-info-label">Code Status</div><div class="em-info-value">${esc(dnrStatus)}</div></div>`;
-  if (em.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
-  html += '</div></div>';
-  const objAlerts = (em.alerts || []).filter(a => !a || a.active !== false);
-  if (objAlerts.length) {
-    html += '<div class="em-card">';
-    objAlerts.forEach(a => {
-      const cls = a.severity === 'critical' ? 'critical' : 'important';
-      html += `<div class="alert-banner ${cls}"><span class="alert-icon">${a.severity === 'critical' ? '🔴' : '🟠'}</span><span class="alert-text">${esc(a.text || '')}</span></div>`;
-    });
-    html += '</div>';
-  }
   const care = em.care_team || em.careTeam || [];
   const teamTaps = care.map(c => emTap(c.name || 'Care team', c.phone)).join('');
   if (teamTaps) html += '<div class="em-card"><div class="em-card-title">Care Team</div>' + teamTaps + '</div>';
@@ -3859,7 +3855,7 @@ function renderDashboard() {
 
   // Stats
   const today = new Date(); today.setHours(0,0,0,0);
-  const upcoming = appointments.filter(a=>new Date(a.date)>=today).length;
+  const upcoming = appointments.filter(a=>dateOnly(a.date)>=today).length;
   const statsHtml = `
     <div class="stat-card" onclick="navTo('conditions')"><div class="stat-label">Conditions</div><div class="stat-value teal">${conditions.length}</div></div>
     <div class="stat-card" onclick="navTo('medications')"><div class="stat-label">Medications</div><div class="stat-value teal">${medications.length}</div></div>
@@ -3884,7 +3880,7 @@ function renderDashboard() {
   }
 
   // Upcoming appointments
-  const sortedAppts = appointments.filter(a=>new Date(a.date)>=today).sort((a,b)=>new Date(a.date)-new Date(b.date)).slice(0,3);
+  const sortedAppts = appointments.filter(a=>dateOnly(a.date)>=today).sort((a,b)=>dateOnly(a.date)-dateOnly(b.date)).slice(0,3);
   if(sortedAppts.length) {
     let aHtml='';
     sortedAppts.forEach(a=>{
@@ -3898,7 +3894,7 @@ function renderDashboard() {
   // Medications
   if(medications.length) {
     let mHtml='<div style="display:flex;flex-wrap:wrap;gap:8px">';
-    medications.slice(0,6).forEach(m=>{ mHtml+=`<span class="badge badge-teal">💊 ${esc(m.name)} ${esc(m.dose||'')}</span>`; });
+    medications.slice(0,6).forEach(m=>{ mHtml+=`<span class="badge badge-teal">💊 ${esc(m.name)}${m.generic?' ('+esc(m.generic)+')':''} ${esc(m.dose||'')}</span>`; });
     if(medications.length>6) mHtml+=`<span class="badge badge-gray">+${medications.length-6} more</span>`;
     mHtml+='</div>';
     document.getElementById('dash-medications').innerHTML=mHtml;
@@ -3908,7 +3904,7 @@ function renderDashboard() {
 
   // Greet user
   if(profile.name) {
-    document.title = `MyICE ⚕️ — ${profile.name}`;
+    document.title = 'MyICE: a Lightchain AIVM demo';
   }
 }
 
@@ -4085,7 +4081,7 @@ function renderMedications() {
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
         <div style="font-size:24px;flex-shrink:0">💊</div>
         <div style="flex:1;min-width:0">
-          <div class="list-item-title">${esc(m.name)} <span style="font-weight:400;color:var(--text-secondary)">${esc(m.dose||'')}</span></div>
+          <div class="list-item-title">${esc(m.name)}${m.generic?' ('+esc(m.generic)+')':''} <span style="font-weight:400;color:var(--text-secondary)">${esc(m.dose||'')}</span></div>
           ${(m.route||m.freq||m.doctor)?`<div class="list-item-subtitle">${[esc(m.route||''),esc(m.freq||''),m.doctor?'Dr. '+esc(m.doctor.replace(/^dr\.?\s*/i,'')):''].filter(Boolean).join(' · ')}</div>`:''}
         </div>
       </div>
@@ -4191,7 +4187,7 @@ function renderLabResults() {
   const items=gd('lab_results',[]);
   if(!items.length) { document.getElementById('lab-list').innerHTML='<div class="empty-state"><span class="empty-icon">🔬</span><p>No lab results added yet.</p></div>'; return; }
   let html='';
-  items.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(r=>{
+  items.sort((a,b)=>dateOnly(b.date)-dateOnly(a.date)).forEach(r=>{
     html+=`<div class="list-item">
       <div class="list-item-content">
         <div class="list-item-title">${esc(r.name)}</div>
@@ -4657,8 +4653,8 @@ function saveImportAsDocument(name, btn) {
 // ── APPOINTMENTS ──
 function renderAppointments() {
   const items=gd('appointments',[]); const today=new Date(); today.setHours(0,0,0,0);
-  const upcoming=items.filter(a=>new Date(a.date)>=today).sort((a,b)=>new Date(a.date)-new Date(b.date));
-  const past=items.filter(a=>new Date(a.date)<today).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const upcoming=items.filter(a=>dateOnly(a.date)>=today).sort((a,b)=>dateOnly(a.date)-dateOnly(b.date));
+  const past=items.filter(a=>dateOnly(a.date)<today).sort((a,b)=>dateOnly(b.date)-dateOnly(a.date));
   renderApptList('appt-upcoming',upcoming,'No upcoming appointments.');
   renderApptList('appt-past',past,'No past appointments on record.');
 }
@@ -4668,7 +4664,7 @@ function renderApptList(containerId,items,emptyMsg) {
   let html='';
   items.forEach(a=>{
     html+=`<div class="list-item">
-      <div style="flex-shrink:0;text-align:center;min-width:50px"><div style="font-size:12px;color:var(--text-muted);text-transform:uppercase">${a.date?new Date(a.date).toLocaleDateString('en-US',{month:'short'}):'—'}</div><div style="font-size:22px;font-weight:800;color:var(--accent)">${a.date?new Date(a.date).getDate():'—'}</div></div>
+      <div style="flex-shrink:0;text-align:center;min-width:50px"><div style="font-size:12px;color:var(--text-muted);text-transform:uppercase">${a.date?dateOnly(a.date).toLocaleDateString('en-US',{month:'short'}):'—'}</div><div style="font-size:22px;font-weight:800;color:var(--accent)">${a.date?dateOnly(a.date).getDate():'—'}</div></div>
       <div class="list-item-content">
         <div class="list-item-title">${esc(a.doctor)}</div>
         <div class="list-item-subtitle">${a.time?esc(a.time)+' · ':''}<span style="color:var(--text-secondary)">${esc(a.specialty||'')}</span>${a.location?' · '+esc(a.location):''}</div>
@@ -4696,7 +4692,7 @@ function switchApptTab(tab,btn) {
 }
 function populateApptSelect() {
   const items=gd('appointments',[]); const today=new Date(); today.setHours(0,0,0,0);
-  const upcoming=items.filter(a=>new Date(a.date)>=today).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const upcoming=items.filter(a=>dateOnly(a.date)>=today).sort((a,b)=>dateOnly(a.date)-dateOnly(b.date));
   const select=document.getElementById('q-appt'); if(!select) return;
   select.innerHTML='<option value="">General / Any visit</option>';
   upcoming.forEach(a=>{ select.innerHTML+=`<option value="${a.id}">${esc(a.doctor)} — ${fmt(a.date)}</option>`; });
@@ -4839,7 +4835,7 @@ function renderBills() {
   document.getElementById('bills-table').style.display=items.length?'table':'none';
   const tbody=document.getElementById('bills-tbody');
   const statusBadge={Outstanding:'badge-red',Paid:'badge-green','In Dispute':'badge-orange'};
-  tbody.innerHTML=items.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(b=>`<tr><td>${esc(b.desc)}</td><td>${esc(b.provider)}</td><td>${fmt(b.date)}</td><td>$${(+b.amount||0).toFixed(2)}</td><td><span class="badge ${statusBadge[b.status]||'badge-gray'}">${esc(b.status)}</span></td><td><button class="btn-icon danger owner-only" onclick="deleteItem('bills','${b.id}',renderBills)">🗑️</button></td></tr>`).join('');
+  tbody.innerHTML=items.sort((a,b)=>dateOnly(b.date)-dateOnly(a.date)).map(b=>`<tr><td>${esc(b.desc)}</td><td>${esc(b.provider)}</td><td>${fmt(b.date)}</td><td>$${(+b.amount||0).toFixed(2)}</td><td><span class="badge ${statusBadge[b.status]||'badge-gray'}">${esc(b.status)}</span></td><td><button class="btn-icon danger owner-only" onclick="deleteItem('bills','${b.id}',renderBills)">🗑️</button></td></tr>`).join('');
   lockBtns(document.getElementById('billing-stats'));
   lockBtns(tbody);
 }
@@ -4859,7 +4855,7 @@ function addSurgery() {
 function renderSurgeries() {
   const items=gd('surgeries',[]); const el=document.getElementById('surgeries-list');
   if(!items.length) { el.innerHTML='<div class="empty-state" style="padding:30px"><span class="empty-icon" style="font-size:36px">🏥</span><p>No surgeries on record.</p></div>'; return; }
-  el.innerHTML=items.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(s=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${esc(s.name)}</div><div class="list-item-subtitle">${fmt(s.date)}${s.hospital?' · '+esc(s.hospital):''}${s.notes?'<br>'+esc(s.notes):''}</div></div><button class="btn-icon danger owner-only" onclick="deleteItem('surgeries','${s.id}',()=>{renderSurgeries();renderHistoryTimeline()})">🗑️</button></div>`).join('');
+  el.innerHTML=items.sort((a,b)=>dateOnly(b.date)-dateOnly(a.date)).map(s=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${esc(s.name)}</div><div class="list-item-subtitle">${fmt(s.date)}${s.hospital?' · '+esc(s.hospital):''}${s.notes?'<br>'+esc(s.notes):''}</div></div><button class="btn-icon danger owner-only" onclick="deleteItem('surgeries','${s.id}',()=>{renderSurgeries();renderHistoryTimeline()})">🗑️</button></div>`).join('');
   lockBtns(el);
 }
 function addHospitalization() {
@@ -4870,7 +4866,7 @@ function addHospitalization() {
 function renderHospitalizations() {
   const items=gd('hospitalizations',[]); const el=document.getElementById('hospitalizations-list');
   if(!items.length) { el.innerHTML='<div class="empty-state" style="padding:30px"><p>No hospitalizations on record.</p></div>'; return; }
-  el.innerHTML=items.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(h=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${esc(h.reason)}</div><div class="list-item-subtitle">${fmt(h.date)}${h.hospital?' · '+esc(h.hospital):''}${h.days?' · '+esc(h.days)+' days':''}${h.notes?'<br>'+esc(h.notes):''}</div></div><button class="btn-icon danger owner-only" onclick="deleteItem('hospitalizations','${h.id}',()=>{renderHospitalizations();renderHistoryTimeline()})">🗑️</button></div>`).join('');
+  el.innerHTML=items.sort((a,b)=>dateOnly(b.date)-dateOnly(a.date)).map(h=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${esc(h.reason)}</div><div class="list-item-subtitle">${fmt(h.date)}${h.hospital?' · '+esc(h.hospital):''}${h.days?' · '+esc(h.days)+' days':''}${h.notes?'<br>'+esc(h.notes):''}</div></div><button class="btn-icon danger owner-only" onclick="deleteItem('hospitalizations','${h.id}',()=>{renderHospitalizations();renderHistoryTimeline()})">🗑️</button></div>`).join('');
   lockBtns(el);
 }
 function addMedEvent() {
@@ -4880,14 +4876,14 @@ function addMedEvent() {
 function renderMedEvents() {
   const items=gd('med_events',[]); const el=document.getElementById('events-list');
   if(!items.length) { el.innerHTML='<div class="empty-state" style="padding:30px"><p>No major events on record.</p></div>'; return; }
-  el.innerHTML=items.sort((a,b)=>new Date(b.date)-new Date(a.date)).map(e=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${esc(e.type)}</div><div class="list-item-subtitle">${fmt(e.date)}${e.notes?'<br>'+esc(e.notes):''}</div></div><button class="btn-icon danger owner-only" onclick="deleteItem('med_events','${e.id}',()=>{renderMedEvents();renderHistoryTimeline()})">🗑️</button></div>`).join('');
+  el.innerHTML=items.sort((a,b)=>dateOnly(b.date)-dateOnly(a.date)).map(e=>`<div class="list-item"><div class="list-item-content"><div class="list-item-title">${esc(e.type)}</div><div class="list-item-subtitle">${fmt(e.date)}${e.notes?'<br>'+esc(e.notes):''}</div></div><button class="btn-icon danger owner-only" onclick="deleteItem('med_events','${e.id}',()=>{renderMedEvents();renderHistoryTimeline()})">🗑️</button></div>`).join('');
   lockBtns(el);
 }
 function renderHistoryTimeline() {
   const surgeries=gd('surgeries',[]).map(s=>({date:s.date,title:s.name,body:`Surgery at ${s.hospital||'unknown hospital'}`,icon:'🔪'}));
   const hosps=gd('hospitalizations',[]).map(h=>({date:h.date,title:h.reason,body:`${h.hospital||''} ${h.days?h.days+' days':''}`,icon:'🏥'}));
   const events=gd('med_events',[]).map(e=>({date:e.date,title:e.type,body:e.notes||'',icon:'⭐'}));
-  const all=[...surgeries,...hosps,...events].filter(x=>x.date).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const all=[...surgeries,...hosps,...events].filter(x=>x.date).sort((a,b)=>dateOnly(b.date)-dateOnly(a.date));
   const el=document.getElementById('history-timeline');
   if(!all.length) { el.innerHTML='<div class="empty-state" style="padding:30px"><p>Add surgeries, hospitalizations, and events to see your timeline.</p></div>'; return; }
   el.innerHTML=all.map(e=>`<div class="timeline-item"><div class="timeline-dot"></div><div class="timeline-date">${fmt(e.date)}</div><div class="timeline-title">${e.icon} ${esc(e.title)}</div>${e.body?`<div class="timeline-body">${esc(e.body)}</div>`:''}</div>`).join('');
@@ -4898,8 +4894,8 @@ function renderVaccinations() {
   const items=gd('vaccinations',[]);
   if(!items.length) { document.getElementById('vaccinations-list').innerHTML='<div class="empty-state"><span class="empty-icon">💉</span><p>No vaccinations recorded yet.</p></div>'; return; }
   let html='';
-  items.sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(v=>{
-    const boosterSoon=v.booster&&(new Date(v.booster)-Date.now())<(90*86400000);
+  items.sort((a,b)=>dateOnly(b.date)-dateOnly(a.date)).forEach(v=>{
+    const boosterSoon=v.booster&&(dateOnly(v.booster)-Date.now())<(90*86400000);
     html+=`<div class="list-item"><div class="list-item-content"><div class="list-item-title">💉 ${esc(v.name)}</div><div class="list-item-subtitle">Received: ${fmt(v.date)}${v.location?' · '+esc(v.location):''}${v.booster?'<br>Booster due: <span style="color:'+( boosterSoon?'var(--emergency)':'var(--text-secondary)')+'">'+fmt(v.booster)+'</span>':''}</div></div>
     <button class="btn-icon danger owner-only" onclick="deleteItem('vaccinations','${v.id}',renderVaccinations)">🗑️</button></div>`;
   });
@@ -4937,7 +4933,7 @@ function renderDevices() {
   if(!items.length) { document.getElementById('devices-list').innerHTML='<div class="empty-state"><span class="empty-icon">🔧</span><p>No medical devices recorded.</p></div>'; return; }
   let html='';
   items.forEach(d=>{
-    const serviceSoon=d.warranty&&(new Date(d.warranty)-Date.now())<(90*86400000);
+    const serviceSoon=d.warranty&&(dateOnly(d.warranty)-Date.now())<(90*86400000);
     html+=`<div class="list-item"><div style="font-size:28px;flex-shrink:0">🔧</div><div class="list-item-content">
       <div class="list-item-title">${esc(d.name)} <span class="badge badge-gray">${esc(d.type)}</span></div>
       <div class="list-item-subtitle">
@@ -6748,6 +6744,6 @@ function showToast(msg, duration) {
 
 
 
-<script src="demo.js?v=55"></script>
+<script src="demo.js?v=56"></script>
 </body>
 </html>

@@ -471,11 +471,15 @@ def _patient_blurb():
     allergies = ", ".join(
         f"{item['name']} ({item['severity']}, {item['reaction']})" for item in SAMPLE["allergies"]
     )
+    alerts = "; ".join(
+        item["text"] for item in SAMPLE.get("alerts", []) if item.get("active", True)
+    )
     return (
         "FICTIONAL demo patient. Not a real person. Not medical advice.\n"
         f"Name: {profile['name']}. Born: {profile['dob']}. Age: {_age_years(profile['dob'])}. "
         f"Sex: {profile['sex']}. Blood type: {profile['bloodType']}. "
         f"Organ donor: {profile['organDonor']}.\n"
+        f"Alerts: {alerts}.\n"
         f"Conditions: {conditions}.\n"
         f"Medications: {meds}.\n"
         f"Allergies: {allergies}.\n"
@@ -509,12 +513,14 @@ def _prompt_for(feature, lang, question_id, doc_id):
             "translate",
         )
     if feature == "brief":
+        contact = SAMPLE["emergency_contacts"][0]
         return _with_rules(
             _patient_blurb()
-            + "\nWrite exactly 3 lines and no other text.\n"
-            "Line 1: critical conditions and alerts.\n"
-            "Line 2: medications and allergies.\n"
-            "Line 3: emergency contact and blood type."
+            + f"\nEmergency contact phone: {contact.get('phone', '')}.\n"
+            + "Write exactly 3 lines and no other text.\n"
+            "Line 1: every alert and every condition.\n"
+            "Line 2: every medication with dose, then allergies.\n"
+            "Line 3: emergency contact name, relationship, phone, then blood type."
         )
     if feature == "interactions":
         return _with_rules(

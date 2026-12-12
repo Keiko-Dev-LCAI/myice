@@ -579,6 +579,7 @@ _DEMO_CLOSED = (
     "/api/suggest-questions",
     "/api/store-health",
     "/api/delete-health",
+    "/api/get-health",
 )
 
 @app.before_request
@@ -1342,22 +1343,56 @@ def serve_index():
     return send_from_directory(_STATIC_DIR, "index.html")
 
 
-@app.route("/getlcai/<path:asset>")
-def serve_getlcai_asset(asset):
-    safe = os.path.basename(asset)
-    gl_dir = os.path.join(_STATIC_DIR, "getlcai")
-    if os.path.isfile(os.path.join(gl_dir, safe)):
-        return send_from_directory(gl_dir, safe)
-    return jsonify({"error": "not found"}), 404
+_STATIC_ROOT_OK = {
+    "index.html",
+    "sw.js",
+    "manifest.json",
+    "favicon.ico",
+    "og-image.png",
+    "demo.js",
+    "ethers-6.7.0.umd.min.js",
+}
+_STATIC_PREFIX_OK = ("demo/", "vendor/")
+
+
+def _static_blocked(name):
+    base = os.path.basename(name or "")
+    if not base or base.startswith("."):
+        return True
+    low = base.lower()
+    if low.endswith((".py", ".toml", ".md", ".env", ".sh", ".sol", ".pyc", ".key")):
+        return True
+    if ".env" in low:
+        return True
+    return False
+
+
+def _send_if_file(directory, rel):
+    if _static_blocked(rel) or ".." in rel.split("/"):
+        return jsonify({"error": "not found"}), 404
+    root = os.path.realpath(directory)
+    full = os.path.realpath(os.path.join(directory, rel))
+    if full != root and not full.startswith(root + os.sep):
+        return jsonify({"error": "not found"}), 404
+    if not os.path.isfile(full):
+        return jsonify({"error": "not found"}), 404
+    return send_from_directory(directory, rel)
 
 
 @app.route("/<path:asset>")
 def serve_static_asset(asset):
-    # Allow QR/lib-less local testing of icons/manifest/apk from same origin
-    safe = os.path.basename(asset)
-    path = os.path.join(_STATIC_DIR, safe)
-    if os.path.isfile(path):
-        return send_from_directory(_STATIC_DIR, safe)
+    """Allow-list the page files. Never serve source, config, or dotfiles."""
+    rel = (asset or "").replace("\\", "/").lstrip("/")
+    if not rel or _static_blocked(rel) or ".." in rel.split("/"):
+        return jsonify({"error": "not found"}), 404
+    if rel in _STATIC_ROOT_OK:
+        return _send_if_file(_STATIC_DIR, rel)
+    if rel.startswith("icon-") and rel.endswith(".png") and "/" not in rel:
+        return _send_if_file(_STATIC_DIR, rel)
+    if rel.startswith("myice-icon-") and rel.endswith(".png") and "/" not in rel:
+        return _send_if_file(_STATIC_DIR, rel)
+    if rel.startswith(_STATIC_PREFIX_OK):
+        return _send_if_file(_STATIC_DIR, rel)
     return jsonify({"error": "not found"}), 404
 
 

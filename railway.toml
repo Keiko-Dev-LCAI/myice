@@ -2,7 +2,7 @@
 builder = "nixpacks"
 
 [deploy]
-startCommand = "python myice-server.py"
+startCommand = "gunicorn myice-server:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 400"
 healthcheckPath = "/api/health"
 healthcheckTimeout = 120
 restartPolicyType = "on_failure"

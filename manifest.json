@@ -1,11 +1,11 @@
 {
-  "name": "MyICE \u2014 Personal Health Vault",
+  "name": "MyICE: a Lightchain AIVM demo",
   "short_name": "MyICE",
-  "description": "Your emergency medical ID and personal health vault.",
+  "description": "A proof of concept of private AI on Lightchain's decentralized AIVM, using a fictional patient. Not a medical app.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#E63946",
+  "background_color": "#14152C",
+  "theme_color": "#14152C",
   "orientation": "portrait-primary",
   "icons": [
     {

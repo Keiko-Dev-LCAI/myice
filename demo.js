@@ -69,9 +69,10 @@
   function receiptHtml(receipt, cached) {
     if (!receipt) return '';
     const job = receipt.jobId || '';
-    const link = receipt.lightscanUrl
-      ? '<a href="' + esc(receipt.lightscanUrl) + '" target="_blank" rel="noopener">#' + esc(job) + '</a>'
-      : esc(job || '—');
+    const scan = receipt.lightscanUrl
+      ? ' <a href="' + esc(receipt.lightscanUrl) + '" target="_blank" rel="noopener">View on Lightscan ↗</a>'
+      : '';
+    const link = '#' + esc(job || '—') + scan;
     const fee = receipt.feeLCAI == null ? '—' : receipt.feeLCAI;
     const secs = receipt.ms ? (receipt.ms / 1000).toFixed(1) + 's' : '—';
     const cacheLine = cached
@@ -321,17 +322,36 @@
     }).join('');
   }
 
+  function briefCheckHtml(text) {
+    const lines = String(text || '').split('\n');
+    const line1 = (lines[0] || '').toLowerCase();
+    const line3 = lines.slice(2).join(' ').toLowerCase();
+    const missed = [];
+    if (line1.indexOf('atrial fibrillation') === -1 && line1.indexOf('afib') === -1) missed.push('Atrial fibrillation');
+    const diabetes = line1.indexOf('type 2 diabetes') !== -1 || line1.indexOf('type-2 diabetes') !== -1 || line1.indexOf('type ii diabetes') !== -1 || (line1.indexOf('diabetes') !== -1 && (line1.indexOf('type 2') !== -1 || line1.indexOf('type ii') !== -1));
+    if (!diabetes) missed.push('Type 2 diabetes');
+    if (line1.indexOf('hypertension') === -1) missed.push('Hypertension');
+    if (line1.indexOf('hypothyroid') === -1) missed.push('Hypothyroidism');
+    if (line1.indexOf('osteoarthritis') === -1) missed.push('Osteoarthritis');
+    if (line1.indexOf('blood thinner') === -1 && line1.indexOf('warfarin') === -1) missed.push('ON BLOOD THINNERS');
+    if (line3.indexOf('jordan demo') === -1) missed.push('Jordan Demo');
+    if (line3.indexOf('o+') === -1 && line3.indexOf('o +') === -1 && line3.indexOf('o positive') === -1) missed.push('O+');
+    if (!missed.length) return '<div class="demo-receipt">✓ all 5 conditions, the blood-thinner alert, Jordan Demo, and O+</div>';
+    return '<div class="demo-receipt">✗ missed: ' + esc(missed.join(', ')) + '</div>';
+  }
+
   function answerBlock(title, data, feature, opts) {
     opts = opts || {};
     const cached = !!(data && data.cached);
     const raw = (data && data.answer) || '';
-    const shown = feature === 'brief' ? raw : cleanAnswer(raw, feature);
+    const shown = feature === 'brief' ? tidyBrief(raw) : cleanAnswer(raw, feature);
     const pair = opts.pair
       ? '<div class="demo-receipt">' + (namesKnownPair(shown) ? '✓ named the known pair' : '✗ did not name the known pair') + '</div>'
       : '';
+    const briefLine = feature === 'brief' ? briefCheckHtml(shown) : '';
     return '<div class="card demo-answer"><strong>' + esc(title) + '</strong>' +
       '<div class="demo-answer-text">' + esc(shown) + '</div>' +
-      glossaryNotes(data) + pair +
+      briefLine + glossaryNotes(data) + pair +
       receiptHtml(data && data.receipt, cached) + '</div>';
   }
 
@@ -470,7 +490,8 @@
       if (local) local.textContent = (err && err.message) ? err.message : 'Could not read the sample on this device.';
     }
     try {
-      const data = await runFeature({ feature: 'document', docId: docId }, mount, 'Filed from sample id ' + docId);
+      const filed = docId === 'rx' ? 'Sample prescription label (photo)' : 'Sample lab report (PDF)';
+      const data = await runFeature({ feature: 'document', docId: docId }, mount, filed);
       fileSummary(docId, data);
     } catch (e) {}
   };
@@ -548,6 +569,15 @@
       return '<button class="btn btn-secondary" onclick="' + fn + '(\'' + code + '\')">' + esc(LANG_NAME[code]) + '</button>';
     }).join(' ');
   }
+
+  window.demoOpenBackup = function () {
+    if (typeof showSection === 'function') showSection('showcase');
+    setTimeout(function () {
+      const out = document.getElementById('demo-backup-out');
+      demoBackup('demo-backup-out');
+      if (out && out.scrollIntoView) out.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 80);
+  };
 
   window.demoBackup = async function (mountId) {
     const mount = document.getElementById(mountId || 'demo-backup-out');
@@ -708,8 +738,10 @@
 
     const chatIntro = document.querySelector('#section-ai-chat .card p');
     if (chatIntro) chatIntro.textContent = 'Preset questions only. Typing and the microphone do not send anything in this demo.';
-    const chatRow = document.getElementById('ai-mic-btn') && document.getElementById('ai-mic-btn').parentElement;
+    const chatRow = document.getElementById('ai-chat-compose');
     if (chatRow) chatRow.style.display = 'none';
+    const chatClear = document.getElementById('ai-chat-clear');
+    if (chatClear) chatClear.style.display = 'none';
     const chatBox = document.getElementById('ai-chat-messages');
     if (chatBox && !document.getElementById('demo-chat-presets')) {
       chatBox.insertAdjacentHTML('afterend',
@@ -819,14 +851,14 @@
   analyzeDocument = async function () { showToast('Pick a sample file. Typed notes are not sent.'); };
   explainMed = function () { showToast('Not in the demo. Use the sample interaction check.'); };
   checkInteractions = function () { demoInteractions(); };
-  sidebarSync = function () { demoBackup(); };
+  sidebarSync = function () { demoOpenBackup(); };
   syncToChain = async function () { demoBackup(); };
 
   function paintBackupLabel() {
     const syncBtn = document.getElementById('sidebar-sync-btn');
     if (!syncBtn) return;
     syncBtn.innerHTML = '<span>☁️ Encrypted Backup (demo)</span>';
-    syncBtn.setAttribute('onclick', 'demoBackup()');
+    syncBtn.setAttribute('onclick', 'demoOpenBackup()');
   }
   updateSidebarSync = function () { paintBackupLabel(); };
   paintBackupLabel();
@@ -851,8 +883,10 @@
   const _show = showSection;
   showSection = function (name) {
     _show(name);
-    const chatRow = document.getElementById('ai-mic-btn') && document.getElementById('ai-mic-btn').parentElement;
+    const chatRow = document.getElementById('ai-chat-compose');
     if (chatRow) chatRow.style.display = 'none';
+    const chatClear = document.getElementById('ai-chat-clear');
+    if (chatClear) chatClear.style.display = 'none';
     const fileInput = document.getElementById('doc-file');
     if (fileInput && fileInput.closest('.form-group')) fileInput.closest('.form-group').style.display = 'none';
     if (name === 'doctor' && sample) {
@@ -885,6 +919,14 @@
       backup.innerHTML = '<p>Encrypted Backup is a walkthrough of the original sample on this device. It does not keep a copy for other devices.</p>' +
         '<button class="btn btn-secondary" onclick="demoBackup(\'settings-backup-out\')">Run the walkthrough</button><div id="settings-backup-out"></div>';
     }
+    ['nav-family', 'btn-export-json', 'healthapps-import', 'healthapps-about'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = 'none';
+    });
+    document.querySelectorAll('.ai-read-note').forEach(function (note) {
+      const prev = note.previousElementSibling;
+      if (!prev || prev.id !== 'btn-interactions') note.remove();
+    });
   }
 
   renderEmergencyCodeCard = function () {

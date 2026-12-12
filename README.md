@@ -31,6 +31,7 @@ Vendor libraries are self-hosted in `/vendor`.
 Contract sources live in `contracts/`. The server does not load those files. It keeps its own ABI in `myice-server.py`.
 
 - `contracts/MyICEStore.sol` is the older vault. `storeFor` is open to any caller.
+- The first store contract `0x2902Ff4e773E3dEB8C193d77442CE22e7d96299a` is retired. It has no owner switch, so it can't be turned off, and nothing in MyICE reads it any more, so anything written there never shows in the app.
 - `contracts/MyICEStorePhase1.sol` is the sponsor-gated vault. Its function shapes match the ABI the server uses. This is the current store source.
 - `contracts/MyICEStoreV2.sol` is not deployed. It expects a real secp256k1 signature, which these accounts do not have.
 
