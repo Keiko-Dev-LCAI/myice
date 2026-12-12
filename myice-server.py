@@ -40,13 +40,32 @@ def _vacation_gate():
 # CONVERSATION MEMORY (per-session, in-process)
 # ════════════════════════════════════════════════════════════════════════
 
+# session_id -> {"msgs": [...], "seen": unix}. Idle sessions expire.
+# Message text is never written to the log.
+_SESSION_IDLE_S = 30 * 60
+_SESSION_CAP = 500
 _sessions = {}
+
+def _prune_sessions():
+    now = time.time()
+    dead = [k for k, v in _sessions.items() if now - v.get("seen", 0) > _SESSION_IDLE_S]
+    for k in dead:
+        _sessions.pop(k, None)
+    extra = len(_sessions) - _SESSION_CAP
+    if extra > 0:
+        oldest = sorted(_sessions.items(), key=lambda kv: kv[1].get("seen", 0))
+        for k, _v in oldest[:extra]:
+            _sessions.pop(k, None)
 
 def get_conversation_context(session_id, max_messages=4):
     """Short history so prompt + answer fit the small models' 2048-token cap."""
-    if not session_id or session_id not in _sessions:
+    _prune_sessions()
+    rec = _sessions.get(session_id) if session_id else None
+    if not rec:
         return ""
-    history = _sessions[session_id][-max_messages:]
+    rec["seen"] = time.time()
+    history = rec.get("msgs") or []
+    history = history[-max_messages:]
     if not history:
         return ""
     def _clip(t, n):
@@ -59,10 +78,17 @@ def get_conversation_context(session_id, max_messages=4):
     return "\n".join(lines)
 
 def save_to_session(session_id, user_msg, ai_response):
-    if session_id not in _sessions:
-        _sessions[session_id] = []
-    _sessions[session_id].append({"user": user_msg, "assistant": ai_response})
-    _sessions[session_id] = _sessions[session_id][-50:]
+    if not session_id:
+        return
+    _prune_sessions()
+    rec = _sessions.get(session_id)
+    if rec is None:
+        rec = {"msgs": [], "seen": time.time()}
+        _sessions[session_id] = rec
+    rec["seen"] = time.time()
+    rec["msgs"].append({"user": user_msg, "assistant": ai_response})
+    rec["msgs"] = rec["msgs"][-50:]
+    _prune_sessions()
 
 
 # ════════════════════════════════════════════════════════════════════════
@@ -910,21 +936,6 @@ def chat():
         names = [a.get("name", "") for a in context["allergies"] if a.get("name")]
         if names:
             context_parts.append(f"Allergies: {', '.join(names)}.")
-    if context.get("careTeam"):
-        entries = []
-        for p in context["careTeam"]:
-            if p.get("name"):
-                entries.append(f"{p.get('name')} ({p.get('role','Doctor')})")
-        if entries:
-            context_parts.append(f"Care team: {'; '.join(entries)}.")
-    if context.get("emergencyContacts"):
-        entries = []
-        for c in context["emergencyContacts"]:
-            if c.get("name"):
-                entries.append(f"{c.get('name')} ({c.get('relationship','Contact')})")
-        if entries:
-            context_parts.append(f"Emergency contacts: {'; '.join(entries)}.")
-
     context_block = ("\n\nPatient health context:\n" + " ".join(context_parts)) if context_parts else ""
 
     prior_convo = get_conversation_context(session_id)
@@ -936,9 +947,8 @@ def chat():
         "You help patients understand general health information and prepare better questions for their doctor visits. "
         "You do NOT diagnose, prescribe, or give personalized medical advice — ever. "
         "You provide general background information only, always directing the patient to their healthcare provider for anything specific.\n\n"
-        "Calling someone: if the patient wants to call or reach a person listed in their care team or emergency contacts, "
-        "write [CALL:Name] using the name exactly as listed, for example [CALL:Dr. Jones]. The app adds the number and a call button. "
-        "Never write a phone number yourself. If the person is not listed, suggest adding them in Care Team or Emergency Contacts."
+        "Do not name doctors, caregivers, or emergency contacts, and never write a phone number. "
+        "If the patient wants to call someone, tell them to open Care Team or Emergency Contacts in the app."
         + context_block
         + prior_block
         + f"\n\nPatient question: {message}\n\n"
@@ -1213,8 +1223,8 @@ def store_health():
         print(f"  [store-health] stored for {user_address} — tx: {tx_hash}")
         return jsonify({"success": True, "txHash": tx_hash})
     except Exception as e:
-        print(f"  [store-health] error: {e}")
-        return jsonify({"error": str(e)}), 500
+        print(f"  [store-health] error type: {type(e).__name__}")
+        return jsonify({"error": "Could not save right now. Try again."}), 500
 
 
 @app.route("/api/delete-health", methods=["POST"])
@@ -1253,8 +1263,8 @@ def delete_health():
         print(f"  [delete-health] deleted for {user_address} — tx: {tx_hash}")
         return jsonify({"success": True, "txHash": tx_hash})
     except Exception as e:
-        print(f"  [delete-health] error: {e}")
-        return jsonify({"error": str(e)}), 500
+        print(f"  [delete-health] error type: {type(e).__name__}")
+        return jsonify({"error": "Could not save right now. Try again."}), 500
 
 
 @app.route("/api/get-health", methods=["GET"])
@@ -1294,8 +1304,8 @@ def get_health():
 
         return jsonify(result)
     except Exception as e:
-        print(f"  [get-health] error: {e}")
-        return jsonify({"error": str(e)}), 500
+        print(f"  [get-health] error type: {type(e).__name__}")
+        return jsonify({"error": "Could not load right now. Try again."}), 500
 
 
 

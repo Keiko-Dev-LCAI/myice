@@ -7,9 +7,9 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v46.34-owner-permissions -->
+<!-- v47 -->
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#E63946">
+<meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MyICE">
@@ -35,17 +35,17 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
 <style>
 :root {
-  --on-accent: #0a0f1e;
-  --bg-primary: #0d1117;
-  --bg-secondary: #161b22;
-  --bg-card: #1c2128;
-  --bg-hover: #21262d;
-  --border: #30363d;
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
-  --text-muted: #656d76;
-  --accent: #00B4D8;
-  --accent-dim: rgba(0,180,216,0.13);
+  --on-accent: #ffffff;
+  --bg-primary: #14152C;
+  --bg-secondary: #1c1e3a;
+  --bg-card: #242648;
+  --bg-hover: #2e3158;
+  --border: #3d4170;
+  --text-primary: #f4f4fb;
+  --text-secondary: #CCCEEF;
+  --text-muted: #a3a6d0;
+  --accent: #5B4BFF;
+  --accent-dim: rgba(91,75,255,0.16);
   --emergency: #E63946;
   --emergency-dim: rgba(230,57,70,0.13);
   --warning: #f77f00;
@@ -61,15 +61,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 a{color:inherit;text-decoration:none}
 
 /* ── LAYOUT ── */
-.app-shell{display:flex;flex-direction:column;min-height:100vh;max-width:100%;overflow-x:hidden}
-.app-header{height:var(--header-height);background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:100}
+.app-shell{display:flex;flex-direction:column;height:100vh;max-width:100%;overflow:hidden}
+.app-header{height:var(--header-height);background:var(--bg-secondary);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:relative;flex-shrink:0;z-index:100}
 .header-left{display:flex;align-items:center;gap:12px}
 .logo{font-size:26px;font-weight:800;color:var(--text-primary);display:flex;align-items:center;gap:6px;letter-spacing:-0.3px}
 .logo-symbol{color:var(--accent);font-size:28px}
 .logo-sub{font-size:18px;color:var(--text-muted);font-weight:400;letter-spacing:0.5px;margin-left:2px;align-self:flex-end;padding-bottom:2px}
 .header-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
 .btn-hamburger{background:none;border:none;color:var(--text-primary);cursor:pointer;font-size:22px;padding:6px;display:none}
-.app-body{display:flex;flex:1;min-height:0;overflow-x:hidden;max-width:100%}
+.app-body{display:flex;flex:1;min-height:0;overflow:hidden;max-width:100%}
 
 /* ── EMERGENCY BUTTON ── */
 .btn-emergency-header{background:var(--emergency);color:#fff;border:none;padding:11px 22px;border-radius:8px;font-weight:800;font-size:22px;cursor:pointer;display:flex;align-items:center;gap:8px;letter-spacing:0.5px;animation:pulse-emergency 2.5s infinite}
@@ -77,7 +77,7 @@ a{color:inherit;text-decoration:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ── SIDEBAR ── */
-.sidebar{width:var(--sidebar-width);background:var(--bg-secondary);border-right:1px solid var(--border);overflow-y:auto;height:calc(100vh - var(--header-height));position:sticky;top:var(--header-height);flex-shrink:0;transition:transform 0.3s}
+.sidebar{width:var(--sidebar-width);background:var(--bg-secondary);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;height:100%;position:relative;top:0;flex-shrink:0;transition:transform 0.3s}
 .sidebar-section-label{font-size:24px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;color:var(--text-muted);padding:20px 18px 8px}
 .nav-item{display:flex;align-items:center;gap:12px;padding:13px 18px;color:var(--text-secondary);cursor:pointer;font-size:32px;transition:all 0.12s;border-left:0 solid transparent;user-select:none}
 .nav-item:hover{background:var(--bg-hover);color:var(--text-primary)}
@@ -87,7 +87,7 @@ a{color:inherit;text-decoration:none}
 .nav-icon{font-size:40px;width:48px;text-align:center;flex-shrink:0}
 
 /* ── MAIN CONTENT ── */
-.main-content{flex:1;padding:32px 36px;overflow-y:auto;overflow-x:hidden;min-width:0;max-width:100%}
+.main-content{flex:1;height:100%;padding:32px 36px;overflow-y:auto;overflow-x:hidden;min-width:0;max-width:100%}
 .section{display:none;width:100%;animation:fadein 0.2s ease}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.2}}
@@ -104,8 +104,8 @@ a{color:inherit;text-decoration:none}
 
 /* ── BUTTONS ── */
 .btn{display:inline-flex;align-items:center;gap:6px;padding:11px 20px;border-radius:6px;font-size:30px;font-weight:500;cursor:pointer;border:none;transition:all 0.12s;white-space:nowrap;font-family:inherit}
-.btn-primary{background:var(--accent);color:#000;font-weight:700}
-.btn-primary:hover{background:#00caee;transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(90deg,#5B4BFF,#EE11FB);color:#fff;font-weight:700}
+.btn-primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .btn-secondary{background:var(--bg-hover);color:var(--text-primary);border:1px solid var(--border)}
 .btn-secondary:hover{background:var(--border)}
 .btn-danger{background:var(--emergency);color:#fff;font-weight:600}
@@ -121,7 +121,7 @@ a{color:inherit;text-decoration:none}
 .form-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:130px}
 .form-group label{font-size:24px;font-weight:600;color:var(--text-secondary)}
 .input,.select,.textarea{background:var(--bg-primary);border:1px solid var(--border);border-radius:6px;color:var(--text-primary);font-size:32px;padding:11px 14px;transition:border-color 0.12s;width:100%;font-family:inherit}
-.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,180,216,0.1)}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(91,75,255,0.1)}
 /* Fix browser autofill overriding dark theme */
 input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,
 textarea:-webkit-autofill,select:-webkit-autofill{
@@ -136,7 +136,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 
 /* ── LISTS ── */
 .list-item{display:flex;align-items:center;gap:14px;padding:16px 18px;background:var(--bg-secondary);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;transition:border-color 0.12s}
-.list-item:hover{border-color:rgba(0,180,216,0.4)}
+.list-item:hover{border-color:rgba(91,75,255,0.4)}
 .list-item-content{flex:1;min-width:0}
 .list-item-title{font-size:30px;font-weight:600;color:var(--text-primary)}
 .list-item-subtitle{font-size:25px;color:var(--text-secondary);margin-top:3px;line-height:1.4}
@@ -146,7 +146,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 .badge{display:inline-block;padding:3px 10px;border-radius:100px;font-size:23px;font-weight:700;white-space:nowrap}
 .badge-red{background:var(--emergency-dim);color:var(--emergency);border:1px solid rgba(230,57,70,0.3)}
 .badge-orange{background:var(--warning-dim);color:var(--warning);border:1px solid rgba(247,127,0,0.3)}
-.badge-teal{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(0,180,216,0.3)}
+.badge-teal{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(91,75,255,0.3)}
 .badge-green{background:var(--success-dim);color:var(--success);border:1px solid rgba(46,160,67,0.3)}
 .badge-gray{background:rgba(139,148,158,0.13);color:var(--text-secondary);border:1px solid var(--border)}
 
@@ -177,15 +177,15 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 .chart-container{position:relative;width:100%;height:200px}
 .time-filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
 .time-btn{padding:5px 12px;border-radius:100px;border:1px solid var(--border);background:transparent;color:var(--text-secondary);font-size:24px;cursor:pointer;transition:all 0.12s;font-family:inherit}
-.time-btn.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:700}
+.time-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
 
 /* ── VITALS ENTRY ── */
-.vitals-entry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-bottom:4px}
+.vitals-entry-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-bottom:4px;align-items:end}
 
 /* ── STAT CARDS ── */
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-bottom:24px}
 .stat-card{background:var(--bg-card);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:border-color 0.12s}
-.stat-card:hover{border-color:rgba(0,180,216,0.4)}
+.stat-card:hover{border-color:rgba(91,75,255,0.4)}
 .stat-label{font-size:22px;text-transform:uppercase;letter-spacing:0.5px;color:var(--text-muted);margin-bottom:6px;font-weight:700}
 .stat-value{font-size:48px;font-weight:800}
 .stat-value.teal{color:var(--accent)}
@@ -212,7 +212,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 
 /* ── AI FEATURE LOCK ── */
 .ai-locked-row{display:flex;align-items:center;gap:10px;background:rgba(139,148,158,0.07);border:1px dashed var(--border);border-radius:8px;padding:12px 14px;font-size:26px;color:var(--text-muted)}
-.upgrade-banner{background:var(--accent-dim);border:1px solid rgba(0,180,216,0.2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:26px;color:var(--text-secondary);display:flex;align-items:center;gap:10px}
+.upgrade-banner{background:var(--accent-dim);border:1px solid rgba(91,75,255,0.2);border-radius:8px;padding:12px 16px;margin-bottom:16px;font-size:26px;color:var(--text-secondary);display:flex;align-items:center;gap:10px}
 .upgrade-banner span{color:var(--accent);font-weight:700}
 
 /* ── TABS ── */
@@ -240,7 +240,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 .pin-dot.filled{background:var(--accent)}
 .pin-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
 .pin-key{background:var(--bg-hover);border:1px solid var(--border);border-radius:8px;color:var(--text-primary);font-size:44px;font-weight:700;padding:14px;cursor:pointer;transition:all 0.1s;font-family:inherit}
-.pin-key:hover{background:var(--accent);color:#000;border-color:var(--accent)}
+.pin-key:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
 .pin-key:active{transform:scale(0.93)}
 .pin-error{color:var(--emergency);font-size:26px;margin-top:8px;min-height:20px}
 .pin-skip{color:var(--text-muted);font-size:24px;cursor:pointer;margin-top:10px;display:inline-block}
@@ -253,7 +253,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 .em-header-title{font-size:36px;font-weight:900;color:#fff;display:flex;align-items:center;gap:12px;letter-spacing:1px}
 .em-header-sub{font-size:22px;font-weight:400;color:rgba(255,255,255,0.75);display:block;margin-top:2px}
 .em-close-btn{background:rgba(0,0,0,0.25);color:#fff;border:2px solid rgba(255,255,255,0.4);padding:9px 18px;border-radius:6px;cursor:pointer;font-size:26px;font-weight:700;font-family:inherit}
-.em-body{padding:24px;max-width:820px;margin:0 auto}
+.em-body{padding:24px 28px;max-width:none;margin:0}
 .em-card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:10px;padding:18px;margin-bottom:16px}
 .em-card-title{font-size:22px;text-transform:uppercase;letter-spacing:1.2px;color:rgba(255,255,255,0.45);margin-bottom:12px;font-weight:700}
 .em-info-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
@@ -267,7 +267,8 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 .em-empty{color:rgba(255,255,255,0.3);font-size:28px;font-style:italic}
 
 /* ── MISC ── */
-.empty-state{text-align:center;padding:48px 24px;color:var(--text-muted)}
+.empty-state{text-align:center;padding:48px 24px;color:var(--text-muted);font-size:16px}
+.empty-state p{font-size:16px}
 .empty-icon{font-size:64px;margin-bottom:12px;display:block}
 .divider{border:none;border-top:1px solid var(--border);margin:20px 0}
 .tag{display:inline-block;padding:3px 10px;background:var(--bg-hover);border:1px solid var(--border);border-radius:100px;font-size:24px;color:var(--text-secondary)}
@@ -285,7 +286,7 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
   .sidebar-backdrop{position:fixed;inset:0;top:var(--header-height);background:rgba(0,0,0,0.5);z-index:190;display:none}
   .sidebar-backdrop.visible{display:block}
   .main-content{padding:16px 14px}
-  .two-col,.three-col{grid-template-columns:minmax(0,1fr)}
+  .two-col,.three-col,.vitals-charts,.em-grid,.vitals-entry-grid{grid-template-columns:minmax(0,1fr)}
   .stat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .em-info-grid{grid-template-columns:1fr 1fr}
   .logo-sub{display:none}
@@ -359,11 +360,11 @@ input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer}
 #onboarding-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;overflow:hidden}
 #onboarding-overlay.visible{display:flex}
 body.ob-open{overflow:hidden}
-.ob-dialog{background:var(--bg-card);width:min(95vw,800px);height:95vh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;border:1px solid var(--border)}
+.ob-dialog{background:var(--bg-card);width:min(95vw,1100px);height:auto;max-height:calc(100vh - 32px);display:flex;flex-direction:column;overflow:hidden;border-radius:16px;border:1px solid var(--border)}
 .ob-header{padding:28px 36px 22px;border-bottom:2px solid var(--border);flex-shrink:0;background:var(--bg-secondary);border-radius:16px 16px 0 0}
 .ob-header h2{font-size:26px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px}
 .ob-header p{font-size:16px;color:var(--text-secondary);line-height:1.5}
-.ob-body{padding:32px 36px;overflow-y:scroll;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
+.ob-body{padding:24px 28px;overflow-y:auto;flex:1;min-height:0;-webkit-overflow-scrolling:touch}
 .ob-footer{padding:24px 36px;border-top:2px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;gap:12px;background:var(--bg-secondary);border-radius:0 0 16px 16px}
 .ob-step{display:none}.ob-step.active{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
 .ob-disclaimer-text{font-size:34px;color:var(--text-secondary);line-height:1.7}
@@ -373,7 +374,7 @@ body.ob-open{overflow:hidden}
 .ob-divider{height:1px;background:var(--border);margin:14px 0}
 .ob-check-row{display:flex;align-items:flex-start;gap:12px;margin-top:20px;padding:14px;background:var(--bg-secondary);border-radius:10px;border:1px solid var(--border)}
 .ob-check-row input[type=checkbox]{width:30px;height:30px;flex-shrink:0;margin-top:4px;cursor:pointer;accent-color:var(--accent)}
-.ob-check-row label{font-size:34px;color:var(--text-secondary);line-height:1.5;cursor:pointer}
+.ob-check-row label{font-size:18px;color:var(--text-secondary);line-height:1.45;cursor:pointer}
 .ob-tier-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
 @media(max-width:560px){.ob-tier-grid{grid-template-columns:1fr}}
 .ob-tier-card{background:var(--bg-secondary);border:3px solid var(--border);border-radius:16px;padding:32px 24px;cursor:pointer;transition:all 0.15s;text-align:center}
@@ -428,13 +429,41 @@ body.ob-open{overflow:hidden}
 .bio-btn:hover{border-color:var(--accent);color:var(--accent)}
 .bio-btn.enrolled{border-style:solid;border-color:var(--success);color:var(--success)}
 .sync-btn{background:var(--accent-dim);border:1px solid var(--accent);color:var(--accent);padding:12px 20px;border-radius:8px;font-size:20px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s;display:flex;align-items:center;gap:8px}
-.sync-btn:hover{background:rgba(0,180,216,0.2)}
+.sync-btn:hover{background:rgba(91,75,255,0.2)}
 .sync-status{font-size:18px;color:var(--text-muted);margin-top:8px}
 .chain-badge{font-size:18px;background:rgba(46,160,67,0.15);color:var(--success);border:1px solid rgba(46,160,67,0.3);border-radius:10px;padding:4px 12px;font-weight:700;display:inline-flex;align-items:center;gap:6px}
+
+.vitals-charts{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.em-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sidebar-scroll{flex:1;min-height:0;overflow-y:auto}
+.sidebar-kit{flex-shrink:0;padding:12px 16px 16px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px;font-size:16px;line-height:1.35;background:var(--bg-secondary)}
+.sidebar-kit a{color:var(--accent);font-weight:700;text-decoration:none}
+.ai-read-note{font-size:16px;color:var(--text-muted);margin:8px 0 4px;line-height:1.4}
+#vault-status-banner{display:none;padding:10px 16px;font-size:16px;line-height:1.45;background:#2a2448;color:var(--text-primary);border-bottom:1px solid var(--border)}
+#section-dashboard .section-title{font-size:32px;margin-bottom:8px;padding-bottom:8px}
+#section-dashboard .card{padding:12px 16px;margin-bottom:10px}
+#section-dashboard .card-title{font-size:16px;margin-bottom:8px}
+#section-dashboard .stat-value{font-size:28px}
+#section-dashboard .stat-card{padding:10px}
+#section-dashboard .stat-grid{margin-bottom:10px;gap:10px}
+#section-dashboard .btn{font-size:16px;padding:8px 12px}
+@media(min-width:1100px){
+  #section-start-here,#section-help,#section-terms{column-count:2;column-gap:16px}
+  #section-start-here>.section-title,#section-help>.section-title,#section-terms>.section-title{column-span:all}
+  #section-start-here>.card,#section-help>.card,#section-terms>.card{break-inside:avoid;display:inline-block;width:100%}
+}
+#section-terms>p,#terms-return-bar{column-span:all}
+@media(max-width:1200px){
+  .vitals-entry-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:768px){
+  .vitals-charts,.em-grid,.vitals-entry-grid{grid-template-columns:minmax(0,1fr)}
+  #section-start-here,#section-help,#section-terms{column-count:1}
+}
 </style>
 <style>
   .keiko-android-install { text-align:center; padding:12px 16px 14px; border-top:1px solid rgba(255,255,255,0.08); background:rgba(0,0,0,0.25); }
-  .keiko-android-install a { display:inline-block; background:#00d4ff; color:#000; font-weight:800; font-size:15px; padding:10px 18px; border-radius:10px; text-decoration:none; }
+  .keiko-android-install a { display:inline-block; background:linear-gradient(90deg,#5B4BFF,#EE11FB); color:#fff; font-weight:800; font-size:15px; padding:10px 18px; border-radius:10px; text-decoration:none; }
   .keiko-android-install a:hover { opacity:0.9; }
   .keiko-android-install p { margin-top:6px; font-size:12px; opacity:0.65; }
 </style>
@@ -464,7 +493,7 @@ body.ob-open{overflow:hidden}
           </div>
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">🔒</span>
-            <span><strong style="color:var(--text-primary)">Your data stays yours.</strong> Most records live on your device. No ads and no data selling. Premium AI and blockchain backup send only the data those features need off your device — see Privacy for details.</span>
+            <span><strong style="color:var(--text-primary)">Your data stays yours.</strong> A free account encrypts the vault on this device and in Encrypted Backup. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers, and only after you tap an AI feature and agree.</span>
           </div>
           <div style="display:flex;align-items:flex-start;gap:16px;font-size:22px;color:var(--text-secondary);line-height:1.5">
             <span style="font-size:28px;flex-shrink:0">👨‍👩‍👧</span>
@@ -474,7 +503,7 @@ body.ob-open{overflow:hidden}
       </div>
       <div class="ob-footer">
         <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot"></div><div class="ob-dot"></div></div>
-        <button class="btn btn-primary" onclick="obGoStep(1)" style="padding:10px 28px;font-size:15px">Get Started →</button>
+        <button class="btn btn-primary" onclick="obGoStep(1)" style="padding:10px 28px;font-size:18px">Get Started →</button>
       </div>
     </div>
 
@@ -483,26 +512,32 @@ body.ob-open{overflow:hidden}
       <div class="ob-body" style="display:flex;flex-direction:column;justify-content:center;gap:0">
         <div style="text-align:center;font-size:52px;margin-bottom:16px">⚕️</div>
         <p style="font-size:26px;font-weight:700;color:var(--text-primary);margin-bottom:20px;text-align:center">One important thing before you start</p>
-        <div style="background:rgba(0,188,212,0.08);border:2px solid var(--accent);border-radius:14px;padding:28px;margin-bottom:24px">
+        <div style="background:rgba(91,75,255,0.08);border:2px solid var(--accent);border-radius:14px;padding:28px;margin-bottom:24px">
           <p style="font-size:24px;color:var(--text-secondary);line-height:1.7;margin:0">
             MyICE is a personal health organizer — <strong style="color:var(--text-primary)">not a medical service.</strong> Nothing in this app is medical advice, diagnosis, or treatment. Always consult your doctor for any medical decisions.<br><br>
             In a real emergency, <strong style="color:var(--text-primary)">call 911 immediately.</strong> Do not rely on this app in place of emergency services.
           </p>
         </div>
-        <div class="ob-check-row" style="margin-bottom:16px">
-          <input type="checkbox" id="ob-agree-check" onchange="document.getElementById('ob-next-1').disabled=!this.checked">
+        <div class="ob-check-row" style="margin-bottom:12px">
+          <input type="checkbox" id="ob-agree-check" onchange="obAcceptStep1()">
           <label for="ob-agree-check">I understand — MyICE is not medical advice. I will call 911 in a real emergency.</label>
         </div>
-        <p style="font-size:18px;color:var(--text-muted);line-height:1.6;text-align:center">
-          By continuing you also agree to our full <strong style="color:var(--text-secondary)">Terms &amp; Disclaimers</strong>, including our no-refund policy for Premium payments and service availability terms. You can read them anytime inside the app under <strong style="color:var(--text-secondary)">Terms &amp; Disclaimers</strong> in the menu.
-        </p>
+        <div class="ob-check-row" style="margin-bottom:12px">
+          <input type="checkbox" id="ob-terms-check" onchange="obAcceptStep1()">
+          <label for="ob-terms-check">I agree to the <a href="#" onclick="event.preventDefault();openTermsFromOb('section-terms');">Terms of Use</a>, including that MyICE is provided as-is with no warranty and the developer's liability is limited as described.</label>
+        </div>
+        <div class="ob-check-row" style="margin-bottom:12px">
+          <input type="checkbox" id="ob-ai-check" onchange="obAcceptStep1()">
+          <label for="ob-ai-check">I understand that if I use AI features, my question and related health details are sent in readable form to the MyICE server and the AI worker that answers. <a href="#" onclick="event.preventDefault();openTermsFromOb('chd-policy');">Privacy section</a></label>
+        </div>
+        <p style="font-size:16px;color:var(--text-muted);line-height:1.5;text-align:center"><a href="#" onclick="event.preventDefault();openTermsFromOb('chd-policy');">Consumer Health Data Privacy Policy</a></p>
       </div>
       <div class="ob-footer">
         <div style="display:flex;align-items:center;gap:12px">
           <button class="btn btn-secondary" onclick="obGoStep(0)" style="padding:8px 18px">← Back</button>
           <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot"></div></div>
         </div>
-        <button class="btn btn-primary" id="ob-next-1" disabled onclick="obGoStep(2)" style="padding:10px 28px;font-size:15px">Next →</button>
+        <button class="btn btn-primary" id="ob-next-1" disabled onclick="obStep1Next()" style="padding:10px 28px;font-size:18px">Next →</button>
       </div>
     </div>
 
@@ -520,7 +555,7 @@ body.ob-open{overflow:hidden}
               <li>All 22 sections</li>
               <li>Emergency ID view</li>
               <li class="no">No account needed</li>
-              <li class="no">Data on this device only</li>
+              <li class="no">Not encrypted on this device</li>
               <li class="no">Lost if cache cleared</li>
               <li class="no">No AI features</li>
             </ul>
@@ -533,8 +568,8 @@ body.ob-open{overflow:hidden}
             <ul class="ob-tier-features">
               <li>All 22 sections</li>
               <li>Emergency ID view</li>
-              <li>Username + password</li>
-              <li>Manual emergency backup to blockchain</li>
+              <li>Encrypted cloud sync of all your data</li>
+              <li>Use it on any device</li>
               <li>Survives cache clears</li>
               <li class="no">No AI features</li>
             </ul>
@@ -546,11 +581,10 @@ body.ob-open{overflow:hidden}
             <div class="ob-tier-price">$3 / month in LCAI</div>
             <ul class="ob-tier-features">
               <li>Everything in Free</li>
-              <li>Auto-sync all data to blockchain</li>
-              <li>Cross-device access</li>
               <li>AI lab analysis</li>
               <li>Drug interaction checker</li>
               <li>AI health assistant</li>
+              <li>Document summary after you tap AI</li>
             </ul>
           </div>
 
@@ -561,7 +595,7 @@ body.ob-open{overflow:hidden}
           <button class="btn btn-secondary" onclick="obGoStep(1)" style="padding:8px 18px">← Back</button>
           <div class="ob-progress"><div class="ob-dot done"></div><div class="ob-dot done"></div><div class="ob-dot done"></div></div>
         </div>
-        <button class="btn btn-primary" id="ob-next-2" disabled onclick="obFinish()" style="padding:10px 28px;font-size:15px">Get Started →</button>
+        <button class="btn btn-primary" id="ob-next-2" disabled onclick="obFinish()" style="padding:10px 28px;font-size:18px">Get Started →</button>
       </div>
     </div>
 
@@ -591,9 +625,8 @@ body.ob-open{overflow:hidden}
 
 <!-- ═══════════════════ STALE DATA WARNING BANNER ═══════════════════ -->
 <div id="stale-data-banner" style="display:none;position:sticky;top:0;z-index:1000;background:#7c2d12;border-bottom:3px solid #dc2626;padding:14px 20px;text-align:center;font-size:20px;color:#fecaca;font-weight:700">
-  ⚠️ Cloud sync failed — data may not be current. Verify before acting.
+  ⚠️ Encrypted Backup failed — data may not be current. Verify before acting.
 </div>
-
 <!-- ═══════════════════ PIN MODAL ═══════════════════ -->
 <div id="pin-modal">
   <div class="pin-dialog">
@@ -659,7 +692,7 @@ body.ob-open{overflow:hidden}
     <div id="identity-error" style="color:var(--emergency);font-size:22px;min-height:28px;margin-top:8px"></div>
     <div id="identity-skip-wrap" style="margin-top:14px">
       <button onclick="identitySkip()" style="background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;text-decoration:underline;font-family:inherit">Continue without identifying</button>
-      <div style="font-size:16px;color:var(--text-muted);margin-top:6px">(Free users only — no cloud sync)</div>
+      
     </div>
   </div>
 </div>
@@ -669,7 +702,7 @@ body.ob-open{overflow:hidden}
   <div class="acct-dialog">
     <button class="acct-close" onclick="closeAcctModal()">✕</button>
     <h2>🔐 <span id="acct-modal-title">My Account</span></h2>
-    <p id="acct-modal-desc">Secure your health data with a password account. Enables cloud backup and cross-device access (Premium).</p>
+    <p id="acct-modal-desc">Secure your health data with a password account. Enables encrypted cloud backup and cross-device access.</p>
 
     <!-- tabs: login / create -->
     <div class="acct-tabs" id="acct-tabs">
@@ -740,8 +773,8 @@ body.ob-open{overflow:hidden}
       By continuing, you confirm you understand this and accept responsibility for your choice to store and share your own information.
       MyICE is not a medical provider and does not give medical or legal advice.
     </div>
-    <div style="font-size:16px;line-height:1.6;color:var(--text-muted);margin-bottom:18px;padding:12px;border-radius:10px;border:1px solid rgba(0,180,216,0.35);background:rgba(0,180,216,0.08)">
-      <strong style="color:var(--accent)">Emergency backup change:</strong> Emergency fields synced on-chain are now <em>encrypted</em>. First responders decrypt using your physical QR/NFC code (the key is in the link fragment, never sent to our servers). Regenerating the code invalidates old cards.
+    <div style="font-size:16px;line-height:1.6;color:var(--text-muted);margin-bottom:18px;padding:12px;border-radius:10px;border:1px solid rgba(91,75,255,0.35);background:rgba(91,75,255,0.08)">
+      <strong style="color:var(--accent)">Emergency backup:</strong> The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
     </div>
     <label style="display:flex;gap:12px;align-items:flex-start;margin-bottom:18px;font-size:17px;line-height:1.5;cursor:pointer">
       <input type="checkbox" id="consent-check" style="width:22px;height:22px;margin-top:2px;flex-shrink:0" onchange="document.getElementById('consent-accept-btn').disabled=!this.checked">
@@ -764,7 +797,7 @@ body.ob-open{overflow:hidden}
     <button class="em-close-btn" onclick="hideEmergency()">✕ Close</button>
   </div>
   <div style="background:rgba(0,0,0,0.35);padding:8px 16px;font-size:13px;line-height:1.4;color:rgba(255,255,255,0.85);border-bottom:1px solid rgba(255,255,255,0.12)">
-    This screen is meant to open without a login. Emergency backup on-chain is <strong style="color:#fff">encrypted</strong>. Responders decrypt with your QR/NFC code (key in the link). Keep the physical code safe — without it, emergency data cannot be read.
+The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
   </div>
   <div class="em-body" id="em-body">
     <!-- Rendered by JS -->
@@ -776,6 +809,7 @@ body.ob-open{overflow:hidden}
 
 <!-- ═══════════════════ APP SHELL ═══════════════════ -->
 <div class="app-shell">
+  <div id="vault-status-banner"></div>
   <header class="app-header">
     <div class="header-left">
       <button class="btn-hamburger" onclick="toggleSidebar()">☰</button>
@@ -790,14 +824,15 @@ body.ob-open{overflow:hidden}
         👤 <span id="active-profile-name">My Profile</span>
       </button>
       <span id="auto-sync-status" style="display:none;font-size:13px;color:var(--accent);white-space:nowrap;margin-left:4px">☁️ Saving…</span>
-      <button class="btn btn-secondary" id="acct-header-btn" onclick="openAcctModal()" style="font-size:13px;padding:8px 10px;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;margin-left:6px;flex-shrink:1"><span id="acct-header-label">Login</span></button>
-      <button class="btn-emergency-header" onclick="showEmergency()">🚨 <span class="emerg-label">EMERGENCY</span><span class="emerg-short" style="display:none">SOS</span></button>
+      <button class="btn btn-secondary" id="acct-header-btn" onclick="openAcctModal()" style="font-size:22px;padding:11px 20px;white-space:nowrap;margin-left:6px;flex-shrink:0"><span id="acct-header-label">Login</span></button>
+      <button class="btn-emergency-header" onclick="showEmergency()">🚨 <span class="emerg-label">EMERGENCY</span><span class="emerg-short">SOS</span></button>
     </div>
   </header>
 
   <div class="app-body">
     <!-- ── SIDEBAR ── -->
     <nav class="sidebar" id="sidebar">
+      <div class="sidebar-scroll">
       <div class="sidebar-section-label">Quick Access</div>
       <div class="nav-item nav-emergency" data-section="emergency" onclick="showEmergency()">
         <span class="nav-icon">🚨</span> Emergency View
@@ -805,7 +840,7 @@ body.ob-open{overflow:hidden}
       <div class="nav-item" id="sidebar-sync-btn" onclick="sidebarSync()" style="color:var(--accent);border-left:0 solid transparent">
         <span class="nav-icon" id="sidebar-sync-icon">☁️</span>
         <span style="flex:1">
-          <span style="display:block">Sync to Cloud</span>
+          <span style="display:block">Encrypted Backup</span>
           <span id="sidebar-sync-status" style="font-size:18px;color:var(--text-muted)">Tap to sync</span>
         </span>
       </div>
@@ -903,8 +938,16 @@ body.ob-open{overflow:hidden}
       <div class="nav-item" data-section="terms" onclick="navTo('terms')">
         <span class="nav-icon">📋</span> Terms &amp; Disclaimers
       </div>
-      <div style="height:20px"></div>
+      <div style="height:12px"></div>
       <div id="sidebar-logout-area"></div>
+      </div>
+      <div class="sidebar-kit">
+        <a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener">𝕏 @KeikoDevLCAI</a>
+        <a href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a>
+        <a href="https://bridge.lightchain.ai/" target="_blank" rel="noopener">Get LCAI ↗</a>
+        <a href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" rel="noopener">🐬 Other Orca dApps →</a>
+        <a href="#" onclick="openTermsFromOb('chd-policy');return false;">Consumer Health Data Privacy</a>
+      </div>
     </nav>
 
     <!-- ── MAIN CONTENT ── -->
@@ -936,6 +979,7 @@ body.ob-open{overflow:hidden}
       </div>
     </div>
   </div>
+  <div class="two-col" style="gap:16px">
   <div class="card">
     <div class="card-title">📅 Upcoming Appointments</div>
     <div id="dash-appointments"></div>
@@ -943,6 +987,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">💊 Current Medications</div>
     <div id="dash-medications"></div>
+  </div>
   </div>
 </div>
 
@@ -964,7 +1009,7 @@ body.ob-open{overflow:hidden}
     <div class="card-title" style="font-size:24px">🚨 For First Responders — The Emergency Card</div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
       This is the most important feature in MyICE. If you are ever in an accident, unconscious, or unable to speak, a paramedic or emergency room doctor can pull up your emergency information <strong style="color:var(--text-primary)">instantly — no login, no password, no app download needed</strong>.<br><br>
-      After you sync, generate your <strong style="color:var(--text-primary)">Emergency QR code</strong> in Settings → Cloud Sync. First responders scan it (or open the link). The decrypt key stays in the link after <code>#</code> — never sent to our servers. They will see your:<br>
+      After you sync, generate your <strong style="color:var(--text-primary)">Emergency QR code</strong> in Settings → Encrypted Backup. First responders scan it (or open the link). The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. They will see your:<br>
     </p>
     <ul style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
       <li>Blood type and critical medical alerts</li>
@@ -1010,8 +1055,8 @@ body.ob-open{overflow:hidden}
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
       MyICE is a web app — meaning you can open it on <strong style="color:var(--text-primary)">any phone, tablet, or computer, anywhere in the world</strong>, just by going to:<br>
       <span style="font-family:monospace;font-size:17px;color:var(--accent)">myice.win</span><br><br>
-      <strong style="color:var(--text-primary)">Free users</strong> store data in their browser. This means your records are on that specific device. If you switch phones or clear your browser, the data stays behind.<br><br>
-      <strong style="color:var(--accent)">Premium subscribers ($3/month in LCAI)</strong> get their data backed up to the blockchain — meaning you can log in from any device, anywhere, and your full health records are always there. If you lose your phone, travel overseas, or visit a specialist in another city, everything is still accessible.<br><br>
+      A <strong style="color:var(--text-primary)">free account</strong> syncs everything, encrypted, so you can log in from any device. If you lose your phone, travel, or visit a specialist in another city, your records are still there. Guest use stays on this device only, and it is not encrypted.<br><br>
+      <strong style="color:var(--accent)">Premium ($3/month in LCAI)</strong> adds the AI features. Backup and cross-device access are already included with a free account.<br><br>
       <strong style="color:var(--text-primary)">Stay logged in while you browse:</strong> Once you log in, your session is remembered for the rest of that browser tab — even if you refresh the page. You will not need to log in again until you close the tab or tap Log Out. This works the same way as your bank or email.
     </p>
   </div>
@@ -1097,20 +1142,20 @@ body.ob-open{overflow:hidden}
         <li>All 22 health sections — medications, allergies, conditions, vitals, documents, and more</li>
         <li>Emergency View — your medical ID for first responders, no login needed</li>
         <li>Call 911 and tap-to-call your emergency contacts from the Emergency tab</li>
-        <li>Manual emergency backup to blockchain (free account)</li>
+        <li>Encrypted Backup of all your records with a free account</li>
         <li>Family profiles, care team, appointment tracking, and everything else</li>
       </ul>
     </div>
     <div>
       <div style="font-size:20px;font-weight:700;color:var(--accent);margin-bottom:8px">⭐ Premium — $3/month in LCAI</div>
       <ul style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
-        <li><strong style="color:var(--text-primary)">🎙️ AI Health Assistant with Voice</strong> — speak or type any health question and get an answer. Knows your medications, conditions, and allergies. Can look up your doctor's phone number and give you a tap-to-call button.</li>
+        <li><strong style="color:var(--text-primary)">🎙️ AI Health Assistant with Voice</strong> — speak or type any health question and get an answer. It can see your medications, conditions, and allergies. It does not receive other people's names. AI requests can be read by the server and the AI worker that answers.</li>
         <li>Drug interaction checker — checks all your medications for potential interactions</li>
         <li>Medication explainer — plain-English explanation of what any medication does</li>
         <li>Lab result analysis — helps you understand your bloodwork before your next appointment</li>
         <li>Symptom pattern analysis — reviews your symptom journal for patterns worth discussing with your doctor</li>
         <li>Doctor question generator — creates a personalized list of questions before an appointment</li>
-        <li>Document AI — reads and summarizes uploaded medical documents</li>
+        <li>Document AI — choose a PDF or photo and MyICE reads the text on your device into Notes. AI can then summarize and file it.</li>
       </ul>
       <p style="font-size:20px;line-height:1.8;color:var(--text-secondary);margin-top:12px">
         To upgrade, go to <strong style="color:var(--accent)">Settings → Subscription</strong>. Payment is made in LCAI — the Lightchain AI token, available on Uniswap and through the Lightchain bridge.
@@ -1124,12 +1169,12 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title" style="font-size:24px">🔐 Your Privacy & How Data Is Stored</div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
-      <strong style="color:var(--text-primary)">Free users:</strong> Your vault is stored on your device (browser storage). If you do not use Premium AI or cloud backup, health records stay on that device. Anyone you share your PIN or account with can see them. Clearing the browser can erase local data — export a backup first.<br><br>
-      <strong style="color:var(--accent)">Premium users:</strong> You can back up to the Lightchain blockchain. <strong>Emergency data is encrypted on-chain</strong>; first responders decrypt with your QR/NFC code (no login/password). Other private vault data is encrypted with your password before upload. <strong>Premium AI features</strong> send the questions and health details needed for that feature to our app server and the Lightchain AI network so you can get an answer — that is not “device only.” We do not sell your data or show ads.
+      A free account keeps the vault encrypted on this device and in Encrypted Backup. The server and the chain see ciphertext only. Guest data is not encrypted on this device.<br><br>
+      AI features, after you tap them and agree, send the question and the health details needed to answer it in readable form to the MyICE server and the AI worker that answers. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. We do not sell your data or show ads.
     </p>
   </div>
 
-  <div class="card" style="border-color:var(--accent);background:rgba(0,188,212,0.07)">
+  <div class="card" style="border-color:var(--accent);background:rgba(91,75,255,0.07)">
     <div class="card-title" style="font-size:24px">📱 Using MyICE on Multiple Devices</div>
     <p style="font-size:20px;line-height:1.8;color:var(--text-secondary)">
       MyICE works on your phone, your home computer, a family member's tablet — anywhere. One account, all your data.
@@ -1149,14 +1194,14 @@ body.ob-open{overflow:hidden}
     <div class="card-title" style="color:var(--success);font-size:24px">✅ Quick Start — What to Do First</div>
     <ol style="font-size:20px;line-height:2;color:var(--text-secondary);padding-left:24px;margin:0">
       <li>Tap <strong style="color:var(--text-primary)">Log In</strong> at the top right → go to <strong style="color:var(--text-primary)">Create Account</strong> and set a username and password. <em>Write these down</em> — anyone you want to have access will use them too.</li>
-      <li>After logging in, a banner will appear at the bottom — tap <strong style="color:var(--text-primary)">Set up</strong> to enable fingerprint / Face ID login. After this you will never need to type your password again.</li>
+      <li>After logging in, if this browser supports fingerprint or Face ID, a banner will appear — tap <strong style="color:var(--text-primary)">Set up</strong>. Otherwise keep using your password.</li>
       <li>Go to <strong style="color:var(--text-primary)">Settings → Who Has Access</strong> and add yourself with a name and personal PIN (4–6 digits). Add anyone else who helps with your care (spouse, nurse, etc.) with their own name and PIN.</li>
       <li>Go to <strong style="color:var(--text-primary)">My Profile</strong> and enter your name, date of birth, and blood type</li>
       <li>Go to <strong style="color:var(--text-primary)">Medical Alerts</strong> and add your most critical conditions (e.g. diabetic, heart condition)</li>
       <li>Go to <strong style="color:var(--text-primary)">Medications</strong> and add everything you take, including over-the-counter meds</li>
       <li>Go to <strong style="color:var(--text-primary)">Allergies</strong> and add any drug or food allergies — especially life-threatening ones</li>
       <li>Go to <strong style="color:var(--text-primary)">Emergency Contacts</strong> and add at least one person with a phone number</li>
-      <li>In Settings, tap <strong style="color:var(--text-primary)">Sync to Cloud</strong> to back up your data to the blockchain</li>
+      <li>In Settings, tap <strong style="color:var(--text-primary)">Encrypted Backup</strong> to back up your data to the blockchain</li>
       <li>Install MyICE to your phone or computer desktop — see the <strong style="color:var(--accent)">"Install MyICE"</strong> card below for step-by-step instructions for iPhone, Android, and PC</li>
       <li>Share the account username and password with anyone who helps with your care — and tell them their PIN</li>
     </ol>
@@ -1239,7 +1284,7 @@ body.ob-open{overflow:hidden}
     <div class="card-title">Emergency Visibility — control what paramedics see</div>
     <p style="font-size:14px;color:var(--text-secondary);line-height:1.5;margin-bottom:12px">
       Items marked for Emergency View appear on the SOS screen without a login.
-      If you use <strong style="color:var(--text-primary)">Sync to Chain</strong>, those emergency fields are <strong style="color:var(--accent)">encrypted</strong> before they go on-chain. First responders open them only by scanning your physical QR/NFC code, which carries the decrypt key. Only mark what you'd want a responder to see in an emergency.
+      If you use <strong style="color:var(--text-primary)">Encrypted Backup</strong>, those emergency fields are <strong style="color:var(--accent)">encrypted</strong> before they go on-chain. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. Only mark what you'd want a responder to see in an emergency.
     </p>
     <div id="prof-visibility-list" style="display:flex;flex-direction:column;gap:10px"></div>
   </div>
@@ -1464,13 +1509,11 @@ body.ob-open{overflow:hidden}
   <div class="section-title"><span class="title-icon">📊</span> Vitals</div>
   <div class="card">
     <div class="card-title">Log Vitals</div>
-    <div class="form-row">
+    <div class="vitals-entry-grid">
       <div class="form-group">
         <label>Date &amp; Time</label>
         <input class="input" type="datetime-local" id="vital-datetime">
       </div>
-    </div>
-    <div class="vitals-entry-grid">
       <div class="form-group">
         <label>Systolic BP (mmHg)</label>
         <input class="input" id="vital-sys" type="number" placeholder="120" min="40" max="300">
@@ -1512,6 +1555,7 @@ body.ob-open{overflow:hidden}
     <button class="time-btn" onclick="setVitalsRange('all',this)">All</button>
   </div>
 
+  <div class="vitals-charts">
   <div class="chart-card">
     <div class="chart-header"><div class="chart-title">🩸 Blood Pressure</div><div class="chart-latest" id="chart-bp-latest"></div></div>
     <div class="chart-subtitle">Normal range: systolic 90–120 mmHg · diastolic 60–80 mmHg</div>
@@ -1541,6 +1585,7 @@ body.ob-open{overflow:hidden}
     <div class="chart-header"><div class="chart-title">🌡️ Temperature</div><div class="chart-latest" id="chart-temp-latest"></div></div>
     <div class="chart-subtitle">Normal range: 97–99°F</div>
     <div class="chart-container"><canvas id="chart-temp"></canvas></div>
+  </div>
   </div>
   <div class="card">
     <div class="card-title">Recent Entries</div>
@@ -1578,15 +1623,17 @@ body.ob-open{overflow:hidden}
     <div class="form-row">
       <div class="form-group">
         <label>Upload File (PDF or Image)</label>
-        <input class="input" type="file" id="doc-file" accept=".pdf,image/*" style="padding:6px">
+        <input class="input" type="file" id="doc-file" accept=".pdf,image/*" style="padding:6px" onchange="onDocFileChosen(this)">
       </div>
       <div class="form-group">
         <label>Notes</label>
-        <input class="input" id="doc-notes" placeholder="Optional notes">
+        <textarea class="textarea" id="doc-notes" placeholder="Text from the file lands here. Fix it, then Save."></textarea>
       </div>
     </div>
+    <div id="doc-read-progress" class="ai-read-note"></div>
+    <p class="ai-read-note">Choose a PDF or photo and MyICE reads the text on your device into Notes. The file is not kept. Blurry photos and handwriting may read badly.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <button class="btn btn-primary" onclick="addDocument()">+ Upload Document</button>
+      <button class="btn btn-primary" onclick="addDocument()">Save</button>
       <button class="btn btn-secondary" id="btn-analyze-doc" onclick="analyzeDocument()">🤖 AI Categorize &amp; Summarize</button>
     </div>
     <div id="doc-ai-result" style="margin-top:12px"></div>
@@ -2140,7 +2187,7 @@ body.ob-open{overflow:hidden}
 ══════════════════════════════════════ -->
 <div class="section" id="section-family">
   <div class="section-title"><span class="title-icon">👨‍👩‍👧</span> Family Profiles</div>
-  <div style="background:var(--accent-dim);border:1px solid rgba(0,180,216,0.25);border-radius:10px;padding:14px 18px;font-size:14px;color:var(--text-secondary);margin-bottom:18px;line-height:1.6">
+  <div style="background:var(--accent-dim);border:1px solid rgba(91,75,255,0.25);border-radius:10px;padding:14px 18px;font-size:14px;color:var(--text-secondary);margin-bottom:18px;line-height:1.6">
     👤 <strong style="color:var(--text-primary)">This is not your own profile.</strong> Your own medical record lives under <strong>My Profile</strong> in the sidebar.<br>
     Use this section to store health records for other people you care for — spouse, child, parent, caregiver, etc. Each gets their own complete, separate record.
   </div>
@@ -2174,17 +2221,16 @@ body.ob-open{overflow:hidden}
      SECTION: SETTINGS
 ══════════════════════════════════════ -->
 <div class="section" id="section-settings">
-  
-      <div class="card" id="settings-x-contact" style="margin:16px 0;padding:16px;border:1px solid var(--border);border-radius:12px">
-        <div style="font-weight:700;margin-bottom:6px">Contact</div>
-        <a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener" style="color:var(--accent,#9b7fe8);font-weight:600;text-decoration:none">𝕏 @KeikoDevLCAI</a>
-        <div style="font-size:14px;color:var(--text-secondary);margin-top:6px">Questions or feedback</div>
-      </div>
 <div class="section-title"><span class="title-icon">⚙️</span> Settings</div>
+      <div class="card" id="settings-x-contact" style="margin:0 0 16px;padding:16px;border:1px solid var(--border);border-radius:12px">
+        <div style="font-weight:700;margin-bottom:6px">Contact</div>
+        <a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600;text-decoration:none">𝕏 @KeikoDevLCAI</a>
+        <div style="font-size:16px;color:var(--text-secondary);margin-top:6px">Questions or feedback. <a href="#" onclick="contactDev(event)">Contact Developer via OrcaMail</a></div>
+      </div>
 
   <!-- ── CLOUD SYNC (top) ── -->
   <div class="card" id="acct-settings-card-top">
-    <div class="card-title">☁️ Cloud Sync</div>
+    <div class="card-title">☁️ Encrypted Backup</div>
     <div id="acct-settings-content">
       <!-- filled by JS -->
     </div>
@@ -2224,7 +2270,7 @@ body.ob-open{overflow:hidden}
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
       <div>
         <div id="sub-status-display" style="font-size:18px;font-weight:700;margin-bottom:6px"></div>
-        <div style="font-size:13px;color:var(--text-secondary)">AI features (drug interactions, lab analysis, pattern detection) require Premium.</div>
+        <div style="font-size:16px;color:var(--text-secondary)">Premium is the AI features. A free account already includes Encrypted Backup.</div>
         <div style="font-size:13px;color:var(--text-muted);margin-top:4px">Premium is $3/month in LCAI tokens.</div>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap" id="btn-toggle-premium-wrap">
@@ -2239,14 +2285,14 @@ body.ob-open{overflow:hidden}
       <button class="btn btn-danger" onclick="clearAllData()">🗑️ Clear All Data</button>
       <button class="btn btn-danger" onclick="eraseBlockchainRecord()">🧹 Erase my blockchain record</button>
     </div>
-    <div style="font-size:12px;color:var(--text-muted);margin-top:10px">Vault data is stored on this device by default. Premium AI and blockchain backup send limited data off-device when you use those features — see Terms → Your Data &amp; Privacy. Emergency on-chain data is encrypted; the decrypt key lives in your QR/NFC code. “Clear All Data” is local-only; “Erase my blockchain record” also clears the chain entry and destroys the emergency key.</div>
+    <div style="font-size:16px;color:var(--text-muted);margin-top:10px">A free account keeps the vault encrypted on this device and in Encrypted Backup. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. AI requests can be read by the server and the AI worker that answers, only after you tap an AI feature and agree. Clear All Data is local. Erase my blockchain record clears the current chain entry. Old encrypted copies stay in chain history.</div>
   </div>
   <div class="card">
     <div class="card-title">ℹ️ About MyICE</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.7">
       <p><strong style="color:var(--text-primary)">MyICE ⚕️</strong> is your personal health vault and emergency medical ID. ICE stands for <em>In Case of Emergency</em> — a standard recognized by paramedics, police, and ER doctors worldwide.</p>
       <br>
-      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> By default, your vault lives on your device. We do not sell your data or show ads. Premium AI and blockchain backup send limited data off-device when you use those features (see “Your Data &amp; Privacy” below).</p>
+      <p><strong style="color:var(--accent)">Your privacy is our core promise.</strong> A free account encrypts the vault on this device and in Encrypted Backup. Nothing is sold and nothing is used for ads. AI requests can be read by the server and the AI worker that answers. See the Consumer Health Data Privacy Policy in Terms.</p>
       <br>
       <p style="color:var(--warning)">⚠️ <strong>Not a substitute for medical advice.</strong> MyICE is an organizational tool. Always consult your healthcare provider for medical decisions. In an emergency, call 911.</p>
     </div>
@@ -2277,7 +2323,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">📥 Import Records — Have AI Explain Them</div>
     <div style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:16px">
-      Download your health records from any patient portal and import them here. The AI will read the file, explain what it says in plain English, and flag anything important.
+      Download your health records from any patient portal and import them here. MyICE reads the text on your device. The file is not kept. AI runs only if you tap the button.
       <br><br>
       Accepts: <strong>PDF, text files, or CCDA/XML</strong> (the standard export format used by most major health systems).
     </div>
@@ -2330,9 +2376,9 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">Is my data private?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p><strong style="color:var(--accent)">Mostly on your device</strong> — the vault is kept in your browser’s local storage. It leaves your device when you use features that need the network: for example Premium AI (your question and related health details go to our server and AI network) or blockchain backup. <strong>Emergency data stored on-chain is encrypted</strong>; responders open it only with your QR/NFC code. We do not sell your data. We do not run a traditional “medical records database” of free-tier vaults on our side.</p>
+      <p>A free account encrypts the vault on this device and in Encrypted Backup. The server and the chain see ciphertext only. Guest data is not encrypted on this device. Create a free account to lock it with your password.</p>
       <br>
-      <p>Data also leaves your device when you use Premium AI (lab analysis, drug checks, health chat, etc.) or blockchain backup. AI requests include the details needed for that feature and go to our app server and the Lightchain AI network. Blockchain emergency fields are encrypted (decrypt key is in your QR/NFC code, never on our servers). See “Your Data &amp; Privacy” in Terms for the full picture.</p>
+      <p>AI requests can be read by the server and the AI worker that answers. They leave the device only when you tap an AI feature after agreeing. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. See the Consumer Health Data Privacy Policy in Terms.</p>
     </div>
   </div>
 
@@ -2388,7 +2434,7 @@ body.ob-open{overflow:hidden}
         <li>Lab result analysis — plain-English explanation of your blood work</li>
         <li>Drug interaction checker — AI scans your full medication list for conflicts</li>
         <li>Medication explainer — what each drug does, side effects, warnings</li>
-        <li>Document AI — upload a medical document, AI reads and files it</li>
+        <li>Document AI — choose a PDF or photo and MyICE reads the text on your device into Notes. AI can then summarize and file it.</li>
         <li>Symptom pattern analysis — AI spots trends in your journal</li>
         <li>Appointment question suggester — personalized questions for your next visit</li>
         <li>AI health assistant chat</li>
@@ -2399,7 +2445,7 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">How do I pay for Premium?</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>Premium is billed monthly in LCAI — the native token of the Lightchain AI network. Payment is made from the crypto wallet you connect, such as Trust Wallet.</p>
+      <p>Premium is billed monthly in LCAI — the native token of the Lightchain AI network. Payment is made from the crypto wallet you connect (MetaMask, Trust Wallet, or any Lightchain wallet).</p>
       <br>
       <p>To subscribe, go to <strong>Settings</strong> and tap <strong>Upgrade to Premium</strong>. You will be prompted to send the current monthly amount in LCAI to activate your subscription.</p>
       <br>
@@ -2454,6 +2500,8 @@ body.ob-open{overflow:hidden}
 ══════════════════════════════════════ -->
 <div class="section" id="section-terms">
   <div class="section-title"><span class="title-icon">📋</span> Terms &amp; Disclaimers</div>
+  <div id="terms-return-bar" style="display:none;margin-bottom:12px"><button class="btn btn-primary" type="button" onclick="returnToAgreement()">Return to agreement</button></div>
+  <p style="font-size:16px;color:var(--text-muted);margin:-8px 0 16px">Last updated: December 12, 2026 · Version 2026-12-12-v2</p>
 
   <div class="card" style="border-left:3px solid var(--warning)">
     <div class="card-title" style="color:var(--warning)">⚠️ Not Medical Advice</div>
@@ -2498,26 +2546,48 @@ body.ob-open{overflow:hidden}
   <div class="card">
     <div class="card-title">Limitation of Liability</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p>To the fullest extent permitted by applicable law, the creators, operators, and contributors of MyICE shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages arising from your use of — or inability to use — this application or its AI features.</p>
-      <br>
-      <p>This includes but is not limited to: any harm resulting from reliance on AI-generated health information, loss of stored health data, unauthorized access to your device or records, service outages, or any medical decision made based on information displayed in this app.</p>
-      <br>
-      <p>Your use of MyICE is entirely at your own risk.</p>
+      <p>To the fullest extent permitted by law, the developer's total liability for any claim relating to MyICE is limited to the amount you paid for MyICE in the 12 months before the claim (or $0 if you paid nothing). Nothing in these Terms excludes or limits any liability that cannot be excluded or limited under applicable law.</p>
     </div>
   </div>
 
   <div class="card">
     <div class="card-title">Your Data &amp; Privacy</div>
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
-      <p><strong>Default:</strong> Your vault is stored on your device using browser localStorage.</p>
+      <p>A free account gets full Encrypted Backup and cross-device access. Premium adds AI features. The vault on a logged-in device is encrypted with your password. Guest data is not encrypted on this device.</p>
       <br>
-      <p><strong>When data leaves your device:</strong></p>
+      <p>AI requests can be read by the server and the AI worker that answers. They are sent only when you tap an AI feature after the AI consent. The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.</p>
+      <br>
+      <p>Nothing is sold and nothing is used for ads. See the Consumer Health Data Privacy Policy below for categories, export, and erase. You are responsible for your device, PINs, and password. We cannot recover a lost password.</p>
+    </div>
+  </div>
+
+  <div class="card" id="chd-policy">
+    <div class="card-title">Consumer Health Data Privacy Policy</div>
+    <div style="font-size:16px;color:var(--text-secondary);line-height:1.7">
+      <p>This section is the consumer health data privacy policy for MyICE (Washington My Health My Data Act, Nevada SB 370, and Connecticut consumer health data laws). The developer is the developer (KeikoDev). Contact is OrcaMail.</p>
+      <br>
+      <p><strong>Categories and why</strong></p>
       <ul style="margin:8px 0 12px 18px;line-height:1.55">
-        <li><strong>Premium AI</strong> — questions and related health details (for example meds, conditions, lab text) are sent to our app server and the Lightchain AI network to generate a response. Do not use AI for anything you are unwilling to transmit.</li>
-        <li><strong>Blockchain backup</strong> (manual emergency backup is free; automatic full sync is Premium) — emergency data is encrypted on-chain; first responders decrypt with your physical QR/NFC code (key never uploaded). Other private vault data is encrypted with your password before upload. Blockchain storage is permanent — regenerating your emergency code invalidates old cards but does not erase prior ciphertext from history.</li>
-        <li><strong>Account / sync</strong> — if you use login and cloud sync, backup data moves as described in the app for those features.</li>
+        <li><strong>Profile</strong> (name, date of birth, address, phone, blood type, organ donor) — to show your record and the emergency card.</li>
+        <li><strong>Conditions, medications, allergies, vitals, lab notes, document notes, appointments, history, vaccinations, vision, devices, symptoms, goals, alerts, and DNR</strong> — so you can organize your own health information.</li>
+        <li><strong>Care team and emergency contacts</strong> — names and phone numbers of other people, stored so you can reach them. They are not sent to AI.</li>
+        <li><strong>Emergency subset that stays readable on this device without a login</strong> — name, date of birth, blood type, organ donor, conditions, medications, allergies, contacts, and DNR, so a responder can open the card.</li>
+        <li><strong>Payments</strong> — wallet address and transaction hash, which are public on the chain.</li>
       </ul>
-      <p>We do not sell your personal health information or show third-party ads. You are responsible for your device, PINs, and password. We cannot recover lost local data or reset PINs for you.</p>
+      <p><strong>Where it goes</strong></p>
+      <ul style="margin:8px 0 12px 18px;line-height:1.55">
+        <li><strong>Device only</strong> — guest records, and the emergency subset cached so the card opens without a login.</li>
+        <li><strong>Encrypted Backup</strong> — a free account. The server and the chain see ciphertext only.</li>
+        <li><strong>AI</strong> — readable by the MyICE server and the Lightchain AI worker that answers, only after you tap an AI feature and agree.</li>
+        <li><strong>Payments</strong> — wallet address and transaction hash, public on the chain.</li>
+      </ul>
+      <p>Nothing is sold and nothing is used for ads. MyICE does not install its own analytics tracker. The only analytics that may run is Cloudflare's basic analytics on the website host.</p>
+      <br>
+      <p><strong>Access, clear, erase.</strong> Export writes a JSON file from this device (Settings → Export All Data). Clear All Data removes what is on this device. Erase my blockchain record clears the current chain entry. Old encrypted copies stay in chain history and cannot be deleted from that history. Regenerating the emergency code makes old cards stop opening. It does not erase prior ciphertext.</p>
+      <br>
+      <p><strong>Contact.</strong> Use Contact Developer via OrcaMail. The developer (KeikoDev) does not publish a personal email.</p>
+      <br>
+      <p><strong>Reproductive and sexual health information.</strong> It is only sent off the device when you tap an AI feature after giving the AI consent above. Backups are encrypted, so the developer cannot read it. It is never sold or shared for ads. You can withdraw consent by not using AI and by clearing or erasing your data.</p>
     </div>
   </div>
 
@@ -2526,7 +2596,7 @@ body.ob-open{overflow:hidden}
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
       <p><strong>MyICE is not a HIPAA-covered entity.</strong> The Health Insurance Portability and Accountability Act (HIPAA) applies to healthcare providers, health insurance plans, and healthcare clearinghouses — and the vendors that process data on their behalf. MyICE is a personal health organizer built for individual use. It is not affiliated with any healthcare provider or insurance company, and it does not receive, transmit, or process health information on behalf of any covered entity.</p>
       <br>
-      <p><strong>Your data is yours.</strong> Free use keeps the vault on your device. Blockchain backup and Premium AI involve network services as described in “Your Data &amp; Privacy.” MyICE does not sell your health data. We are not a HIPAA-covered hospital system; this is a consumer self-service tool. Always call 911 in a real emergency and follow your clinician’s advice.</p>
+      <p><strong>Your data is yours.</strong> A free account gets full Encrypted Backup. Premium adds AI features. AI requests can be read by the server and the AI worker that answers. Nothing is sold. MyICE is not a HIPAA-covered hospital system. Always call 911 in a real emergency and follow your clinician’s advice.</p>
       <br>
       <p><strong>FTC Health Breach Notification.</strong> Although HIPAA does not apply, MyICE is committed to complying with the Federal Trade Commission's Health Breach Notification Rule. In the unlikely event that your health data stored through MyICE were ever exposed due to a security breach, we would notify affected users promptly in accordance with that rule.</p>
       <br>
@@ -2551,7 +2621,7 @@ body.ob-open{overflow:hidden}
     <div style="font-size:14px;color:var(--text-secondary);line-height:1.8">
       <p><strong>MyICE is a personal tool for storing your own health information.</strong> You alone decide what to enter and what to share. You are responsible for ensuring your use of MyICE complies with the laws of your own country, state, or region — health and privacy laws vary by location. Your data is stored on a public blockchain, which is permanent and may not be fully deletable. By continuing, you confirm you understand this and accept responsibility for your choice to store and share your own information. MyICE is not a medical provider and does not give medical or legal advice.</p>
       <br>
-      <p>Emergency fields synced on-chain are encrypted. The decrypt key is carried in your emergency QR/NFC code (URL fragment), not stored on our servers. Regenerating the code makes old cards useless. Prior ciphertext may still exist in blockchain history.</p>
+      <p>The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. Regenerating the code makes old cards useless. Prior ciphertext may still exist in blockchain history.</p>
     </div>
   </div>
 
@@ -2567,7 +2637,7 @@ body.ob-open{overflow:hidden}
   <!-- OrcaPod — shown only on Help page -->
   <!-- ── ORCA POD LINK ── -->
 <div style="text-align:center;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.07);">
-  <a href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" style="color:#7ec8e3;font-size:13px;text-decoration:none;font-weight:600;letter-spacing:.02em;">🐬 Other Orca dApps →</a>
+  <a href="https://keiko-dev-lcai.github.io/orcapod/" target="_blank" style="color:#CCCEEF;font-size:13px;text-decoration:none;font-weight:600;letter-spacing:.02em;">🐬 Other Orca dApps →</a>
 </div>
 </div>
 
@@ -2617,8 +2687,8 @@ async function myiceAiPost(path, payload) {
   const eth = window.ethereum;
   if (!eth || !eth.request) {
     throw new Error(freeAiWindowOpen()
-      ? 'Open MyICE in Trust Wallet and sign with the wallet you are using.'
-      : 'Open MyICE in Trust Wallet and sign with the wallet that paid for Premium.');
+      ? 'Open MyICE in a wallet (MetaMask, Trust Wallet, or any Lightchain wallet) and sign.'
+      : 'Open MyICE in a wallet (MetaMask, Trust Wallet, or any Lightchain wallet) and sign with the wallet that paid for Premium.');
   }
   const accounts = await eth.request({ method: 'eth_requestAccounts' });
   const address = String((accounts && accounts[0]) || '').toLowerCase();
@@ -2690,6 +2760,7 @@ async function restoreSessionFromStorage() {
     _sessionAddr         = data.address;
     _sessionSeedHex      = data.seedHex || null;
     _sessionLoggedIn     = true;
+    await unlockVault();
     _currentIdentityId   = data.identityId   || '';
     _currentIdentityName = data.identityName || '';
     migrateIdentityRoles();
@@ -3228,8 +3299,122 @@ function removeAiChatThinking() {
   if(el) el.remove();
 }
 
+const TERMS_VERSION = '2026-12-12-v2';
+const AI_NOTICE_KEY = 'myice_ai_notice_v1';
+const AI_READ_LINE = 'AI requests can be read by the server and the AI worker that answers.';
+let _aiNoticePromise = null;
+let _prfReady = false;
+let _termsReviewOnly = false;
+
+function aiNoticeAccepted() {
+  try { return localStorage.getItem(AI_NOTICE_KEY) === '1'; } catch (e) { return false; }
+}
+function ensureAiNotice() {
+  if (aiNoticeAccepted()) return Promise.resolve(true);
+  if (_aiNoticePromise) return _aiNoticePromise;
+  _aiNoticePromise = new Promise(resolve => {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay visible';
+    overlay.innerHTML = '<div class="modal-dialog" style="max-width:640px"><div class="modal-title">Before you use AI</div><p style="font-size:18px;line-height:1.6;color:var(--text-secondary)">AI features send your question and the health details needed to answer it (such as medications and conditions) to the MyICE server and to the Lightchain AI worker that answers. They can read that request. Your vault and backup stay encrypted. Don\'t include names or details you don\'t want shared. This can include reproductive or sexual health information (for example pregnancy, menstrual or fertility data, or sexual health conditions) if it is in your question or your records. By tapping I Agree, you consent to sending that information for this purpose.</p><label class="ob-check-row" style="margin-top:16px"><input type="checkbox" id="ai-notice-check"><span style="font-size:18px;line-height:1.45">I Agree</span></label><div class="modal-actions"><button class="btn btn-secondary" id="ai-notice-cancel" type="button">Cancel</button><button class="btn btn-primary" id="ai-notice-yes" type="button" disabled>I Agree</button></div></div>';
+    document.body.appendChild(overlay);
+    const box = overlay.querySelector('#ai-notice-check');
+    const yes = overlay.querySelector('#ai-notice-yes');
+    box.addEventListener('change', () => { yes.disabled = !box.checked; });
+    yes.addEventListener('click', () => {
+      if (!box.checked) return;
+      localStorage.setItem(AI_NOTICE_KEY, '1');
+      overlay.remove();
+      _aiNoticePromise = null;
+      resolve(true);
+    });
+    overlay.querySelector('#ai-notice-cancel').addEventListener('click', () => {
+      overlay.remove();
+      _aiNoticePromise = null;
+      resolve(false);
+    });
+  });
+  return _aiNoticePromise;
+}
+function stampAiNotes() {
+  document.querySelectorAll('#btn-interactions,#btn-analyze-lab,#btn-analyze-doc,#btn-suggest-questions,#btn-analyze-symptoms').forEach(el => {
+    if (el.nextElementSibling && el.nextElementSibling.classList && el.nextElementSibling.classList.contains('ai-read-note')) return;
+    const n = document.createElement('div');
+    n.className = 'ai-read-note';
+    n.textContent = AI_READ_LINE;
+    el.insertAdjacentElement('afterend', n);
+  });
+  const chat = document.getElementById('ai-chat-input');
+  if (chat && chat.parentElement && chat.parentElement.parentElement && !chat.parentElement.parentElement.querySelector('.ai-read-note')) {
+    const n = document.createElement('div');
+    n.className = 'ai-read-note';
+    n.textContent = AI_READ_LINE;
+    chat.parentElement.parentElement.appendChild(n);
+  }
+  document.querySelectorAll('button').forEach(b => {
+    const oc = b.getAttribute('onclick') || '';
+    if (oc.indexOf('explainMed(') === -1) return;
+    if (b.nextElementSibling && b.nextElementSibling.classList && b.nextElementSibling.classList.contains('ai-read-note')) return;
+    const n = document.createElement('div');
+    n.className = 'ai-read-note';
+    n.textContent = AI_READ_LINE;
+    b.insertAdjacentElement('afterend', n);
+  });
+}
+function contactDev(ev) {
+  if (ev && ev.preventDefault) ev.preventDefault();
+  try { navigator.clipboard.writeText('0xA3a653a8cBA0710ff57Ac34E2278C603B4259FD3'); } catch (e) {}
+  window.open('https://orcamail.ai', '_blank');
+  const t = document.getElementById('_dctoast');
+  if (t) { t.style.display = 'block'; setTimeout(() => { t.style.display = 'none'; }, 3000); }
+}
+function openTermsFromOb(anchor) {
+  const overlay = document.getElementById('onboarding-overlay');
+  const onboardingOpen = !!(overlay && overlay.classList.contains('visible'));
+  if (overlay) overlay.classList.remove('visible');
+  if (typeof showSection === 'function') showSection('terms');
+  const bar = document.getElementById('terms-return-bar');
+  const accepted = localStorage.getItem('myice_terms_v2') === TERMS_VERSION;
+  if (bar) bar.style.display = (onboardingOpen || !accepted) ? 'block' : 'none';
+  const el = document.getElementById(anchor);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function returnToAgreement() {
+  const bar = document.getElementById('terms-return-bar');
+  if (bar) bar.style.display = 'none';
+  const overlay = document.getElementById('onboarding-overlay');
+  if (overlay) overlay.classList.add('visible');
+  document.body.classList.add('ob-open');
+}
+function obAcceptStep1() {
+  const a = document.getElementById('ob-agree-check');
+  const b = document.getElementById('ob-terms-check');
+  const c = document.getElementById('ob-ai-check');
+  const next = document.getElementById('ob-next-1');
+  if (next) next.disabled = !(a && a.checked && b && b.checked && c && c.checked);
+}
+function obStep1Next() {
+  const next = document.getElementById('ob-next-1');
+  if (!next || next.disabled) return;
+  localStorage.setItem('myice_terms_v2', TERMS_VERSION);
+  if (_termsReviewOnly) {
+    localStorage.setItem('myice_onboarded', '1');
+    document.getElementById('onboarding-overlay').classList.remove('visible');
+    document.body.classList.remove('ob-open');
+    return;
+  }
+  obGoStep(2);
+}
+async function detectPrf() {
+  _prfReady = false;
+  try {
+    if (!window.PublicKeyCredential || !PublicKeyCredential.getClientCapabilities) return;
+    const caps = await PublicKeyCredential.getClientCapabilities();
+    _prfReady = !!(caps && caps.prf);
+  } catch (e) { _prfReady = false; }
+}
 async function sendAiChat() {
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const input = document.getElementById('ai-chat-input');
   if(!input) return;
   const text = input.value.trim();
@@ -3245,8 +3430,6 @@ async function sendAiChat() {
     conditions:       gd('conditions', []),
     medications:      gd('medications', []),
     allergies:        gd('allergies', []),
-    careTeam:         gd('care_team', []),
-    emergencyContacts: gd('emergency_contacts', []),
   };
 
   try {
@@ -3478,14 +3661,141 @@ function _showSyncStatus(msg) {
   el.style.display = msg ? 'inline' : 'none';
 }
 
-// Hook localStorage.setItem — auto-sync on any health data change
+// Vault at rest. Logged-in health keys are AES-GCM (encv1:). Guests stay plaintext.
 const _origSetItem = localStorage.setItem.bind(localStorage);
-localStorage.setItem = function(key, value) {
-  _origSetItem(key, value);
-  if(key.startsWith(STORAGE_PREFIX) && key !== STORAGE_PREFIX + 'settings') {
-    scheduleAutoSync();
+const _origGetItem = localStorage.getItem.bind(localStorage);
+const _origRemoveItem = localStorage.removeItem.bind(localStorage);
+const _vaultMem = Object.create(null);
+let _vaultOpen = false;
+let _vaultWrites = Promise.resolve();
+let _vaultSuppressSync = false;
+const VAULT_MARK = 'encv1:';
+const VAULT_SKIP = new Set([
+  'myice_settings', 'myice_account', 'myice_onboarded', 'myice_tier',
+  'myice_terms_v2', 'myice_ai_notice_v1', 'myice_health_consent_v1',
+  'myice_emergency_key_v1', 'myice_audit_cleared_before', 'myice_bio_prf'
+]);
+function _vaultSkip(key) {
+  if (!key || key.indexOf('myice_') !== 0) return true;
+  if (VAULT_SKIP.has(key)) return true;
+  if (key.indexOf('myice_em_cache_') === 0) return true;
+  return false;
+}
+function _accountExistsRaw() {
+  try { return !!_origGetItem('myice_account'); } catch (e) { return false; }
+}
+function _vaultStringify(v) {
+  if (v == null) return null;
+  return typeof v === 'string' ? v : JSON.stringify(v);
+}
+localStorage.getItem = function(key) {
+  if (_vaultSkip(key)) return _origGetItem(key);
+  if (_vaultOpen && Object.prototype.hasOwnProperty.call(_vaultMem, key)) {
+    return _vaultStringify(_vaultMem[key]);
   }
+  const raw = _origGetItem(key);
+  if (raw == null) return null;
+  if (typeof raw === 'string' && raw.indexOf(VAULT_MARK) === 0) return null;
+  if (_accountExistsRaw() && !_vaultOpen) return null;
+  return raw;
 };
+localStorage.setItem = function(key, value) {
+  if (_vaultSkip(key)) { _origSetItem(key, value); return; }
+  if (_accountExistsRaw() && !_vaultOpen) return;
+  if (_vaultOpen && _sessionKey) {
+    let parsed = value;
+    if (typeof value === 'string') {
+      try { parsed = JSON.parse(value); } catch (e) { parsed = value; }
+    }
+    _vaultMem[key] = parsed;
+    _queueVaultWrite(key, parsed);
+    if (!_vaultSuppressSync && key.indexOf('myice_') === 0 && key !== 'myice_settings') scheduleAutoSync();
+    return;
+  }
+  _origSetItem(key, value);
+  if (!_vaultSuppressSync && key.indexOf('myice_') === 0 && key !== 'myice_settings') scheduleAutoSync();
+};
+localStorage.removeItem = function(key) {
+  delete _vaultMem[key];
+  _origRemoveItem(key);
+};
+function _queueVaultWrite(key, parsed) {
+  const job = _vaultWrites.then(async () => {
+    if (!_vaultOpen || !_sessionKey) return;
+    if (_vaultMem[key] !== parsed) return;
+    const hex = await encryptData(_sessionKey, parsed);
+    if (!_vaultOpen || _vaultMem[key] !== parsed) return;
+    _origSetItem(key, VAULT_MARK + hex);
+  }).catch(() => {});
+  _vaultWrites = job;
+}
+async function unlockVault() {
+  if (!_sessionKey) return;
+  _vaultOpen = false;
+  const keys = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k) keys.push(k);
+  }
+  let migrated = false;
+  for (const k of keys) {
+    if (_vaultSkip(k)) continue;
+    const raw = _origGetItem(k);
+    if (raw == null) continue;
+    try {
+      if (typeof raw === 'string' && raw.indexOf(VAULT_MARK) === 0) {
+        _vaultMem[k] = await decryptData(_sessionKey, raw.slice(VAULT_MARK.length));
+      } else {
+        let parsed = raw;
+        try { parsed = JSON.parse(raw); } catch (e) { parsed = raw; }
+        _vaultMem[k] = parsed;
+        const hex = await encryptData(_sessionKey, parsed);
+        _origSetItem(k, VAULT_MARK + hex);
+        migrated = true;
+      }
+    } catch (e) { /* leave unreadable ciphertext locked */ }
+  }
+  _vaultOpen = true;
+  if (migrated) scheduleAutoSync();
+  updateVaultBanner();
+}
+async function lockVault() {
+  try { await _vaultWrites; } catch (e) {}
+  _vaultOpen = false;
+  Object.keys(_vaultMem).forEach(k => { delete _vaultMem[k]; });
+  updateVaultBanner();
+}
+function updateVaultBanner() {
+  const el = document.getElementById('vault-status-banner');
+  if (!el) return;
+  let acct = null;
+  try { acct = (typeof getAccount === 'function') ? getAccount() : null; } catch (e) { acct = null; }
+  if (acct && !_vaultOpen) {
+    el.style.display = 'block';
+    el.textContent = 'Your vault is locked. Log in to see it.';
+  } else if (!acct) {
+    el.style.display = 'block';
+    el.textContent = 'Guest data is not encrypted on this device. Create a free account to lock it with your password.';
+  } else {
+    el.style.display = 'none';
+    el.textContent = '';
+  }
+}
+function purgeCompatBio() {
+  try {
+    const raw = _origGetItem('myice_bio_prf');
+    if (!raw) return false;
+    const b = JSON.parse(raw);
+    if (!b || b.method !== 'prf') {
+      _origRemoveItem('myice_bio_prf');
+      return true;
+    }
+  } catch (e) {
+    try { _origRemoveItem('myice_bio_prf'); } catch (_) {}
+    return true;
+  }
+  return false;
+}
 let pinCallback = null;
 let pinBuffer = '';
 let vitalsRange = '7d';
@@ -3699,6 +4009,8 @@ function showSection(name) {
     const sendRow = micBtn && micBtn.parentElement;
     if(sendRow) sendRow.style.display = locked ? 'none' : 'flex';
   }
+  try { stampAiNotes(); } catch (e) {}
+  try { updateVaultBanner(); } catch (e) {}
 }
 
 function showAIBanner(show, id) {
@@ -3776,48 +4088,50 @@ function renderEmergencyView() {
     html += '</div>';
   }
 
+  let emLeft = '';
+  let emRight = '';
   // Identity
-  html += '<div class="em-card"><div class="em-card-title">Patient Information</div><div class="em-info-grid">';
-  if(profile.visName!==false && profile.name) html += `<div><div class="em-info-label">Name</div><div class="em-info-value">${esc(profile.name)}</div></div>`;
-  if(profile.visDob!==false && profile.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
-  if(profile.visBlood!==false && profile.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(profile.bloodType)}</div></div>`;
-  if(profile.visOrgan!==false && profile.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
-  if(profile.visAddress!==false && profile.address) html += `<div style="grid-column:span 2"><div class="em-info-label">Home Address</div><div class="em-info-value" style="font-size:15px">${esc(profile.address)}</div></div>`;
-  html += '</div></div>';
+  emLeft += '<div class="em-card"><div class="em-card-title">Patient Information</div><div class="em-info-grid">';
+  if(profile.visName!==false && profile.name) emLeft += `<div><div class="em-info-label">Name</div><div class="em-info-value">${esc(profile.name)}</div></div>`;
+  if(profile.visDob!==false && profile.dob) emLeft += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${fmt(profile.dob)}</div></div>`;
+  if(profile.visBlood!==false && profile.bloodType) emLeft += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(profile.bloodType)}</div></div>`;
+  if(profile.visOrgan!==false && profile.organDonor) emLeft += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(profile.organDonor)}</div></div>`;
+  if(profile.visAddress!==false && profile.address) emLeft += `<div style="grid-column:span 2"><div class="em-info-label">Home Address</div><div class="em-info-value" style="font-size:15px">${esc(profile.address)}</div></div>`;
+  emLeft += '</div></div>';
 
   // Conditions
   const visCond = conditions.filter(c=>c.emergencyVisible!==false);
-  html += '<div class="em-card"><div class="em-card-title">Medical Conditions</div>';
-  if(visCond.length) visCond.forEach(c=>{ html+=`<div class="em-list-row">${esc(c.name)}${c.status&&c.status!=='Active'?` <span style="font-size:12px;opacity:0.6">(${esc(c.status)})</span>`:''}</div>`; });
-  else html+='<div class="em-empty">None listed</div>';
-  html += '</div>';
+  emLeft += '<div class="em-card"><div class="em-card-title">Medical Conditions</div>';
+  if(visCond.length) visCond.forEach(c=>{ emLeft+=`<div class="em-list-row">${esc(c.name)}${c.status&&c.status!=='Active'?` <span style="font-size:12px;opacity:0.6">(${esc(c.status)})</span>`:''}</div>`; });
+  else emLeft+='<div class="em-empty">None listed</div>';
+  emLeft += '</div>';
 
   // Medications
   const visMeds = medications.filter(m=>m.emergencyVisible!==false);
-  html += '<div class="em-card"><div class="em-card-title">Current Medications</div>';
-  if(visMeds.length) visMeds.forEach(m=>{ html+=`<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose||'')} — ${esc(m.freq||'')}</div>`; });
-  else html+='<div class="em-empty">None listed</div>';
-  html += '</div>';
+  emLeft += '<div class="em-card"><div class="em-card-title">Current Medications</div>';
+  if(visMeds.length) visMeds.forEach(m=>{ emLeft+=`<div class="em-list-row"><strong>${esc(m.name)}</strong> ${esc(m.dose||'')} — ${esc(m.freq||'')}</div>`; });
+  else emLeft+='<div class="em-empty">None listed</div>';
+  emLeft += '</div>';
 
   // Allergies
   const visAllergies = allergies.filter(a=>a.emergencyVisible!==false);
-  html += '<div class="em-card"><div class="em-card-title">⚠️ Allergies</div>';
-  if(visAllergies.length) visAllergies.forEach(a=>{ const sev=a.severity; const color=sev==='Anaphylaxis'||sev==='Severe'?'var(--emergency)':sev==='Moderate'?'var(--warning)':'inherit'; html+=`<div class="em-list-row"><span style="color:${color};font-weight:700">${esc(a.name)}</span> — ${esc(sev)} ${a.reaction?'· '+esc(a.reaction):''}</div>`; });
-  else html+='<div class="em-empty">None listed</div>';
-  html += '</div>';
+  emRight += '<div class="em-card"><div class="em-card-title">⚠️ Allergies</div>';
+  if(visAllergies.length) visAllergies.forEach(a=>{ const sev=a.severity; const color=sev==='Anaphylaxis'||sev==='Severe'?'var(--emergency)':sev==='Moderate'?'var(--warning)':'inherit'; emRight+=`<div class="em-list-row"><span style="color:${color};font-weight:700">${esc(a.name)}</span> — ${esc(sev)} ${a.reaction?'· '+esc(a.reaction):''}</div>`; });
+  else emRight+='<div class="em-empty">None listed</div>';
+  emRight += '</div>';
 
   // Emergency contacts
-  html += '<div class="em-card"><div class="em-card-title">Emergency Contacts</div>';
-  if(contacts.length) contacts.forEach(c=>{ html+=`<div class="em-contact"><div class="em-contact-info"><div class="em-contact-name">${esc(c.name)}</div><div class="em-contact-rel">${esc(c.relationship)}</div></div><a href="tel:${esc(c.phone)}" class="em-contact-phone">${esc(c.phone)}</a></div>`; });
-  else html+='<div class="em-empty">No emergency contacts added</div>';
-  html += '</div>';
+  emRight += '<div class="em-card"><div class="em-card-title">Emergency Contacts</div>';
+  if(contacts.length) contacts.forEach(c=>{ emRight+=`<div class="em-contact"><div class="em-contact-info"><div class="em-contact-name">${esc(c.name)}</div><div class="em-contact-rel">${esc(c.relationship)}</div></div><a href="tel:${esc(c.phone)}" class="em-contact-phone">${esc(c.phone)}</a></div>`; });
+  else emRight+='<div class="em-empty">No emergency contacts added</div>';
+  emRight += '</div>';
 
   // Primary doctor
   const primaryDoc = careTeam.find(c=>c.role==='Primary Care');
   if(primaryDoc) {
-    html += `<div class="em-card"><div class="em-card-title">Primary Physician</div><div class="em-info-grid"><div><div class="em-info-label">Doctor</div><div class="em-info-value" style="font-size:16px">${esc(primaryDoc.name)}</div></div><div><div class="em-info-label">Phone</div><a href="tel:${esc(primaryDoc.phone)}" class="em-contact-phone" style="font-size:18px">${esc(primaryDoc.phone||'—')}</a></div></div></div>`;
+    emRight += `<div class="em-card"><div class="em-card-title">Primary Physician</div><div class="em-info-grid"><div><div class="em-info-label">Doctor</div><div class="em-info-value" style="font-size:16px">${esc(primaryDoc.name)}</div></div><div><div class="em-info-label">Phone</div><a href="tel:${esc(primaryDoc.phone)}" class="em-contact-phone" style="font-size:18px">${esc(primaryDoc.phone||'—')}</a></div></div></div></div>`;
   }
-
+  html += '<div class="em-grid"><div>' + emLeft + '</div><div>' + emRight + '</div></div>';
   document.getElementById('em-body').innerHTML = html;
 }
 
@@ -3884,7 +4198,7 @@ function renderDashboard() {
     mHtml+='</div>';
     document.getElementById('dash-medications').innerHTML=mHtml;
   } else {
-    document.getElementById('dash-medications').innerHTML='<p style="color:var(--text-muted);font-size:13px">No medications added</p>';
+    document.getElementById('dash-medications').innerHTML='<p style="color:var(--text-muted);font-size:16px">No medications added</p>';
   }
 
   // Greet user
@@ -4072,6 +4386,7 @@ function renderMedications() {
     </div>`;
   });
   const el=document.getElementById('medications-list'); el.innerHTML=html; lockBtns(el);
+  try { stampAiNotes(); } catch (e) {}
 }
 function addMedication() {
   const name=val('med-name').trim(); if(!name) return;
@@ -4091,6 +4406,7 @@ function toggleMedVis(id,btn) {
 }
 async function checkInteractions() {
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const meds=gd('medications',[]); if(!meds.length) { showInfo('interaction-result','No medications to check.'); return; }
   const conds=gd('conditions',[]);
   showInfo('interaction-result','<div style="display:flex;align-items:center;gap:8px">⏳ Checking interactions — this may take up to 2 minutes...</div>');
@@ -4098,7 +4414,7 @@ async function checkInteractions() {
     const r = await myiceAiPost('/api/check-interactions', { medications: meds, conditions: conds });
     const d=await r.json();
     if(!r.ok) throw new Error(d.error||'Server error');
-    showInfo('interaction-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(0,180,216,0.3)"><strong style="color:var(--accent)">🤖 Drug Interaction Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div></div>`);
+    showInfo('interaction-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(91,75,255,0.3)"><strong style="color:var(--accent)">🤖 Drug Interaction Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div></div>`);
   } catch(e) {
     showInfo('interaction-result',`<div style="color:var(--warning)">⚠️ ${esc(e.message||'Unable to reach AI. Please try again.')}</div>`);
   }
@@ -4106,6 +4422,7 @@ async function checkInteractions() {
 async function explainMed(id) {
   const meds=gd('medications',[]); const m=meds.find(x=>x.id===id); if(!m) return;
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const conds=gd('conditions',[]);
   const modal=document.createElement('div');
   modal.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9000;display:flex;align-items:center;justify-content:center;padding:20px';
@@ -4185,6 +4502,7 @@ function addLabResult() {
 }
 async function analyzeLab() {
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const notes=val('lab-notes').trim(); if(!notes) { alert('Enter lab values in the notes field first.'); return; }
   const testName=val('lab-name')||'Lab Result';
   const conds=gd('conditions',[]); const meds=gd('medications',[]);
@@ -4193,7 +4511,7 @@ async function analyzeLab() {
     const r = await myiceAiPost('/api/analyze-labs', { text: notes, testName, conditions: conds, medications: meds });
     const d=await r.json();
     if(!r.ok) throw new Error(d.error||'Server error');
-    showInfo('lab-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(0,180,216,0.3)"><strong style="color:var(--accent)">🤖 Lab Results Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.analysis)}</div></div>`);
+    showInfo('lab-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(91,75,255,0.3)"><strong style="color:var(--accent)">🤖 Lab Results Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.analysis)}</div></div>`);
   } catch(e) {
     showInfo('lab-ai-result',`<div style="color:var(--warning)">⚠️ ${esc(e.message||'Unable to reach AI. Please try again.')}</div>`);
   }
@@ -4283,17 +4601,171 @@ function renderVitalsCharts() {
       {label:'Normal Sys High',data:dates.map(()=>120),borderColor:'rgba(46,160,67,0.3)',backgroundColor:'rgba(46,160,67,0.08)',fill:'+1',pointRadius:0,borderWidth:1,borderDash:[4,4],tension:0},
       {label:'Normal Sys Low',data:dates.map(()=>90),borderColor:'rgba(46,160,67,0.3)',backgroundColor:'transparent',fill:false,pointRadius:0,borderWidth:1,borderDash:[4,4],tension:0},
       {label:'Systolic',data:sysData,borderColor:'#E63946',backgroundColor:'rgba(230,57,70,0.1)',fill:false,pointRadius:4,tension:0.3,spanGaps:true,borderWidth:2},
-      {label:'Diastolic',data:diaData,borderColor:'#00B4D8',backgroundColor:'rgba(0,180,216,0.1)',fill:false,pointRadius:4,tension:0.3,spanGaps:true,borderWidth:2}
+      {label:'Diastolic',data:diaData,borderColor:'#5B4BFF',backgroundColor:'rgba(91,75,255,0.1)',fill:false,pointRadius:4,tension:0.3,spanGaps:true,borderWidth:2}
     ]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,labels:{color:'#8b949e',font:{size:11},filter:i=>!i.text.startsWith('Normal')}},tooltip:{backgroundColor:'#1c2128',borderColor:'#30363d',borderWidth:1,titleColor:'#e6edf3',bodyColor:'#8b949e'}},scales:{x:{ticks:{color:'#656d76',font:{size:11}},grid:{color:'#21262d'}},y:{ticks:{color:'#656d76',font:{size:11}},grid:{color:'#21262d'}}}}});
   }
 
   makeChart('chart-hr','Heart Rate',filtered.map(v=>v.hr?+v.hr:null),'#ff6b6b',60,100,'bpm','chart-hr-latest');
   makeChart('chart-glucose','Blood Sugar',filtered.map(v=>v.glucose?+v.glucose:null),'#ffd93d',70,140,'mg/dL','chart-glucose-latest');
-  makeChart('chart-weight','Weight',filtered.map(v=>v.weight?+v.weight:null),'#00B4D8',null,null,'lbs','chart-weight-latest');
+  makeChart('chart-weight','Weight',filtered.map(v=>v.weight?+v.weight:null),'#5B4BFF',null,null,'lbs','chart-weight-latest');
   makeChart('chart-o2','Oxygen',filtered.map(v=>v.o2?+v.o2:null),'#4ecdc4',95,100,'%','chart-o2-latest');
   makeChart('chart-temp','Temp',filtered.map(v=>v.temp?+v.temp:null),'#a29bfe',97,99,'°F','chart-temp-latest');
 }
 
+// On-device reader. pdfjs-dist 3.11.174, tesseract.js 5.1.1,
+// tesseract.js-core 5.1.0, tessdata_fast 4.1.0 eng (gzip).
+// Loaded only after a file is chosen. The file is not stored.
+let _docReader = { cancel: false, worker: null };
+let _pdfJsLoading = null;
+let _tessLoading = null;
+
+function loadScriptOnce(src) {
+  const already = document.querySelector('script[data-myice-src="' + src + '"]');
+  if (already && already.dataset.loaded === '1') return Promise.resolve();
+  if (already && already._p) return already._p;
+  const s = document.createElement('script');
+  s.src = src;
+  s.async = true;
+  s.dataset.myiceSrc = src;
+  const p = new Promise((resolve, reject) => {
+    s.onload = () => { s.dataset.loaded = '1'; resolve(); };
+    s.onerror = () => reject(new Error('Could not load the reader'));
+  });
+  s._p = p;
+  document.head.appendChild(s);
+  return p;
+}
+function cancelRead() {
+  _docReader.cancel = true;
+  const w = _docReader.worker;
+  _docReader.worker = null;
+  if (w) { try { w.terminate(); } catch (e) {} }
+}
+function _throwIfCancelled() {
+  if (_docReader.cancel) {
+    const err = new Error('Cancelled');
+    err.code = 'cancel';
+    throw err;
+  }
+}
+async function _loadPdfJs(onProgress) {
+  onProgress('Downloading the PDF reader…', 'download');
+  if (!_pdfJsLoading) _pdfJsLoading = loadScriptOnce('/vendor/pdfjs/pdf.min.js');
+  await _pdfJsLoading;
+  if (!window.pdfjsLib) throw new Error('PDF reader failed to load');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.js';
+}
+async function _tessWorker(onProgress) {
+  onProgress('Downloading the reader (about 10 MB, once)…', 'download');
+  if (!_tessLoading) _tessLoading = loadScriptOnce('/vendor/tesseract/tesseract.min.js');
+  await _tessLoading;
+  _throwIfCancelled();
+  if (_docReader.worker) return _docReader.worker;
+  if (!window.Tesseract) throw new Error('Photo reader failed to load');
+  const worker = await Tesseract.createWorker('eng', 1, {
+    workerPath: '/vendor/tesseract/worker.min.js',
+    corePath: '/vendor/tesseract',
+    langPath: '/vendor/tesseract/lang',
+    workerBlobURL: false,
+    gzip: true,
+    logger: (m) => {
+      if (!m || _docReader.cancel) return;
+      if (m.status === 'recognizing text') return;
+      const pct = Math.round((m.progress || 0) * 100);
+      onProgress('Downloading the reader (about 10 MB, once)… ' + pct + '%', 'download');
+    }
+  });
+  _docReader.worker = worker;
+  return worker;
+}
+async function _ocrCanvas(canvas, onProgress, pageNo, pageCount) {
+  onProgress('Reading page ' + pageNo + ' of ' + pageCount, 'read');
+  const worker = await _tessWorker(onProgress);
+  _throwIfCancelled();
+  onProgress('Reading page ' + pageNo + ' of ' + pageCount, 'read');
+  const out = await worker.recognize(canvas);
+  _throwIfCancelled();
+  return (out && out.data && out.data.text) ? out.data.text : '';
+}
+async function _pageToCanvas(page) {
+  const viewport = page.getViewport({ scale: 1.5 });
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.floor(viewport.width));
+  canvas.height = Math.max(1, Math.floor(viewport.height));
+  await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+  return canvas;
+}
+async function readFileToText(file, onProgress) {
+  _docReader.cancel = false;
+  const name = (file && file.name) ? file.name.toLowerCase() : '';
+  const isPdf = file.type === 'application/pdf' || name.endsWith('.pdf');
+  const isImage = (file.type || '').indexOf('image/') === 0 || /\.(png|jpe?g|webp|gif|bmp)$/.test(name);
+  if (!isPdf && !isImage) {
+    onProgress('Reading the file…', 'read');
+    return (await file.text()).slice(0, 20000);
+  }
+  if (isImage) {
+    const bmp = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    canvas.width = bmp.width;
+    canvas.height = bmp.height;
+    canvas.getContext('2d').drawImage(bmp, 0, 0);
+    if (bmp.close) bmp.close();
+    const text = await _ocrCanvas(canvas, onProgress, 1, 1);
+    return text.trim();
+  }
+  await _loadPdfJs(onProgress);
+  _throwIfCancelled();
+  const data = new Uint8Array(await file.arrayBuffer());
+  const pdf = await pdfjsLib.getDocument({ data }).promise;
+  let text = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    _throwIfCancelled();
+    onProgress('Reading page ' + i + ' of ' + pdf.numPages, 'read');
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    text += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  if (text.replace(/\s/g, '').length >= 40) return text.trim();
+  const cap = Math.min(5, pdf.numPages);
+  let ocr = '';
+  for (let i = 1; i <= cap; i++) {
+    _throwIfCancelled();
+    const page = await pdf.getPage(i);
+    const canvas = await _pageToCanvas(page);
+    ocr += await _ocrCanvas(canvas, onProgress, i, cap) + '\n';
+  }
+  if (pdf.numPages > 5) ocr += '\n[Stopped at 5 pages. Later pages were not read.]\n';
+  return ocr.trim();
+}
+function _readStatusHtml(msg) {
+  return esc(msg) + ' <button type="button" class="btn btn-secondary" style="font-size:16px;padding:6px 12px;margin-left:8px" onclick="cancelRead()">Cancel</button>'
+    + '<div style="margin-top:6px">Blurry photos and handwriting may read badly.</div>';
+}
+async function fillNotesFromFile(file, notesId, progressId) {
+  const box = document.getElementById(progressId);
+  const set = (msg) => { if (box) box.innerHTML = _readStatusHtml(msg); };
+  try {
+    const text = await readFileToText(file, set);
+    const notes = document.getElementById(notesId);
+    if (notes) notes.value = text || '';
+    if (box) box.textContent = 'Read on this device. The file was not saved. Fix any mistakes in Notes, then tap Save. Blurry photos and handwriting may read badly.';
+  } catch (e) {
+    if (box) {
+      box.textContent = (e && e.code === 'cancel')
+        ? 'Reading cancelled. The file was not saved.'
+        : 'Could not read that file on this device. You can type or paste the text into Notes.';
+    }
+  }
+}
+async function onDocFileChosen(input) {
+  const file = input.files && input.files[0];
+  input.value = '';
+  if (!file) return;
+  const nameEl = document.getElementById('doc-name');
+  if (nameEl && !nameEl.value) nameEl.value = String(file.name || '').replace(/\.[^.]+$/, '');
+  await fillNotesFromFile(file, 'doc-notes', 'doc-read-progress');
+}
 // ── DOCUMENTS ──
 function renderDocuments() {
   const items=gd('documents',[]);
@@ -4318,6 +4790,7 @@ function addDocument() {
 }
 async function analyzeDocument() {
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const docName=val('doc-name')||'Medical Document';
   const docNotes=val('doc-notes').trim();
   if(!docNotes) { alert('Enter document text or paste the document contents in the Notes field first.'); return; }
@@ -4326,7 +4799,7 @@ async function analyzeDocument() {
     const r = await myiceAiPost('/api/analyze-document', { text: docNotes, name: docName });
     const d=await r.json();
     if(!r.ok) throw new Error(d.error||'Server error');
-    showInfo('doc-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(0,180,216,0.3)"><strong style="color:var(--accent)">🤖 Document Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div></div>`);
+    showInfo('doc-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(91,75,255,0.3)"><strong style="color:var(--accent)">🤖 Document Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div></div>`);
   } catch(e) {
     showInfo('doc-ai-result',`<div style="color:var(--warning)">⚠️ ${esc(e.message||'Unable to reach AI. Please try again.')}</div>`);
   }
@@ -4383,36 +4856,63 @@ function handleImportFile(input) {
   input.value='';
 }
 async function processImportFile(file) {
-  if(!hasAiAccess()) { showUpgradeToast(); return; }
-  const maxMB = 5;
-  if(file.size > maxMB * 1024 * 1024) { alert(`File too large. Please keep imports under ${maxMB}MB.`); return; }
-  showInfo('import-ai-result','<div style="display:flex;align-items:center;gap:10px;padding:16px;background:var(--accent-dim);border-radius:8px">⏳ Reading your file and running AI analysis — this may take up to 2 minutes...</div>');
+  const maxMB = 25;
+  if(file.size > maxMB * 1024 * 1024) { alert('File too large. Please keep imports under ' + maxMB + 'MB.'); return; }
+  const set = (msg) => showInfo('import-ai-result', _readStatusHtml(msg));
   try {
     let text = '';
-    if(file.name.toLowerCase().endsWith('.xml') || file.name.toLowerCase().endsWith('.ccda')) {
-      // CCDA/XML: strip tags and extract readable text
+    const name = (file.name || '').toLowerCase();
+    if(name.endsWith('.xml') || name.endsWith('.ccda')) {
+      set('Reading the file…');
       const raw = await file.text();
-      text = raw.replace(/<[^>]+>/g,' ').replace(/\s{2,}/g,' ').trim().slice(0,8000);
-    } else if(file.name.toLowerCase().endsWith('.pdf')) {
-      text = `[PDF file: ${file.name}]\n\nNote: PDF text extraction is limited in browser — paste the key content from the document in the Notes field for best AI results.`;
-      showInfo('import-ai-result',`<div class="card" style="margin:0;background:var(--bg-secondary)"><strong>📄 PDF Detected</strong><p style="margin-top:8px;font-size:13px;color:var(--text-secondary)">For best results with PDF health records, open the PDF, select all the text, copy it, and paste it into a new Document entry in your <strong>Documents</strong> section — then use the AI Analyze button there. Full PDF scanning is coming in a future update.</p></div>`);
-      return;
+      text = raw.replace(/<[^>]+>/g,' ').replace(/\s{2,}/g,' ').trim().slice(0, 20000);
+    } else if(file.type === 'application/pdf' || name.endsWith('.pdf') || (file.type || '').indexOf('image/') === 0) {
+      text = await readFileToText(file, set);
     } else {
-      text = (await file.text()).slice(0, 8000);
+      set('Reading the file…');
+      text = (await file.text()).slice(0, 20000);
     }
-    if(!text.trim()) { showInfo('import-ai-result','<div style="color:var(--warning)">⚠️ Could not read text from this file. Try copy-pasting the content into the Documents section instead.</div>'); return; }
-    const r = await myiceAiPost('/api/analyze-document', { text: text, name: file.name });
-    const d = await r.json();
-    if(!r.ok) throw new Error(d.error||'Server error');
-    showInfo('import-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(0,180,216,0.3)">
-      <strong style="color:var(--accent)">🤖 Document Background Info — ${esc(file.name)}</strong>
-      <div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div>
-      <div style="margin-top:12px">
-        <button class="btn btn-secondary" style="font-size:12px" onclick="saveImportAsDocument('${esc(file.name)}', this)">💾 Save to My Documents</button>
-      </div>
-    </div>`);
+    _importDraft = { name: file.name, text: text || '' };
+    showInfo('import-ai-result', '<div class="card" style="margin:0"><strong>Read on this device. The file was not saved.</strong><p class="ai-read-note">Fix mistakes, then save. Blurry photos and handwriting may read badly. AI does not run unless you tap it.</p><textarea id="import-draft-text" class="textarea" style="min-height:160px;margin-top:8px">' + esc(text || '') + '</textarea><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-primary" type="button" onclick="saveImportDraft()">Save to Documents</button><button class="btn btn-secondary" type="button" onclick="analyzeImportDraft()">AI summarize</button></div></div>');
   } catch(e) {
-    showInfo('import-ai-result',`<div style="color:var(--warning)">⚠️ ${esc(e.message||'Unable to process file. Please try again.')}</div>`);
+    showInfo('import-ai-result', (e && e.code === 'cancel')
+      ? 'Reading cancelled. The file was not saved.'
+      : 'Could not read that file on this device. You can type or paste the text into Documents.');
+  }
+}
+let _importDraft = { name: '', text: '' };
+function saveImportDraft() {
+  const ta = document.getElementById('import-draft-text');
+  const text = ta ? ta.value : (_importDraft.text || '');
+  const name = _importDraft.name || 'Imported record';
+  if(!String(text).trim()) { alert('Nothing to save.'); return; }
+  const items = gd('documents', []);
+  items.push({id:uid(), name:name, date:new Date().toISOString().slice(0,10), category:'Imported', notes:text, emergencyVisible:false});
+  sd('documents', items);
+  showToast('Saved to Documents. The file was not kept.');
+}
+async function analyzeImportDraft() {
+  if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
+  const ta = document.getElementById('import-draft-text');
+  const text = (ta ? ta.value : (_importDraft.text || '')).trim();
+  if(!text) { alert('Nothing to summarize.'); return; }
+  const host = document.getElementById('import-ai-result');
+  let status = document.getElementById('import-ai-status');
+  if(!status && host) {
+    status = document.createElement('div');
+    status.id = 'import-ai-status';
+    status.className = 'ai-read-note';
+    host.appendChild(status);
+  }
+  if(status) status.textContent = 'Summarizing the notes — this may take up to 2 minutes...';
+  try {
+    const r = await myiceAiPost('/api/analyze-document', { text: text.slice(0, 8000), name: _importDraft.name || 'Import' });
+    const d = await r.json();
+    if(!r.ok) throw new Error(d.error || 'Server error');
+    if(status) status.innerHTML = AI_WARNING_BANNER + '<strong style="color:var(--accent)">Document background info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">' + esc(d.result) + '</div>';
+  } catch(e) {
+    if(status) status.textContent = e.message || 'Unable to reach AI.';
   }
 }
 function saveImportAsDocument(name, btn) {
@@ -4501,6 +5001,7 @@ function toggleQuestionAsked(id) {
 }
 async function suggestQuestions() {
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const conds=gd('conditions',[]); const meds=gd('medications',[]);
   const apptId=val('q-appt'); const appts=gd('appointments',[]);
   const appt=appts.find(a=>a.id===apptId)||{};
@@ -4510,7 +5011,7 @@ async function suggestQuestions() {
     const r = await myiceAiPost('/api/suggest-questions', { conditions: conds, medications: meds, appointment: appt, recentLabs: labs });
     const d=await r.json();
     if(!r.ok) throw new Error(d.error||'Server error');
-    showInfo('q-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(0,180,216,0.3)"><strong style="color:var(--accent)">🤖 Suggested Questions for Your Doctor</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.questions)}</div></div>`);
+    showInfo('q-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(91,75,255,0.3)"><strong style="color:var(--accent)">🤖 Suggested Questions for Your Doctor</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.questions)}</div></div>`);
   } catch(e) {
     showInfo('q-ai-result',`<div style="color:var(--warning)">⚠️ ${esc(e.message||'Unable to reach AI. Please try again.')}</div>`);
   }
@@ -4745,6 +5246,7 @@ function addSymptom() {
 }
 async function analyzeSymptoms() {
   if(!hasAiAccess()) { showUpgradeToast(); return; }
+  if(!(await ensureAiNotice())) return;
   const items=gd('symptoms',[]); if(!items.length) { alert('Log some symptoms first.'); return; }
   const conds=gd('conditions',[]); const meds=gd('medications',[]);
   showInfo('sj-ai-result','⏳ Analyzing your symptom patterns — up to 2 minutes...');
@@ -4752,7 +5254,7 @@ async function analyzeSymptoms() {
     const r = await myiceAiPost('/api/analyze-symptoms', { symptoms: items, conditions: conds, medications: meds });
     const d=await r.json();
     if(!r.ok) throw new Error(d.error||'Server error');
-    showInfo('sj-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(0,180,216,0.3)"><strong style="color:var(--accent)">🤖 Symptom Pattern Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div></div>`);
+    showInfo('sj-ai-result', AI_WARNING_BANNER + `<div class="card" style="margin:0;background:var(--accent-dim);border-color:rgba(91,75,255,0.3)"><strong style="color:var(--accent)">🤖 Symptom Pattern Background Info</strong><div style="margin-top:10px;font-size:20px;color:var(--text-secondary);white-space:pre-wrap;line-height:1.8">${esc(d.result)}</div></div>`);
   } catch(e) {
     showInfo('sj-ai-result',`<div style="color:var(--warning)">⚠️ ${esc(e.message||'Unable to reach AI. Please try again.')}</div>`);
   }
@@ -4860,6 +5362,10 @@ function loadSettingsPage() {
     statusEl.textContent = '⭐ Premium — Active until ' + until;
     statusEl.style.color = 'var(--accent)';
     if(btnWrap) btnWrap.style.display = 'none';
+  } else if (freeAiWindowOpen()) {
+    statusEl.textContent = '🎁 Premium AI is free for testers until Dec 16';
+    statusEl.style.color = 'var(--accent)';
+    if(btnWrap) btnWrap.style.display = 'flex';
   } else {
     statusEl.textContent = '🔓 Free Plan — AI features require Premium';
     statusEl.style.color = 'var(--text-secondary)';
@@ -4930,14 +5436,14 @@ async function openPaymentModal() {
         <strong style="font-size:24px">⭐ Upgrade to Premium</strong>
         <button onclick="document.getElementById('myice-payment-overlay').remove()" style="background:none;border:none;font-size:26px;cursor:pointer;color:var(--text-muted)">✕</button>
       </div>
-      <div style="background:var(--accent-dim);border:1px solid rgba(0,180,216,0.3);border-radius:10px;padding:18px;margin-bottom:20px;font-size:20px;line-height:1.7">
+      <div style="background:var(--accent-dim);border:1px solid rgba(91,75,255,0.3);border-radius:10px;padding:18px;margin-bottom:20px;font-size:20px;line-height:1.7">
         <strong style="color:var(--accent);font-size:22px">$${PREMIUM_USD.toFixed(2)} USD/month in LCAI</strong><br>
         <span id="myice-pay-lcai-amount" style="color:var(--text-secondary)">Loading price…</span><br>
         <span id="myice-pay-lcai-rate" style="font-size:17px;color:var(--text-muted)"></span>
       </div>
       <div style="font-size:20px;line-height:1.8;margin-bottom:20px;color:var(--text-secondary)">
         <strong style="color:var(--text-primary)">How to pay:</strong><br>
-        1. Open your Trust Wallet<br>
+        1. Open your wallet (MetaMask, Trust Wallet or any Lightchain wallet)<br>
         2. Send the LCAI amount above to:<br>
         <div style="background:var(--bg-primary);border:1px solid var(--border);border-radius:8px;padding:12px;margin:10px 0;font-family:monospace;font-size:16px;word-break:break-all;color:var(--accent)">${PAYMENT_WALLET}</div>
         <button onclick="navigator.clipboard&&navigator.clipboard.writeText('${PAYMENT_WALLET}').then(()=>alert('Address copied!'))" style="background:var(--bg-hover);border:1px solid var(--border);border-radius:6px;padding:6px 14px;cursor:pointer;font-size:17px;color:var(--text-primary);margin-bottom:10px">📋 Copy Address</button><br>
@@ -5164,15 +5670,27 @@ function init() {
   ['lab-date','vax-date','bill-date','surg-date','hosp-date','event-date','appt-date','doc-date'].forEach(id=>{
     const el=document.getElementById(id); if(el&&!el.value) el.value=today;
   });
+  try { stampAiNotes(); } catch (e) {}
+  try { updateVaultBanner(); } catch (e) {}
 }
 
 // ── ONBOARDING ──────────────────────────────────────────────────────────────
 let _obSelectedTier = null;
 
 function checkOnboarding() {
-  if(!localStorage.getItem('myice_onboarded')) {
+  const onboarded = localStorage.getItem('myice_onboarded');
+  const ver = localStorage.getItem('myice_terms_v2');
+  if(!onboarded) {
+    _termsReviewOnly = false;
     document.getElementById('onboarding-overlay').classList.add('visible');
     document.body.classList.add('ob-open');
+    return;
+  }
+  if(ver !== TERMS_VERSION) {
+    _termsReviewOnly = true;
+    document.getElementById('onboarding-overlay').classList.add('visible');
+    document.body.classList.add('ob-open');
+    obGoStep(1);
   }
 }
 
@@ -5190,6 +5708,7 @@ function selectObTier(tier) {
 
 function obFinish() {
   localStorage.setItem('myice_onboarded', '1');
+  localStorage.setItem('myice_terms_v2', TERMS_VERSION);
   localStorage.setItem('myice_tier', _obSelectedTier || 'guest');
   document.getElementById('onboarding-overlay').classList.remove('visible');
   document.body.classList.remove('ob-open');
@@ -5208,7 +5727,8 @@ if('serviceWorker' in navigator) {
 }
 
 window.addEventListener('DOMContentLoaded', async () => {
-  // Try to restore session from sessionStorage first (survives page refresh)
+  await detectPrf();
+  if (purgeCompatBio()) showToast('Fingerprint login was reset. Log in with your password.');
   const restored = await restoreSessionFromStorage();
   init();
   restorePremiumFromWallet().catch(() => {});
@@ -5342,7 +5862,7 @@ async function decryptData(aesKey, hexCipher) {
 
 
 // ── Emergency-tier encryption (separate from private password key) ────────────
-// Key lives ONLY in localStorage + QR/NFC URL fragment (#…&k=…). Never uploaded.
+// The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
 const EMERGENCY_KEY_LS = 'myice_emergency_key_v1';
 const HEALTH_CONSENT_LS = 'myice_health_consent_v1';
 const EM_CACHE_LS = 'myice_em_cache_v1_';
@@ -5508,37 +6028,40 @@ function readEmergencyCache(address) {
 function renderEmergencyFromObject(em) {
   // Reuse same layout as local emergency view but from decrypted object
   let html = '';
-  html += `<div style="margin-bottom:16px;padding:10px;border-radius:8px;background:rgba(0,180,216,0.12);border:1px solid rgba(0,180,216,0.35);font-size:15px;color:var(--text-secondary)">🔓 Decrypted from emergency code · no login required</div>`;
+  html += `<div style="margin-bottom:16px;padding:10px;border-radius:8px;background:rgba(91,75,255,0.12);border:1px solid rgba(91,75,255,0.35);font-size:15px;color:var(--text-secondary)">🔓 Decrypted from emergency code · no login required</div>`;
   html += `<div style="margin-bottom:20px"><a href="tel:911" style="display:flex;align-items:center;justify-content:center;gap:14px;background:var(--emergency);color:#fff;border-radius:14px;padding:18px 20px;margin-bottom:12px;text-decoration:none;font-size:28px;font-weight:900">📞 CALL 911</a></div>`;
-  html += '<div class="em-card"><div class="em-card-title">Patient Information</div><div class="em-info-grid">';
-  if (em.name) html += `<div><div class="em-info-label">Name</div><div class="em-info-value">${esc(em.name)}</div></div>`;
-  if (em.dob) html += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
-  if (em.bloodType) html += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(em.bloodType)}</div></div>`;
-  if (em.organDonor) html += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
-  html += '</div></div>';
+  let emLeft = '';
+  let emRight = '';
+  emLeft += '<div class="em-card"><div class="em-card-title">Patient Information</div><div class="em-info-grid">';
+  if (em.name) emLeft += `<div><div class="em-info-label">Name</div><div class="em-info-value">${esc(em.name)}</div></div>`;
+  if (em.dob) emLeft += `<div><div class="em-info-label">Date of Birth</div><div class="em-info-value">${esc(em.dob)}</div></div>`;
+  if (em.bloodType) emLeft += `<div><div class="em-info-label">Blood Type</div><div class="em-info-value" style="color:var(--emergency)">${esc(em.bloodType)}</div></div>`;
+  if (em.organDonor) emLeft += `<div><div class="em-info-label">Organ Donor</div><div class="em-info-value">${esc(em.organDonor)}</div></div>`;
+  emLeft += '</div></div>';
   const conditions = em.conditions || [];
-  html += '<div class="em-card"><div class="em-card-title">Medical Conditions</div>';
-  if (conditions.length) conditions.forEach(c => { html += `<div class="em-list-row">${esc(c.name||c)}</div>`; });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
+  emLeft += '<div class="em-card"><div class="em-card-title">Medical Conditions</div>';
+  if (conditions.length) conditions.forEach(c => { emLeft += `<div class="em-list-row">${esc(c.name||c)}</div>`; });
+  else emLeft += '<div class="em-empty">None listed</div>';
+  emLeft += '</div>';
   const medications = em.medications || [];
-  html += '<div class="em-card"><div class="em-card-title">Current Medications</div>';
-  if (medications.length) medications.forEach(m => { html += `<div class="em-list-row"><strong>${esc(m.name||'')}</strong> ${esc(m.dose||'')} — ${esc(m.freq||'')}</div>`; });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
+  emLeft += '<div class="em-card"><div class="em-card-title">Current Medications</div>';
+  if (medications.length) medications.forEach(m => { emLeft += `<div class="em-list-row"><strong>${esc(m.name||'')}</strong> ${esc(m.dose||'')} — ${esc(m.freq||'')}</div>`; });
+  else emLeft += '<div class="em-empty">None listed</div>';
+  emLeft += '</div>';
   const allergies = em.allergies || [];
-  html += '<div class="em-card"><div class="em-card-title">⚠️ Allergies</div>';
-  if (allergies.length) allergies.forEach(a => { html += `<div class="em-list-row"><strong>${esc(a.name||'')}</strong> — ${esc(a.severity||'')}</div>`; });
-  else html += '<div class="em-empty">None listed</div>';
-  html += '</div>';
+  emRight += '<div class="em-card"><div class="em-card-title">⚠️ Allergies</div>';
+  if (allergies.length) allergies.forEach(a => { emRight += `<div class="em-list-row"><strong>${esc(a.name||'')}</strong> — ${esc(a.severity||'')}</div>`; });
+  else emRight += '<div class="em-empty">None listed</div>';
+  emRight += '</div>';
   const contacts = em.contacts || em.emergency_contacts || [];
-  html += '<div class="em-card"><div class="em-card-title">Emergency Contacts</div>';
-  if (contacts.length) contacts.forEach(c => { html += `<div class="em-contact"><div class="em-contact-info"><div class="em-contact-name">${esc(c.name||'')}</div><div class="em-contact-rel">${esc(c.relationship||'')}</div></div>${c.phone?`<a href="tel:${esc(c.phone)}" class="em-contact-phone">${esc(c.phone)}</a>`:''}</div>`; });
-  else html += '<div class="em-empty">No emergency contacts</div>';
-  html += '</div>';
+  emRight += '<div class="em-card"><div class="em-card-title">Emergency Contacts</div>';
+  if (contacts.length) contacts.forEach(c => { emRight += `<div class="em-contact"><div class="em-contact-info"><div class="em-contact-name">${esc(c.name||'')}</div><div class="em-contact-rel">${esc(c.relationship||'')}</div></div>${c.phone?`<a href="tel:${esc(c.phone)}" class="em-contact-phone">${esc(c.phone)}</a>`:''}</div>`; });
+  else emRight += '<div class="em-empty">No emergency contacts</div>';
+  emRight += '</div>';
   if (em.dnr && (em.dnr.status || em.dnr.notes)) {
-    html += `<div class="em-card"><div class="em-card-title">DNR / Advance Directive</div><div class="em-list-row">${esc(em.dnr.status||'')} ${esc(em.dnr.notes||'')}</div></div>`;
+    emRight += `<div class="em-card"><div class="em-card-title">DNR / Advance Directive</div><div class="em-list-row">${esc(em.dnr.status||'')} ${esc(em.dnr.notes||'')}</div></div>`;
   }
+  html += '<div class="em-grid"><div>' + emLeft + '</div><div>' + emRight + '</div></div>';
   const body = document.getElementById('em-body');
   if (body) body.innerHTML = html;
   document.getElementById('emergency-overlay').classList.add('visible');
@@ -5602,7 +6125,7 @@ function maybeStartParamedicMode() {
   if (pathIsE && !frag) {
     document.getElementById('emergency-overlay').classList.add('visible');
     const body = document.getElementById('em-body');
-    if (body) body.innerHTML = '<div style="padding:24px;font-size:20px;color:var(--emergency)">Emergency code incomplete — the decrypt key is missing from the link. Ask for a full QR/NFC code.</div>';
+    if (body) body.innerHTML = '<div style="padding:28px 20px;max-width:720px;margin:0 auto"><h2 style="font-size:36px;line-height:1.2;margin:0 0 16px;color:#fff">Emergency code incomplete</h2><p style="font-size:22px;line-height:1.45;color:#CCCEEF">The decrypt key is missing from the link. Ask for a full QR or NFC code.</p><a href="tel:911" style="display:flex;align-items:center;justify-content:center;margin-top:28px;background:#E63946;color:#fff;border-radius:14px;padding:18px 20px;text-decoration:none;font-size:28px;font-weight:900">📞 Call 911</a></div>';
     const shell = document.querySelector('.app-shell');
     if (shell) shell.style.display = 'none';
     return true;
@@ -5629,7 +6152,7 @@ function renderEmergencyCodeCard() {
   mount.innerHTML = `
     <p style="font-size:16px;color:var(--text-secondary);line-height:1.55;margin-bottom:12px">
       Keep this on you — wallet, phone case, or an NFC tag. First responders scan it — <strong>no login</strong>.
-      The decrypt key is in the link after <code>#</code> and is never sent to our servers.
+The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password.
     </p>
     <div id="emergency-qr-box" style="background:#fff;padding:12px;border-radius:12px;display:inline-block;margin-bottom:12px"></div>
     <div style="font-family:monospace;font-size:12px;word-break:break-all;color:var(--accent);margin-bottom:12px">${esc(url)}</div>
@@ -5734,12 +6257,13 @@ function getAccount() {
   catch(e) { return null; }
 }
 function saveAccount(a) { localStorage.setItem(ACCT_KEY, JSON.stringify(a)); }
-function clearSession() {
+async function clearSession() {
+  try { auditLog('logout', 'Account', 'Logged out'); } catch (e) {}
+  await lockVault();
   _sessionKey = null; _sessionAddr = null; _sessionSeedHex = null; _sessionLoggedIn = false; sessionAuth = null;
   _currentIdentityId = ''; _currentIdentityName = '';
   clearSessionStorage();
   updateAcctHeaderBtn(); updateSidebarSync('');
-  auditLog('logout', 'Account', 'Logged out');
 }
 // Session persists within the tab — only clears when tab/browser is actually closed
 
@@ -5755,7 +6279,7 @@ function checkPassStrength(pw) {
   if(/[A-Z]/.test(pw)) score++;
   if(/[0-9]/.test(pw)) score++;
   if(/[^A-Za-z0-9]/.test(pw)) score++;
-  const colors = ['#E63946','#f77f00','#f7c948','#2ea043','#00B4D8'];
+  const colors = ['#E63946','#f77f00','#f7c948','#2ea043','#5B4BFF'];
   const labels = ['Too short','Weak','Fair','Strong','Very strong'];
   bar.style.width   = (score*20) + '%';
   bar.style.background = colors[Math.max(0,score-1)] || colors[0];
@@ -5794,6 +6318,7 @@ async function doCreateAccount() {
     sessionAuth = 'caregiver'; // power set after identity PIN
     _currentIdentityId = ''; _currentIdentityName = '';
     await saveSessionToStorage();
+    await unlockVault();
 
     errEl.textContent = '';
     closeAcctModal();
@@ -5850,6 +6375,7 @@ async function doLogin() {
       sessionAuth = 'caregiver'; // power follows identity PIN
       if(pinCallback) { const cb=pinCallback; pinCallback=null; setTimeout(cb,100); }
       await saveSessionToStorage();
+      await unlockVault();
       closeAcctModal();
       updateAcctHeaderBtn();
       loadSettingsPage();
@@ -5894,6 +6420,7 @@ async function doLogin() {
     _currentIdentityId = ''; _currentIdentityName = '';
     if(pinCallback) { const cb=pinCallback; pinCallback=null; setTimeout(cb,100); }
     await saveSessionToStorage();
+    await unlockVault();
     closeAcctModal();
     updateAcctHeaderBtn();
     loadSettingsPage();
@@ -5922,9 +6449,10 @@ async function doLogin() {
 }
 
 function doLogout() {
-  clearSession();
-  loadSettingsPage();
-  showToast('Logged out.');
+  clearSession().then(() => {
+    loadSettingsPage();
+    showToast('Logged out.');
+  });
 }
 
 // ── Biometrics v2 (WebAuthn PRF — truly passwordless) ─────────────────────────
@@ -5956,25 +6484,14 @@ async function unwrapAESKeyWithPRF(prfOutput, wrappedKeyHex, ivHex) {
 }
 
 // Compat fallback: wrap AES key using credential ID as key material (works on all WebAuthn browsers)
-async function wrapAESKeyCompat(credId, aesKey) {
-  const km  = await crypto.subtle.importKey('raw', new TextEncoder().encode(credId + 'myice-compat-v1'), 'PBKDF2', false, ['deriveKey']);
-  const wk  = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:new TextEncoder().encode('myice-compat-salt'), iterations:100000, hash:'SHA-256' }, km, { name:'AES-GCM', length:256 }, false, ['wrapKey']);
-  const iv  = crypto.getRandomValues(new Uint8Array(12));
-  const raw = await crypto.subtle.wrapKey('raw', aesKey, wk, { name:'AES-GCM', iv });
-  return { wrappedKey: bytesToHex(new Uint8Array(raw)), iv: bytesToHex(iv) };
-}
-async function unwrapAESKeyCompat(credId, wrappedKeyHex, ivHex) {
-  const km  = await crypto.subtle.importKey('raw', new TextEncoder().encode(credId + 'myice-compat-v1'), 'PBKDF2', false, ['deriveKey']);
-  const wk  = await crypto.subtle.deriveKey({ name:'PBKDF2', salt:new TextEncoder().encode('myice-compat-salt'), iterations:100000, hash:'SHA-256' }, km, { name:'AES-GCM', length:256 }, false, ['unwrapKey']);
-  const raw = Uint8Array.from(wrappedKeyHex.match(/.{2}/g).map(h=>parseInt(h,16)));
-  const iv  = Uint8Array.from(ivHex.match(/.{2}/g).map(h=>parseInt(h,16)));
-  return crypto.subtle.unwrapKey('raw', raw, wk, { name:'AES-GCM', iv }, { name:'AES-GCM' }, true, ['encrypt','decrypt']);
-}
+async function wrapAESKeyCompat() { throw new Error('Fingerprint compat login was removed'); }
+async function unwrapAESKeyCompat() { throw new Error('Fingerprint compat login was removed'); }
 
 async function setupBiometric() {
   const acct = getAccount();
   if(!acct) { showToast('Create an account first.'); return; }
   if(!_sessionLoggedIn || !_sessionKey) { showToast('Log in first, then set up biometrics.'); return; }
+  if(!_prfReady) { showToast('Fingerprint login is not available in this browser. Use your password.'); return; }
   try {
     const cred = await navigator.credentials.create({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -5994,9 +6511,8 @@ async function setupBiometric() {
       ({ wrappedKey, iv } = await wrapAESKeyWithPRF(prfOutput, _sessionKey));
       method = 'prf';
     } else {
-      // Compat fallback: credential ID used as key material (still requires biometric to get credId back)
-      ({ wrappedKey, iv } = await wrapAESKeyCompat(credId, _sessionKey));
-      method = 'compat';
+      showToast('Fingerprint login is not available in this browser. Use your password.');
+      return;
     }
     localStorage.setItem(BIO_PRF_KEY, JSON.stringify({ credentialId:credId, wrappedKey, iv, method, address:acct.address, username:acct.username }));
     acct.hasBiometric = true;
@@ -6012,7 +6528,11 @@ async function setupBiometric() {
 
 async function doBiometricLogin() {
   const stored = JSON.parse(localStorage.getItem(BIO_PRF_KEY) || 'null');
-  if(!stored) { showToast('No biometric enrolled. Please log in with your password.'); return; }
+  if(!stored || stored.method !== 'prf') {
+    try { localStorage.removeItem(BIO_PRF_KEY); } catch (e) {}
+    showToast('Fingerprint login was reset. Log in with your password.');
+    return;
+  }
   try {
     const assertion = await navigator.credentials.get({ publicKey: {
       challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -6022,16 +6542,9 @@ async function doBiometricLogin() {
       timeout: 60000,
       extensions: { prf:{ eval:{ first:BIO_PRF_SALT } } }
     }});
-    let aesKey;
-    if(stored.method === 'prf') {
-      const ext = assertion.getClientExtensionResults();
-      if(!ext.prf?.results?.first) { showToast('⚠️ Biometric login failed. Please use your password.'); return; }
-      aesKey = await unwrapAESKeyWithPRF(new Uint8Array(ext.prf.results.first), stored.wrappedKey, stored.iv);
-    } else {
-      // Compat: credential ID returned from assertion is used to unwrap
-      const credId = base64urlEncode(new Uint8Array(assertion.rawId));
-      aesKey = await unwrapAESKeyCompat(credId, stored.wrappedKey, stored.iv);
-    }
+    const ext = assertion.getClientExtensionResults();
+    if(!ext.prf?.results?.first) { showToast('Biometric login failed. Please use your password.'); return; }
+    const aesKey = await unwrapAESKeyWithPRF(new Uint8Array(ext.prf.results.first), stored.wrappedKey, stored.iv);
     // Session setup — same as password login
     _sessionKey      = aesKey;
     _sessionAddr     = stored.address;
@@ -6039,6 +6552,7 @@ async function doBiometricLogin() {
     sessionAuth = 'caregiver'; // power follows identity PIN
     if(pinCallback) { const cb=pinCallback; pinCallback=null; setTimeout(cb,100); }
     await saveSessionToStorage();
+    await unlockVault();
     closeAcctModal();
     updateAcctHeaderBtn();
     loadSettingsPage();
@@ -6059,6 +6573,7 @@ async function doBiometricLogin() {
 }
 
 function offerBiometricSetup() {
+  if(!_prfReady) return;
   const acct = getAccount();
   if(!acct) return;
   if(localStorage.getItem(BIO_PRF_KEY)) return; // already enrolled
@@ -6081,7 +6596,7 @@ function offerBiometricSetup() {
   document.body.appendChild(banner);
 }
 
-// ── On-Chain Sync (Premium) ────────────────────────────────────────────────────
+// ── Encrypted Backup ─────────────────────────────────────────────────────────
 
 function buildEmergencyPayload() {
   // Collect emergency-visible data (same fields shown in emergency view)
@@ -6108,6 +6623,8 @@ function buildPrivatePayload() {
                  'history','vaccinations','vision','devices','symptoms','goals','family_profiles'];
   const data = {};
   keys.forEach(k => { const v = localStorage.getItem(pk(k)); if(v) data[k] = v; });
+  const famGlobal = localStorage.getItem(`${STORAGE_PREFIX}family_profiles`);
+  if (famGlobal) data.familyProfilesGlobal = famGlobal;
   data.settings = localStorage.getItem(`${STORAGE_PREFIX}settings`);
   data.syncedAt = Date.now(); // timestamp for cross-device conflict resolution
   // Wrap emergency key inside password-encrypted private blob so other logged-in
@@ -6189,8 +6706,8 @@ async function pullFromChain() {
       const title = document.getElementById('sync-loading-title');
       const msg   = document.getElementById('sync-loading-msg');
       const spinner = document.querySelector('#sync-loading-overlay [style*="spin"]');
-      if(title) title.textContent = '✅ No Cloud Backup Yet';
-      if(msg)   msg.innerHTML = 'No cloud backup found for this account. Your local data is safe.<br><br><strong style="color:var(--accent)">Tap Settings → Cloud Sync to back up your data now.</strong>';
+      if(title) title.textContent = '✅ No Encrypted Backup Yet';
+      if(msg)   msg.innerHTML = 'No Encrypted Backup found for this account. Your local data is safe.<br><br><strong style="color:var(--accent)">Tap Settings → Encrypted Backup to back up your data now.</strong>';
       if(spinner) spinner.style.display = 'none';
       setTimeout(() => { document.getElementById('sync-loading-overlay').style.display = 'none'; }, 4000);
       return;
@@ -6198,7 +6715,7 @@ async function pullFromChain() {
     if(!data.privateData) {
       // Record exists but no private data (emergency-only sync)
       dismissSyncOverlay(false);
-      showToast('☁️ Cloud has emergency data only — tap Settings → Cloud Sync to upload your full records.', 6000);
+      showToast('Encrypted Backup has emergency data only — tap Settings → Encrypted Backup to upload your full records.', 6000);
       return;
     }
     const chainData = await decryptData(_sessionKey, data.privateData);
@@ -6211,7 +6728,13 @@ async function pullFromChain() {
     const keys = ['profile','conditions','medications','allergies','vitals','lab_results',
                    'documents','appointments','care_team','emergency_contacts','billing',
                    'history','vaccinations','vision','devices','symptoms','goals','family_profiles'];
-    keys.forEach(k => { if(chainData[k]) _origSetItem(pk(k), chainData[k]); });
+    _vaultSuppressSync = true;
+    try {
+      keys.forEach(k => { if(chainData[k]) localStorage.setItem(pk(k), chainData[k]); });
+      if (chainData.familyProfilesGlobal) localStorage.setItem('myice_family_profiles', chainData.familyProfilesGlobal);
+    } finally {
+      _vaultSuppressSync = false;
+    }
     const acct = getAccount();
     if(acct && chainData.syncedAt) { acct.lastSynced = chainData.syncedAt; _origSetItem(ACCT_KEY, JSON.stringify(acct)); }
     dismissSyncOverlay(false);
@@ -6306,7 +6829,7 @@ async function syncToChain() {
   } catch(e) {
     if(!_autoSyncBusy) showToast('Sync error: ' + e.message);
   } finally {
-    if(btn) { btn.textContent = '☁️ Sync to Chain'; btn.disabled = false; }
+    if(btn) { btn.textContent = '☁️ Encrypted Backup'; btn.disabled = false; }
     _autoSyncBusy = false;
   }
 }
@@ -6357,7 +6880,7 @@ function openAcctModal() {
   // Show biometric button if PRF credential enrolled on this device
   const bioBtn = document.getElementById('bio-login-btn');
   const bioPRF = JSON.parse(localStorage.getItem(BIO_PRF_KEY)||'null');
-  if(bioBtn && bioPRF && window.PublicKeyCredential) {
+  if(bioBtn && bioPRF && bioPRF.method === 'prf' && _prfReady && window.PublicKeyCredential) {
     bioBtn.style.display = 'block';
     document.getElementById('acct-login-user').value = bioPRF.username || '';
   }
@@ -6439,10 +6962,10 @@ function renderAcctSettings() {
   if(!acct) {
     el.innerHTML = `
       <p style="font-size:20px;color:var(--text-secondary);margin-bottom:20px;line-height:1.5">
-        Create a secure account to enable cloud backup and cross-device access (Premium feature).
+        Create a secure account to enable encrypted cloud backup and cross-device access.
         Your data is encrypted with your password before leaving your device.
       </p>
-      <button class="btn btn-primary" style="font-size:20px;padding:14px 24px">🔐 Create Account / Login</button>`;
+      <button class="btn btn-primary" style="font-size:20px;padding:14px 24px" onclick="openAcctModal()">🔐 Create Account / Login</button>`;
     return;
   }
 
@@ -6450,11 +6973,11 @@ function renderAcctSettings() {
 
   // Sync button always at top — always visible if account exists
   const syncTopHtml = `<div style="margin-bottom:20px">
-      <button class="sync-btn" id="sync-chain-btn" onclick="syncToChain()">☁️ Sync to Chain</button>
+      <button class="sync-btn" id="sync-chain-btn" onclick="syncToChain()">☁️ Encrypted Backup</button>
       <div class="sync-status">Last synced: ${lastSync}</div>
       ${acct.lastSynced ? `<div class="chain-badge" style="margin-top:8px">✅ On Lightchain</div>` : ''}
-      <p style="font-size:13px;color:var(--text-secondary);line-height:1.45;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid rgba(0,180,216,0.35);background:rgba(0,180,216,0.08)">
-        <strong style="color:var(--accent)">Encrypted emergency backup:</strong> Emergency fields are encrypted before upload. First responders decrypt with your QR/NFC code (key in the URL fragment — never sent to our servers). Private vault data still uses your password. Regenerating the code invalidates old cards.
+      <p style="font-size:13px;color:var(--text-secondary);line-height:1.45;margin-top:12px;padding:10px 12px;border-radius:8px;border:1px solid rgba(91,75,255,0.35);background:rgba(91,75,255,0.08)">
+<strong style="color:var(--accent)">Encrypted Backup:</strong> The emergency key is in your QR/NFC link and is never sent to our servers in readable form. A copy is kept inside your password-encrypted backup so your other logged-in devices can open your card. Nobody can read it without your password. Regenerating the code invalidates old cards.
       </p>
      </div>
      <div class="card" style="margin-bottom:16px;padding:14px;border:1px solid var(--border);border-radius:12px">
@@ -6515,11 +7038,6 @@ function showToast(msg, duration) {
   t._timer = setTimeout(()=>{ t.style.opacity='0'; }, duration || 3500);
 }
 </script>
-<!-- X HANDLE -->
-<div style="text-align:center;padding:6px 16px 12px;font-size:13px;opacity:0.65;"><a href="https://x.com/KeikoDevLCAI" target="_blank" rel="noopener" style="color:#9b7fe8;text-decoration:none;font-weight:600;">𝕏 @KeikoDevLCAI</a></div>
-<div style="text-align:center;padding:4px 16px 12px;font-size:13px;opacity:0.75;"><a href="https://app.uniswap.org/explore/tokens/ethereum/0x9ca8530ca349c966fe9ef903df17a75b8a778927" target="_blank" rel="noopener" style="color:#7ec8e3;text-decoration:none;font-weight:600;">Get LCAI on Uniswap ↗</a> · <a href="https://bridge.lightchain.ai" target="_blank" rel="noopener" style="color:#7ec8e3;text-decoration:none;font-weight:600;">Lightchain Bridge ↗</a></div>
-<!-- dev contact footer -->
-<div style="text-align:center;padding:8px 16px 16px;font-size:13px;opacity:0.5;">Questions or ideas? <a href="#" onclick="(function(){navigator.clipboard.writeText('0xA3a653a8cBA0710ff57Ac34E2278C603B4259FD3').catch(function(){});window.open('https://orcamail.ai','_blank');var t=document.getElementById('_dctoast');if(t){t.style.display='block';setTimeout(function(){t.style.display='none'},3000);}})();return false;" style="color:#6c47ff;font-weight:600;text-decoration:none;">Contact Developer via OrcaMail &#x1F42C;</a></div>
 <div id="_dctoast" style="display:none;position:fixed;bottom:24px;right:24px;background:#6c47ff;color:#fff;padding:10px 18px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 2px 16px rgba(0,0,0,.4);">Wallet copied! Opening OrcaMail&#x2026;</div>
 
 

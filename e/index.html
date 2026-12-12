@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#E63946">
 <title>MyICE Emergency</title>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <script>
 // Emergency QR/NFC links are https://myice.win/e#a=<addr>&k=<key>.
-// GitHub Pages has no /e route, so forward to the app root with the same
-// #fragment. The fragment stays in the browser and is never sent to a server.
+// The fragment stays in the browser and is never sent to a server.
 (function () {
   var h = location.hash || '';
   if (/[#&]a=/.test(h) && /[&#]k=/.test(h)) {
@@ -22,13 +22,28 @@
 })();
 </script>
 <style>
-body{margin:0;background:#0b0f1a;color:#fff;font:20px/1.5 system-ui,sans-serif;padding:24px}
-#msg{display:none;color:#ff5a5a}
-a{color:#7ec8e3}
+  body{margin:0;background:#14152C;color:#f4f4fb;font:20px/1.5 system-ui,sans-serif}
+  header{background:#E63946;color:#fff;padding:18px 24px}
+  header h1{margin:0;font-size:28px;font-weight:900;letter-spacing:0.4px}
+  header p{margin:4px 0 0;font-size:16px;opacity:0.9}
+  #msg{display:none;padding:28px 24px;max-width:720px}
+  #msg h2{font-size:36px;line-height:1.2;margin:0 0 16px}
+  #msg p{font-size:22px;line-height:1.5;margin:0 0 24px;color:#CCCEEF}
+  .call911{display:flex;align-items:center;justify-content:center;gap:12px;background:#E63946;color:#fff;text-decoration:none;font-size:32px;font-weight:900;border-radius:14px;padding:20px 18px;max-width:420px}
+  .home{display:inline-block;margin-top:22px;color:#CCCEEF;font-size:18px}
 </style>
 </head>
 <body>
-<noscript><p>Please enable JavaScript to open this emergency card.</p></noscript>
-<div id="msg"><strong>Emergency code incomplete.</strong> The decrypt key is missing from the link. Ask for a full QR/NFC code.<br><br>In an emergency, call 911.<br><br><a href="/">Open MyICE</a></div>
+<header>
+  <h1>⚕️ MyICE</h1>
+  <p>In case of emergency</p>
+</header>
+<noscript><p style="padding:24px;font-size:22px">Please enable JavaScript to open this emergency card. In an emergency, call 911.</p></noscript>
+<div id="msg">
+  <h2>Emergency code incomplete</h2>
+  <p>The decrypt key is missing from this link. Ask for a full QR or NFC code.</p>
+  <a class="call911" href="tel:911">📞 Call 911</a>
+  <div><a class="home" href="/">Open MyICE</a></div>
+</div>
 </body>
 </html>
