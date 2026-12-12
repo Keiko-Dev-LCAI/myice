@@ -3971,14 +3971,15 @@ function toggleVisibility(field, btn) {
 }
 
 // ── MEDICAL ALERTS ──
+let _alertPresets = [];
 function renderAlerts() {
-  const presets = [
+  _alertPresets = [
     {text:'DIABETIC',sev:'critical'},{text:'DO NOT RESUSCITATE (DNR)',sev:'critical'},
     {text:'PACEMAKER',sev:'important'},{text:'SEVERE PENICILLIN ALLERGY',sev:'critical'},
-    {text:'ALZHEIMER\'S PATIENT',sev:'important'},{text:'EPILEPSY',sev:'important'},
+    {text:"ALZHEIMER'S PATIENT",sev:'important'},{text:'EPILEPSY',sev:'important'},
     {text:'SEVERE NUT ALLERGY — EPI-PEN',sev:'critical'},{text:'ON BLOOD THINNERS',sev:'important'},
   ];
-  const presetsHtml = presets.map(p=>`<button class="btn btn-sm btn-secondary" onclick="quickAlert('${esc(p.text)}','${p.sev}')">${p.text}</button>`).join('');
+  const presetsHtml = _alertPresets.map((p,i)=>`<button class="btn btn-sm btn-secondary" onclick="quickAlertPreset(${i})">${esc(p.text)}</button>`).join('');
   document.getElementById('alert-presets').innerHTML = presetsHtml;
 
   const alerts = gd('alerts',[]);
@@ -4018,6 +4019,11 @@ function quickAlert(text,sev) {
   alerts.push({id:uid(),text,severity:sev,active:true});
   sd('alerts',alerts);
   renderAlerts();
+}
+function quickAlertPreset(i) {
+  const p = _alertPresets[i];
+  if (!p) return;
+  quickAlert(p.text, p.sev);
 }
 function toggleAlert(id) {
   const alerts=gd('alerts',[]); const a=alerts.find(x=>x.id===id);
