@@ -10,6 +10,7 @@ import math
 import os
 import queue
 import re
+import tempfile
 import threading
 import time
 from collections import defaultdict
@@ -70,12 +71,131 @@ _DEMO_CAP = int(os.environ.get("DEMO_JOBS_PER_DAY", "200"))
 _CACHE_TTL = 600
 
 _lock = threading.Lock()
-_demo_day = ""
-_demo_jobs = 0
 _cache = {}
 _inflight = {}
 _ip_minute = defaultdict(list)
 _ip_day = defaultdict(list)
+_CAP_PATH = (os.environ.get("MYICE_DEMO_CAP") or "/data/myice-demo-cap.json").strip()
+_cap_ok = False
+_cap = {"day": "", "jobs": 0, "spendDay": "", "spendJobs": 0, "allowanceDay": ""}
+
+
+def _utc_day():
+    return time.strftime("%Y-%m-%d", time.gmtime())
+
+
+def _write_locked():
+    directory = os.path.dirname(_CAP_PATH) or "."
+    tmp = ""
+    try:
+        fd, tmp = tempfile.mkstemp(prefix=".cap-", suffix=".tmp", dir=directory)
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(_cap, fh, separators=(",", ":"))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, _CAP_PATH)
+        return True
+    except Exception:
+        if tmp:
+            try:
+                os.unlink(tmp)
+            except Exception:
+                pass
+        return False
+
+
+def _load_cap():
+    global _cap_ok, _cap
+    directory = os.path.dirname(_CAP_PATH) or "."
+    if not (os.path.isdir(directory) and os.access(directory, os.W_OK)):
+        _cap_ok = False
+        print("  [demo] cap store unavailable", flush=True)
+        return
+    if not os.path.exists(_CAP_PATH):
+        today = _utc_day()
+        _cap = {"day": today, "jobs": 0, "spendDay": today, "spendJobs": 0, "allowanceDay": ""}
+        if _write_locked():
+            _cap_ok = True
+            print(f"  [demo] cap loaded day={today} jobs=0", flush=True)
+        else:
+            _cap_ok = False
+            print("  [demo] cap store unavailable", flush=True)
+        return
+    try:
+        with open(_CAP_PATH, encoding="utf-8") as fh:
+            data = json.load(fh)
+        if not isinstance(data, dict):
+            raise ValueError("bad cap")
+        _cap = {
+            "day": str(data.get("day") or ""),
+            "jobs": int(data.get("jobs") or 0),
+            "spendDay": str(data.get("spendDay") or ""),
+            "spendJobs": int(data.get("spendJobs") or 0),
+            "allowanceDay": str(data.get("allowanceDay") or ""),
+        }
+        _cap_ok = True
+        print(f"  [demo] cap loaded day={_cap['day']} jobs={_cap['jobs']}", flush=True)
+    except Exception:
+        _cap_ok = False
+        print("  [demo] cap store unavailable", flush=True)
+
+
+def cap_open():
+    return _cap_ok
+
+
+def spend_room(per_job, cap_lcai):
+    global _cap_ok
+    if not _cap_ok:
+        return False
+    today = _utc_day()
+    with _lock:
+        if _cap["spendDay"] != today:
+            _cap["spendDay"] = today
+            _cap["spendJobs"] = 0
+            if not _write_locked():
+                _cap_ok = False
+                print("  [demo] cap store unavailable", flush=True)
+                return False
+        return (int(_cap["spendJobs"]) * float(per_job)) < float(cap_lcai)
+
+
+def spend_bump():
+    global _cap_ok
+    if not _cap_ok:
+        return
+    today = _utc_day()
+    with _lock:
+        if _cap["spendDay"] != today:
+            _cap["spendDay"] = today
+            _cap["spendJobs"] = 0
+        _cap["spendJobs"] = int(_cap["spendJobs"]) + 1
+        if not _write_locked():
+            _cap_ok = False
+            print("  [demo] cap store unavailable", flush=True)
+
+
+def allowance_due(today):
+    if not _cap_ok:
+        return False
+    with _lock:
+        return str(_cap.get("allowanceDay") or "") != str(today)
+
+
+def mark_allowance(today):
+    global _cap_ok
+    if not _cap_ok:
+        return False
+    with _lock:
+        _cap["allowanceDay"] = str(today)
+        if not _write_locked():
+            _cap_ok = False
+            print("  [demo] cap store unavailable", flush=True)
+            return False
+        return True
+
+
+_load_cap()
 
 
 def _client_ip_fallback():
@@ -214,19 +334,34 @@ def _public_receipt(raw):
 
 
 def _demo_count():
-    global _demo_day, _demo_jobs
-    today = time.strftime("%Y-%m-%d")
+    global _cap_ok
+    if not _cap_ok:
+        return _DEMO_CAP
+    today = _utc_day()
     with _lock:
-        if _demo_day != today:
-            _demo_day = today
-            _demo_jobs = 0
-        return _demo_jobs
+        if _cap["day"] != today:
+            _cap["day"] = today
+            _cap["jobs"] = 0
+            if not _write_locked():
+                _cap_ok = False
+                print("  [demo] cap store unavailable", flush=True)
+                return _DEMO_CAP
+        return int(_cap["jobs"])
 
 
 def _demo_bump():
-    global _demo_jobs
+    global _cap_ok
+    if not _cap_ok:
+        return
+    today = _utc_day()
     with _lock:
-        _demo_jobs += 1
+        if _cap["day"] != today:
+            _cap["day"] = today
+            _cap["jobs"] = 0
+        _cap["jobs"] = int(_cap["jobs"]) + 1
+        if not _write_locked():
+            _cap_ok = False
+            print("  [demo] cap store unavailable", flush=True)
 
 
 def _bad_body(data):
@@ -323,10 +458,6 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
         prompt = _prompt_for(feature, lang, question_id, doc_id)
         if not prompt:
             return jsonify({"error": "That demo choice is not available."}), 400
-        ip = _ip()
-        if not rate_ok(_ip_minute, ip, 30, 60):
-            return jsonify({"error": "Too many requests from this IP"}), 429
-
         key = _cache_key(feature, lang, question_id, doc_id, model)
         with _lock:
             hit = _cache.get(key)
@@ -336,6 +467,11 @@ def register(app, gate_ai, ai_done, daily_cap_ok, record_ai_spend, rate_ok, clie
             if request.args.get("stream") == "1":
                 return _stream_cached(body)
             return jsonify(body)
+        if not _cap_ok:
+            return jsonify({"error": "Demo limit store is unavailable"}), 503
+        ip = _ip()
+        if not rate_ok(_ip_minute, ip, 30, 60):
+            return jsonify({"error": "Too many requests from this IP"}), 429
 
         if _demo_count() >= _DEMO_CAP:
             return jsonify({"error": "Demo limit reached for today"}), 429

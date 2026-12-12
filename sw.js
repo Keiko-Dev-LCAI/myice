@@ -1,5 +1,5 @@
 // MyICE Service Worker — HTML + API network-first; static assets cache-first
-const VERSION = 'myice-v48';
+const VERSION = 'myice-v49';
 const BACKEND_ORIGIN = 'https://web-production-a6add.up.railway.app';
 
 self.addEventListener('install', e => {

@@ -180,18 +180,12 @@ def _rate_ok(bucket, key, limit, window):
         return True
 
 def _daily_cap_ok():
-    global _spend_day, _spend_jobs
-    day = time.strftime("%Y-%m-%d")
-    with _guard_lock:
-        if _spend_day != day:
-            _spend_day = day
-            _spend_jobs = 0
-        return (_spend_jobs * _LCAI_PER_AI_JOB) < _DAILY_LCAI_CAP
+    import demo_routes
+    return demo_routes.spend_room(_LCAI_PER_AI_JOB, _DAILY_LCAI_CAP)
 
 def _record_ai_spend():
-    global _spend_jobs
-    with _guard_lock:
-        _spend_jobs += 1
+    import demo_routes
+    demo_routes.spend_bump()
 
 def _gate_ai(address: str = ""):
     """Return (ok, http_code, error_dict)."""
@@ -572,6 +566,30 @@ def _record_authorized(hash_addr, payload_text):
     return True, ""
 
 PORT = int(os.environ.get("PORT", 5000))
+
+# Demo mode is the live app. Set MYICE_DEMO=0 to open the old wallet routes again.
+_MYICE_DEMO = os.environ.get("MYICE_DEMO", "1").strip().lower() not in ("0", "false", "no", "off")
+_DEMO_CLOSED = (
+    "/api/chat",
+    "/api/analyze-labs",
+    "/api/check-interactions",
+    "/api/explain-medication",
+    "/api/analyze-document",
+    "/api/analyze-symptoms",
+    "/api/suggest-questions",
+    "/api/store-health",
+    "/api/delete-health",
+)
+
+@app.before_request
+def _demo_closed_routes():
+    """410 before any signature check or AIVM call. /api/demo stays open."""
+    if not _MYICE_DEMO or request.method == "OPTIONS":
+        return None
+    path = request.path or ""
+    if path in _DEMO_CLOSED or path.startswith("/api/premium/") or path == "/api/premium":
+        return jsonify({"error": "Not in the demo. Use /api/demo."}), 410
+    return None
 
 @app.before_request
 def _before_ai_paths():

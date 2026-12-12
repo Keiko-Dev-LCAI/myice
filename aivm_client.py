@@ -34,6 +34,21 @@ AIVM_GAS_RESERVE = 50_000_000_000_000_000   # 0.05 LCAI left in the wallet
 # Top up before prepaid drops below a few jobs, so overlapping jobs do not
 # race for the last fee.
 AIVM_PREPAID_FLOOR = 3 * AIVM_JOB_FEE
+
+
+def _daily_allowance_wei():
+    """Daily delegate cap. Default 5 LCAI. Never parsed above the given amount."""
+    raw = (os.environ.get("AIVM_DAILY_ALLOWANCE_LCAI", "5") or "5").strip()
+    try:
+        whole, _dot, frac = raw.partition(".")
+        if whole.startswith("-"):
+            return 0
+        frac = (frac + ("0" * 18))[:18]
+        return int(whole or "0") * 10**18 + int(frac or "0")
+    except Exception:
+        return 5 * 10**18
+
+
 AIVM_CHAIN_ID = 9200
 AIVM_DRAW_TIMEOUT = 90                       # sortition draw waits on live workers
 AIVM_MODEL = os.environ.get("AIVM_MODEL_PRIMARY", "llama3-8b").strip() or "llama3-8b"
@@ -390,43 +405,51 @@ class AIVMClient:
         prepaid = int(bal.get("balance") or 0)
         return bal.get("delegateAuthorized") is True and prepaid >= AIVM_PREPAID_FLOOR
 
-    def _raise_cap_to_prepaid(self):
-        """deposit() fills the fund and does not raise the delegate's cap.
+    def _set_daily_allowance(self):
+        """Set the delegate cap to the daily allowance, once per UTC day.
 
-        The gateway returns HTTP 402 when the cap is below the next job,
-        even if the prepaid fund still has money. This sets the cap to the
-        fund already on the contract. It sends no LCAI.
+        Sends no LCAI. The cap is never set above AIVM_DAILY_ALLOWANCE_LCAI.
+        A failed job does not mark the day, so the next job can try the set
+        again. It does not raise the cap just because a job failed.
         """
+        import demo_routes
+        today = time.strftime("%Y-%m-%d", time.gmtime())
+        if not demo_routes.allowance_due(today):
+            return
         from web3 import Web3
 
         bal = self._api_json("GET", "/api/balance", timeout=15)
         prepaid = int(bal.get("balance") or 0)
         delegate = (bal.get("delegate") or "").strip()
-        if prepaid <= 0 or not delegate.startswith("0x") or len(delegate) != 42:
+        if not delegate.startswith("0x") or len(delegate) != 42:
             return
         delegate_cs = Web3.to_checksum_address(delegate)
+        target = _daily_allowance_wei()
         with _aivm_tx_lock:
+            if not demo_routes.allowance_due(today):
+                return
             current = int(self._registry.functions.delegateAllowance(
                 self._account.address, delegate_cs
             ).call())
-            if current >= prepaid:
-                return
+            if current != target:
+                self._send_contract_tx(
+                    self._registry.functions.setDelegateAllowance(delegate_cs, target),
+                    gas=120_000, value=0, label="setDelegateAllowance",
+                )
+            if not demo_routes.mark_allowance(today):
+                print("  [demo] cap store unavailable", flush=True)
             print(
-                f"  [AIVM] raising spending cap "
-                f"{current / 1e18:.4f} -> {prepaid / 1e18:.4f} LCAI",
+                f"  [AIVM] allowance {current / 1e18:.4f} -> {target / 1e18:.4f} LCAI "
+                f"prepaid {prepaid / 1e18:.4f}",
                 flush=True,
-            )
-            self._send_contract_tx(
-                self._registry.functions.setDelegateAllowance(delegate_cs, prepaid),
-                gas=120_000, value=0, label="setDelegateAllowance",
             )
 
     def _ensure_prepaid(self):
-        """Fast path with no lock. A top-up or a spending-cap raise takes the tx lock."""
+        """Fast path with no lock. A top-up or the daily allowance takes the tx lock."""
         if not self._prepaid_ok():
             with _aivm_tx_lock:
                 self._ensure_prepaid_locked()
-        self._raise_cap_to_prepaid()
+        self._set_daily_allowance()
 
     def _ensure_prepaid_locked(self):
         """Sortition jobs are paid from JobRegistry prepaid by an authorised

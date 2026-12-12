@@ -85,6 +85,51 @@
       '<div><span>Time</span> ' + esc(secs) + '</div></div>';
   }
 
+  let flowPinned = false;
+  let flowJobs = 0;
+
+  function paintFlowToggle() {
+    const btn = document.getElementById('demo-flow-toggle');
+    const flow = document.getElementById('demo-flow');
+    if (!btn || !flow) return;
+    if (!window.matchMedia('(max-width:900px)').matches) {
+      btn.textContent = 'Live job';
+      return;
+    }
+    const open = flow.classList.contains('open') || flow.classList.contains('running');
+    btn.textContent = open ? 'Live job ▾' : 'Live job ▸';
+  }
+
+  function setFlowRunning(on) {
+    const flow = document.getElementById('demo-flow');
+    if (!flow) return;
+    if (on) flow.classList.add('running', 'open');
+    else {
+      flow.classList.remove('running');
+      if (!flowPinned) flow.classList.remove('open');
+    }
+    paintFlowToggle();
+  }
+
+  function flowJobStart() {
+    flowJobs += 1;
+    if (flowJobs === 1) setFlowRunning(true);
+  }
+
+  function flowJobEnd() {
+    flowJobs = Math.max(0, flowJobs - 1);
+    if (flowJobs === 0) setFlowRunning(false);
+  }
+
+  window.demoFlowToggle = function () {
+    const flow = document.getElementById('demo-flow');
+    if (!flow) return;
+    flowPinned = !flow.classList.contains('open');
+    if (flowPinned) flow.classList.add('open');
+    else flow.classList.remove('open');
+    paintFlowToggle();
+  };
+
   function resetFlow() {
     document.querySelectorAll('#demo-flow li').forEach(function (li) { li.classList.remove('on'); });
   }
@@ -116,6 +161,7 @@
       return Promise.resolve(hit);
     }
     if (pending.has(key)) return pending.get(key);
+    flowJobStart();
     const job = fetch(BACKEND + '/api/demo?stream=1', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -152,7 +198,7 @@
       return result;
     });
     pending.set(key, job);
-    job.finally(function () { pending.delete(key); });
+    job.finally(function () { pending.delete(key); flowJobEnd(); });
     return job;
   }
 
@@ -417,7 +463,7 @@
     if (!main) return;
     const flow = document.createElement('aside');
     flow.id = 'demo-flow';
-    flow.innerHTML = '<div class="demo-flow-title">Live job</div><ol>' +
+    flow.innerHTML = '<button type="button" class="demo-flow-title" id="demo-flow-toggle" onclick="demoFlowToggle()">Live job ▸</button><ol>' +
       STAGES.map(function (s) { return '<li data-stage="' + s[0] + '">' + s[1] + '</li>'; }).join('') +
       '</ol><p>The question is encrypted to the drawn worker in transit; the MyICE server builds the prompt, so it also sees the demo text.</p>';
     main.insertBefore(flow, main.firstChild);
@@ -545,10 +591,8 @@
         btn.setAttribute('onclick', 'demoNotAvailable()');
       }
     });
-    const syncLabel = document.querySelector('#sidebar-sync-btn span');
-    if (syncLabel) syncLabel.textContent = 'Encrypted Backup (demo)';
-    const syncBtn = document.getElementById('sidebar-sync-btn');
-    if (syncBtn) syncBtn.setAttribute('onclick', 'demoBackup()');
+    paintBackupLabel();
+    paintFlowToggle();
 
     const emTools = document.getElementById('em-body');
     if (emTools && !document.getElementById('demo-em-slot')) {
@@ -614,6 +658,16 @@
   checkInteractions = function () { demoInteractions(); };
   sidebarSync = function () { demoBackup(); };
   syncToChain = async function () { demoBackup(); };
+
+  function paintBackupLabel() {
+    const syncBtn = document.getElementById('sidebar-sync-btn');
+    if (!syncBtn) return;
+    syncBtn.innerHTML = '<span>☁️ Encrypted Backup (demo)</span>';
+    syncBtn.setAttribute('onclick', 'demoBackup()');
+  }
+  updateSidebarSync = function () { paintBackupLabel(); };
+  paintBackupLabel();
+  window.addEventListener('resize', paintFlowToggle);
 
   const _paramedic = maybeStartParamedicMode;
   maybeStartParamedicMode = function () {

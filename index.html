@@ -7,7 +7,7 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MyICE ⚕️ — Personal Health Vault</title>
-<!-- v48 -->
+<!-- v49 -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14152C">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -476,7 +476,7 @@ body.ob-open{overflow:hidden}
 #demo-flow li{padding:4px 8px;border-radius:8px;color:#CCCEEF;font-size:14px}
 #demo-flow li.on{background:rgba(91,75,255,.25);color:#fff;font-weight:700}
 #demo-flow p{font-size:13px;line-height:1.4;color:#CCCEEF;margin:8px 0 0}
-.demo-flow-title{font-weight:800;color:#fff}
+.demo-flow-title{font-weight:800;color:#fff;background:none;border:0;padding:0;text-align:left;width:100%;cursor:pointer;font-size:inherit;font-family:inherit}
 .demo-receipt{margin-top:8px;padding:8px 10px;border:1px solid rgba(91,75,255,.45);border-radius:10px;font-size:14px;line-height:1.45}
 .demo-receipt span{color:#CCCEEF;display:inline-block;min-width:88px}
 .demo-cache{color:#DD00AC;font-weight:700}
@@ -496,12 +496,19 @@ body.ob-open{overflow:hidden}
   #demo-flow{position:fixed;top:96px;right:10px;width:270px;max-height:calc(100vh - 112px);overflow:auto;z-index:30;margin:0}
   .main-content{padding-right:292px}
 }
+@media(max-width:900px){
+  #demo-flow ol,#demo-flow p{display:none}
+  #demo-flow.open ol,#demo-flow.open p,#demo-flow.running ol,#demo-flow.running p{display:block}
+}
 @media(max-width:768px){
   .btn-emergency-header .emerg-label{display:none}
   .btn-emergency-header .emerg-short{display:inline}
   #section-dashboard .stat-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .demo-compare,.demo-doctor-grid{grid-template-columns:minmax(0,1fr)}
   .main-content{padding-right:14px}
+}
+@media(max-width:600px){
+  #acct-header-btn{display:none !important}
 }
 @media print {
   #demo-banner,#demo-flow,#demo-tour,.sidebar,.app-header,#onboarding-overlay,#emergency-overlay{display:none !important}
@@ -6952,6 +6959,6 @@ function showToast(msg, duration) {
 
 
 
-<script src="demo.js?v=48"></script>
+<script src="demo.js?v=49"></script>
 </body>
 </html>
