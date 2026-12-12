@@ -622,7 +622,7 @@
       const cipher = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, plain));
       const preview = Array.from(cipher.slice(0, 24)).map(function (b) { return b.toString(16).padStart(2, '0'); }).join('');
       if (mount) {
-        mount.innerHTML = '<ol><li>Start from the original fictional sample. Edits on this page are not included.</li>' +
+        mount.innerHTML = '<ol class="demo-steps"><li>Start from the original fictional sample. Edits on this page are not included.</li>' +
           '<li>Encrypt it in the browser (AES-GCM). The key stays on this page.</li>' +
           '<li>Ciphertext starts ' + esc(preview) + '… (' + cipher.length + ' bytes).</li>' +
           '<li>Walkthrough only. This pass does not submit a transaction.</li></ol>';
