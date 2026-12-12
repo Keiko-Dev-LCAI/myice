@@ -237,9 +237,33 @@
     runFeature({ feature: 'translate', lang: lang }, mount, 'Emergency card · ' + lang).catch(function () {});
   };
 
+  function tidyBrief(text) {
+    let raw = String(text || '').replace(/\r\n/g, '\n').replace(/\*\*/g, '').replace(/__/g, '').trim();
+    const lead = /^(?:sure|okay|ok|certainly|of course|absolutely)[,!]?\s+/i;
+    const phrase = /^(?:here(?:'s| is)|below is|this is)\s+(?:the\s+|a\s+|your\s+)?(?:written\s+text|3-line\s+brief|three-line\s+brief|brief|text)\s*[:.\-–—]?\s*/i;
+    const only = /^(?:here(?:'s| is)|below is|this is)\s+(?:the\s+|a\s+|your\s+)?(?:written\s+text|3-line\s+brief|three-line\s+brief|brief|text)\s*[:.\-–—]?\s*$/i;
+    for (let n = 0; n < 4; n++) {
+      const next = raw.replace(lead, '').replace(phrase, '').trim();
+      if (next === raw) break;
+      raw = next;
+    }
+    let lines = raw.split('\n').map(function (line) { return line.trim(); }).filter(Boolean);
+    while (lines.length && (only.test(lines[0]) || /^(?:sure|okay|ok|certainly|of course|absolutely)[,!.]?\s*$/i.test(lines[0]))) {
+      lines.shift();
+    }
+    if (lines.length === 1) {
+      const bits = lines[0].split(/(?<=[.!?])\s+/).map(function (part) { return part.trim(); }).filter(Boolean);
+      if (bits.length > 1) lines = bits;
+    }
+    return lines.slice(0, 3).join('\n');
+  }
+
   window.demoBrief = function () {
     const mount = document.getElementById('demo-brief-out');
-    runFeature({ feature: 'brief' }, mount, '3-line brief').catch(function () {});
+    runFeature({ feature: 'brief' }, mount, '3-line brief').then(function () {
+      const text = mount && mount.querySelector('.demo-answer-text');
+      if (text) text.textContent = tidyBrief(text.textContent);
+    }).catch(function () {});
   };
 
   window.demoInteractions = async function () {
